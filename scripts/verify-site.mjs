@@ -11,6 +11,8 @@ const pages = [
   "preguntas.html", "privacidad.html", "cookies.html", "terminos.html", "404.html"
 ];
 const indexablePages = new Set(["index.html", "planes.html", "trabajos.html", "preguntas.html"]);
+const canonicalOrigin = "https://waikastudios.com";
+const legacyOrigin = "https://waikastudios.waikastudios.chatgpt.site";
 const cleanRoutes = new Map([
   ["/", "index.html"], ["/planes", "planes.html"], ["/trabajos", "trabajos.html"],
   ["/aplicaciones", "aplicaciones.html"], ["/preguntas", "preguntas.html"],
@@ -30,6 +32,11 @@ for (const page of pages) {
   if (!/<meta\s+name="description"\s+content="[^"]+"/i.test(html)) fail("missing meta description");
   if (!/<h1\b/i.test(html)) fail("missing primary heading");
   if (page !== "404.html" && !/<link\s+rel="canonical"\s+href="https:\/\//i.test(html)) fail("missing absolute canonical");
+  if (page !== "404.html") {
+    const canonical = html.match(/<link\s+rel="canonical"\s+href="([^"]+)"/i)?.[1] || "";
+    if (!canonical.startsWith(`${canonicalOrigin}/`) && canonical !== canonicalOrigin) fail(`canonical must use ${canonicalOrigin}`);
+    if (html.includes(legacyOrigin)) fail(`legacy staging origin remains in page metadata: ${legacyOrigin}`);
+  }
 
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
   const duplicateIds = ids.filter((id, index) => ids.indexOf(id) !== index);
@@ -103,6 +110,13 @@ for (const [label, filesToCompile] of [
 
 const apps = files.get("aplicaciones.html");
 if (/Captura de demostración pendiente/i.test(apps) && !/noindex/i.test(apps)) errors.push("aplicaciones.html: demo placeholders must remain noindex until safe screenshots are ready");
+const faqPage = files.get("preguntas.html");
+if (!faqPage.includes('"@type":"FAQPage"') || (faqPage.match(/"@type":"Question"/g) || []).length !== 7) {
+  errors.push("preguntas.html: FAQPage JSON-LD must contain the seven visible questions");
+}
+for (const [file, source] of [["sitemap.xml", await readFile(join(publicRoot, "sitemap.xml"), "utf8")], ["robots.txt", await readFile(join(publicRoot, "robots.txt"), "utf8")]]) {
+  if (source.includes(legacyOrigin)) errors.push(`${file}: legacy staging origin remains`);
+}
 const quotePage = files.get("planes.html");
 if (!/data-quote-builder/.test(quotePage) || !/type="range"/.test(quotePage) || !/data-price="\d+"/.test(quotePage)) {
   errors.push("planes.html: quote builder needs a page-count slider and priced feature options");

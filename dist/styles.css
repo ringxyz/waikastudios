@@ -270,8 +270,8 @@ p { line-height: 1.55; }
 .portfolio-cta h3 { max-width: 16ch; margin: 0; font-size: clamp(2.2rem, 4vw, 4.5rem); line-height: 1.08; letter-spacing: -.015em; }
 .portfolio-cta p { max-width: 54ch; margin: 1rem 0 0; line-height: 1.5; }
 .portfolio-all-link { margin: 2rem clamp(1rem, 4vw, 4rem) 0; display: flex; justify-content: flex-end; }
-.portfolio-all-link a { min-height: 48px; display: inline-flex; align-items: center; gap: .75rem; border-bottom: 1px solid var(--acid); color: var(--paper); font: 700 11px var(--sans); letter-spacing: .07em; text-transform: uppercase; }
-.portfolio-all-link a:hover { color: var(--acid); }
+.portfolio-all-link a { min-height: 48px; display: inline-flex; align-items: center; gap: .75rem; border-bottom: 1px solid var(--ink); color: var(--ink); font: 700 11px var(--sans); letter-spacing: .07em; text-transform: uppercase; }
+.portfolio-all-link a:hover, .portfolio-all-link a:focus-visible { border-bottom-color: var(--acid-deep); color: var(--acid-deep); }
 
 .manifesto {
   display: grid;
@@ -1075,7 +1075,7 @@ footer a:focus-visible, footer button:focus-visible, .site-dock button:focus-vis
   .site-dock { max-width: calc(100vw - 1.3rem); }
   .site-dock-actions { gap: .12rem; }
   .site-dock-actions button { min-width: 48px; height: 40px; padding-inline: .42rem; }
-  .site-dock-button-label { font-size: 9px; }
+  .site-dock-button-label { font-size: 10px; }
   .site-dock-nudge { width: min(220px, calc(100vw - 1.3rem)); }
   body.cookie-banner-visible .site-dock { display: none; }
   .site-dock.is-intro-visible { display: none; }

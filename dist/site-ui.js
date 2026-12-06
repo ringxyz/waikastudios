@@ -46,7 +46,7 @@ const waikaCopy = {
   "service.contentTitle": { es: "Contenido y redes", en: "Content and social" },
   "service.contentCopy": { es: "Piezas visuales, video, imagen y publicaciones con una voz reconocible.", en: "Visual assets, video, imagery and posts with a distinctive voice." },
   "portfolio.eyebrow": { es: "Portafolio web", en: "Web portfolio" },
-  "portfolio.count": { es: "14 proyectos · 2 colaboraciones", en: "14 projects · 2 collaborations" },
+  "portfolio.count": { es: "14 proyectos · 7 colaboraciones", en: "14 projects · 7 collaborations" },
   "portfolio.titleFirst": { es: "Trabajo real.", en: "Real work." },
   "portfolio.titleSecond": { es: "Enlaces reales.", en: "Live websites." },
   "portfolio.description": { es: "Proyectos desarrollados para clientes directos de Waikastudios y como colaborador web de Lymbicorp. Abre cualquier caso para verlo en funcionamiento.", en: "Projects built for Waika Studios clients and in collaboration with Lymbicorp. Open any project to see the live website." },
@@ -306,15 +306,19 @@ const waikaCopy = {
 };
 
 let waikaCurrency = "USD";
+// Prices are defined in USD. Keep the displayed EUR estimate consistent
+// across the site with a single published rate until live FX data is added.
+const USD_TO_EUR_RATE = 0.92;
 
 function currencyLocale() {
   return document.documentElement.lang === "en" ? "en-US" : "es-ES";
 }
 
 function formatWaikaMoney(value) {
+  const displayValue = waikaCurrency === "EUR" ? value * USD_TO_EUR_RATE : value;
   return new Intl.NumberFormat(currencyLocale(), {
     style: "currency", currency: waikaCurrency, maximumFractionDigits: 0
-  }).format(value);
+  }).format(displayValue);
 }
 
 function formatCurrencyCopy(value) {
@@ -346,8 +350,10 @@ function setCurrency(next, { persist = true } = {}) {
   document.documentElement.dataset.currency = waikaCurrency.toLowerCase();
   const button = document.querySelector("[data-currency]");
   if (button) {
-    button.setAttribute("aria-label", waikaText("dock.currency"));
-    button.title = waikaText("dock.currency");
+    const rateNote = waikaCurrency === "EUR" ? " 1 USD ≈ 0,92 EUR" : "";
+    const currencyLabel = `${waikaText("dock.currency")} (${waikaCurrency}).${rateNote}`;
+    button.setAttribute("aria-label", currencyLabel);
+    button.title = currencyLabel;
     button.querySelector(".site-dock-button-label")?.replaceChildren(document.createTextNode(waikaCurrency));
   }
   document.querySelectorAll("[data-i18n]").forEach((element) => {
