@@ -1,0 +1,11 @@
+{
+  "nombre": "Dr. Víctor Requena",
+  "descripcion": "Cirugía de mano y microcirugía",
+  "descripcionEn": "Hand surgery and microsurgery",
+  "imagen": "/media/proyectos/victor-requena/imagen.webp",
+  "alt": "Vista previa de la web del Dr. Víctor Requena",
+  "altEn": "Website preview of Dr. Víctor Requena",
+  "enlace": "https://drvictorrequena.com/",
+  "credito": "agencia",
+  "orden": 50
+}

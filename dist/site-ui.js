@@ -592,7 +592,9 @@ function applyLocale(locale) {
     ["work.kind.fashion", "Moda y portfolio", "Fashion and portfolio"]
   ];
   document.querySelectorAll(".work-card-meta small").forEach((element, index) => {
-    if (projectKinds[index]) element.textContent = projectKinds[index][next === "en" ? 2 : 1];
+    const description = next === "en" ? element.dataset.descripcionEn : element.dataset.descripcionEs;
+    if (description !== undefined) element.textContent = description;
+    else if (projectKinds[index]) element.textContent = projectKinds[index][next === "en" ? 2 : 1];
   });
   const homeKinds = projectKinds.map((item) => item[next === "en" ? 2 : 1]);
   document.querySelectorAll(".portfolio-card-info small").forEach((element, index) => {
@@ -605,6 +607,11 @@ function applyLocale(locale) {
     element.textContent = waikaText("work.open", next);
   });
   document.querySelectorAll(".portfolio-card img, .work-card img").forEach((element) => {
+    const alt = next === "en" ? element.dataset.altEn : element.dataset.altEs;
+    if (alt !== undefined) {
+      element.alt = alt;
+      return;
+    }
     const name = element.closest("a")?.querySelector(".portfolio-card-info strong, .work-card-meta strong")?.textContent?.trim();
     if (name) element.alt = next === "en" ? `Website preview of ${name}` : `Vista previa de la web de ${name}`;
   });

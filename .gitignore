@@ -2,5 +2,7 @@
 .env.*
 !.env.example
 node_modules/
+.astro/
+.trabajos-local/
 npm-debug.log*
 .DS_Store
