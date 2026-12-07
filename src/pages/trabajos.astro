@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import FichaProyecto from '../components/FichaProyecto.astro';
+import diseno from '../config/diseno-trabajos.json';
 import estilosTrabajos from '../styles/trabajos.css?url&no-inline';
 
 const proyectos = await getCollection('proyectos');
@@ -72,7 +73,10 @@ proyectos.sort((a, b) => a.data.orden - b.data.orden || a.data.nombre.localeComp
           <h1 data-i18n="work.title">Webs reales. Contexto claro.</h1>
           <p data-i18n="work.intro">Un recorrido por proyectos para clientes de Waika Studios y colaboraciones realizadas para otras agencias.</p>
         </header>
-        <div class="work-grid" aria-label="Proyectos web">
+        <div class="work-grid" aria-label="Proyectos web"
+          data-columnas-escritorio={diseno.columnasEscritorio} data-columnas-movil={diseno.columnasMovil}
+          data-imagen-escritorio={diseno.imagenEscritorio} data-imagen-movil={diseno.imagenMovil}
+          data-espacio-escritorio={diseno.espacioEscritorio} data-espacio-movil={diseno.espacioMovil}>
           {proyectos.map((entrada, index) => (
             <FichaProyecto proyecto={entrada.data} prioridad={index === 0} />
           ))}
