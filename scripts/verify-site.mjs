@@ -3,6 +3,7 @@ import { constants } from "node:fs";
 import { Script } from "node:vm";
 import { dirname, join, normalize, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { parse } from "parse5";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const publicRoot = join(root, process.argv[2] || "dist");
@@ -43,8 +44,11 @@ for (const page of pages) {
   if (duplicateIds.length) fail(`duplicate IDs: ${[...new Set(duplicateIds)].join(", ")}`);
   const idsSet = new Set(ids);
 
-  for (const [, key] of html.matchAll(/\bdata-i18n(?:-placeholder|-aria|-alt)?="([^"]+)"/g)) {
-    if (!copyKeys.has(key)) fail(`missing translation key "${key}"`);
+  for (const [tag] of html.matchAll(/<[a-z][^>]*\bdata-i18n[^>]*>/gi)) {
+    for (const [, attr, key] of tag.matchAll(/\b(data-i18n(?:-placeholder|-aria|-alt)?)="([^"]+)"/g)) {
+      const localizedText = attr === "data-i18n" && tag.includes(' data-es="') && tag.includes(' data-en="');
+      if (!copyKeys.has(key) && !localizedText) fail(`missing translation key "${key}"`);
+    }
   }
   for (const [, value] of html.matchAll(/\b(?:src|href)="([^"]+)"/g)) {
     if (/^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(value)) continue;
@@ -110,9 +114,39 @@ for (const [label, filesToCompile] of [
 
 const apps = files.get("aplicaciones.html");
 if (/Captura de demostración pendiente/i.test(apps) && !/noindex/i.test(apps)) errors.push("aplicaciones.html: demo placeholders must remain noindex until safe screenshots are ready");
-const faqPage = files.get("preguntas.html");
-if (!faqPage.includes('"@type":"FAQPage"') || (faqPage.match(/"@type":"Question"/g) || []).length !== 7) {
-  errors.push("preguntas.html: FAQPage JSON-LD must contain the seven visible questions");
+function* descendientes(nodo) {
+  for (const hijo of nodo.childNodes || []) {
+    yield hijo;
+    yield* descendientes(hijo);
+  }
+}
+const textoDe = nodo => [...descendientes(nodo)].filter(el => el.nodeName === "#text").map(el => el.value).join("");
+const nodosFaq = [...descendientes(parse(files.get("preguntas.html")))];
+const listaFaq = nodosFaq.find(el => el.attrs?.some(attr => attr.name === "class" && attr.value.split(/\s+/).includes("faq-list")));
+if (!listaFaq) errors.push("preguntas.html: missing visible FAQ list");
+else {
+  const fichas = listaFaq.childNodes.filter(el => el.tagName === "details");
+  const esquemas = [];
+  for (const el of nodosFaq.filter(el => el.tagName === "script" && el.attrs.some(a => a.name === "type" && a.value === "application/ld+json"))) {
+    try {
+      const datos = JSON.parse(textoDe(el));
+      if (datos["@type"] === "FAQPage") esquemas.push(datos);
+    } catch { errors.push("preguntas.html: invalid JSON-LD markup"); }
+  }
+  const entidades = esquemas[0]?.mainEntity || [];
+  if (esquemas.length !== (fichas.length ? 1 : 0) || !Array.isArray(entidades) || entidades.length !== fichas.length) {
+    errors.push("preguntas.html: FAQPage JSON-LD and visible list have different question counts");
+  } else {
+    fichas.forEach((ficha, i) => {
+      const pregunta = ficha.childNodes.find(el => el.tagName === "summary");
+      const respuesta = ficha.childNodes.find(el => el.tagName === "p");
+      const entrada = entidades[i];
+      if (!pregunta || !respuesta || entrada?.["@type"] !== "Question" || entrada.acceptedAnswer?.["@type"] !== "Answer"
+        || entrada.name !== textoDe(pregunta) || entrada.acceptedAnswer.text !== textoDe(respuesta)) {
+        errors.push(`preguntas.html: visible question or answer differs from JSON-LD at position ${i + 1}`);
+      }
+    });
+  }
 }
 for (const [file, source] of [["sitemap.xml", await readFile(join(publicRoot, "sitemap.xml"), "utf8")], ["robots.txt", await readFile(join(publicRoot, "robots.txt"), "utf8")]]) {
   if (source.includes(legacyOrigin)) errors.push(`${file}: legacy staging origin remains`);

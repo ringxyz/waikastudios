@@ -305,6 +305,7 @@ const waikaCopy = {
   ,"onboarding.timingPlaceholder": { es: "Lanzamiento, campaña, evento, urgencia o ninguna fecha concreta...", en: "Launch, campaign, event, urgency or no specific date…" }
 };
 
+/* TEXTOS_DEL_PANEL */
 let waikaCurrency = "USD";
 // Prices are defined in USD. Keep the displayed EUR estimate consistent
 // across the site with a single published rate until live FX data is added.
@@ -348,7 +349,7 @@ function setCurrency(next, { persist = true } = {}) {
     try { localStorage.setItem("waika-currency", waikaCurrency); } catch {}
   }
   document.documentElement.dataset.currency = waikaCurrency.toLowerCase();
-  const button = document.querySelector("[data-currency]");
+  const button = document.querySelector("button[data-currency]");
   if (button) {
     const rateNote = waikaCurrency === "EUR" ? " 1 USD ≈ 0,92 EUR" : "";
     const currencyLabel = `${waikaText("dock.currency")} (${waikaCurrency}).${rateNote}`;
@@ -367,7 +368,7 @@ function initCurrency() {
   let saved = null;
   try { saved = localStorage.getItem("waika-currency"); } catch {}
   setCurrency(saved === "EUR" || saved === "USD" ? saved : inferCurrency(), { persist: false });
-  document.querySelector("[data-currency]")?.addEventListener("click", () => setCurrency(waikaCurrency === "USD" ? "EUR" : "USD"));
+  document.querySelector("button[data-currency]")?.addEventListener("click", () => setCurrency(waikaCurrency === "USD" ? "EUR" : "USD"));
 }
 
 function addSharedControls() {
@@ -405,9 +406,35 @@ function addSharedControls() {
   document.body.append(shared);
 }
 
-function translateLegalPage(locale) {
+function translateEditorialContent(locale) {
+  const editorial = document.querySelectorAll("[data-editorial-es][data-editorial-en]");
+  editorial.forEach(element => {
+    const texto = locale === "en" ? element.dataset.editorialEn : element.dataset.editorialEs;
+    if (element.hasAttribute("data-editorial-correo")) {
+      const partes = texto.split(/([\w.%+-]+@[\w.-]+\.[a-z]{2,})/gi);
+      element.replaceChildren(...partes.map((parte, indice) => {
+        if (indice % 2 === 0) return document.createTextNode(parte);
+        const enlace = document.createElement("a");
+        enlace.href = "mailto:" + parte;
+        enlace.textContent = parte;
+        return enlace;
+      }));
+    } else {
+      element.textContent = texto.replace(/\$(\d+(?:\.\d+)?)\b/g, (_, cantidad) => formatWaikaMoney(Number(cantidad)))
+        .replace(/\bUSD\b/g, waikaCurrency);
+    }
+  });
+  const schema = document.querySelector("script[data-editorial-faq]");
+  if (schema) {
+    const mainEntity = [...document.querySelectorAll(".faq-list > details")].map(ficha => ({
+      "@type": "Question", name: ficha.querySelector("summary").textContent,
+      acceptedAnswer: { "@type": "Answer", text: ficha.querySelector("p").textContent },
+    }));
+    schema.textContent = JSON.stringify({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity })
+      .replace(/</g, "\\u003c");
+  }
   const article = document.querySelector("article.legal-copy");
-  if (!article) return;
+  if (!article || article.hasAttribute("data-editorial-legal")) return;
   const english = locale === "en";
   const path = location.pathname.replace(/\/$/, "");
   const insertEmail = (element, before, after) => {
@@ -513,6 +540,10 @@ function translateLegalPage(locale) {
   }
 }
 
+document.addEventListener("waika:currency-change", () => {
+  if (document.querySelector(".faq-list, .home-faq-list")) translateEditorialContent(document.documentElement.lang);
+});
+
 function applyLocale(locale) {
   const next = locale === "en" ? "en" : "es";
   document.documentElement.lang = next;
@@ -591,22 +622,20 @@ function applyLocale(locale) {
     ["work.kind.restaurant", "Restauración · landing", "Restaurant · landing page"],
     ["work.kind.fashion", "Moda y portfolio", "Fashion and portfolio"]
   ];
-  document.querySelectorAll(".work-card-meta small").forEach((element, index) => {
-    const description = next === "en" ? element.dataset.descripcionEn : element.dataset.descripcionEs;
-    if (description !== undefined) element.textContent = description;
-    else if (projectKinds[index]) element.textContent = projectKinds[index][next === "en" ? 2 : 1];
-  });
-  const homeKinds = projectKinds.map((item) => item[next === "en" ? 2 : 1]);
-  document.querySelectorAll(".portfolio-card-info small").forEach((element, index) => {
-    if (homeKinds[index]) element.textContent = homeKinds[index];
-  });
-  document.querySelectorAll(".portfolio-card-tag").forEach((element) => {
+  for (const selector of [".work-card-meta small", ".portfolio-card-info small"]) {
+    document.querySelectorAll(selector).forEach((element, index) => {
+      const description = next === "en" ? element.dataset.descripcionEn : element.dataset.descripcionEs;
+      if (description !== undefined) element.textContent = description;
+      else if (projectKinds[index]) element.textContent = projectKinds[index][next === "en" ? 2 : 1];
+    });
+  }
+  document.querySelectorAll(".portfolio-card-tag:not([data-i18n])").forEach((element) => {
     element.textContent = waikaText(element.textContent.includes("Lymbicorp") ? "work.agency" : "work.client", next);
   });
-  document.querySelectorAll(".portfolio-card-info b").forEach((element) => {
+  document.querySelectorAll(".portfolio-card-info b:not([data-i18n])").forEach((element) => {
     element.textContent = waikaText("work.open", next);
   });
-  document.querySelectorAll(".portfolio-card img, .work-card img").forEach((element) => {
+  document.querySelectorAll(".portfolio-card img, .work-card img, .hero-film-poster[data-alt-es]").forEach((element) => {
     const alt = next === "en" ? element.dataset.altEn : element.dataset.altEs;
     if (alt !== undefined) {
       element.alt = alt;
@@ -658,9 +687,9 @@ function applyLocale(locale) {
     }[location.pathname.replace(/\/$/, "") || "/"];
     if (descriptions) pageDescription.content = descriptions[next === "en" ? 1 : 0];
   }
-  translateLegalPage(next);
+  translateEditorialContent(next);
   document.querySelectorAll("[data-es][data-en]").forEach((element) => {
-    element.textContent = element.dataset[next];
+    if (!waikaCopy[element.dataset.i18n]) element.textContent = element.dataset[next];
   });
   const languageButton = document.querySelector("[data-language]");
   if (languageButton) {
@@ -713,7 +742,7 @@ function initBrandStrips() {
     ["Mony", "mony", "#ffffff"], ["Zinli", "zinli", "#a9e35b"]
   ];
   document.querySelectorAll("footer").forEach((footer) => {
-    if (footer.querySelector(".footer-payments")) return;
+    if (document.body.hasAttribute("data-logos-cms") || footer.querySelector(".footer-payments")) return;
     const section = document.createElement("section");
     section.className = "footer-payments";
     section.setAttribute("aria-label", waikaText("footer.paymentMethods", locale()));
@@ -765,7 +794,7 @@ function initBrandStrips() {
   });
 
   const portfolio = document.querySelector(".portfolio");
-  if (!portfolio || !document.querySelector(".hero-film")) return;
+  if (document.body.hasAttribute("data-logos-cms") || !portfolio || !document.querySelector(".hero-film")) return;
   const section = document.createElement("section");
   section.className = "portfolio-tools-strip";
   section.setAttribute("aria-label", waikaText("tools.eyebrow", locale()));
@@ -1015,7 +1044,7 @@ function initDock() {
     window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   });
   document.querySelector("[data-language]")?.addEventListener("click", close);
-  document.querySelector("[data-currency]")?.addEventListener("click", close);
+  document.querySelector("button[data-currency]")?.addEventListener("click", close);
   document.querySelector("[data-chat-open]")?.addEventListener("click", close);
   document.addEventListener("pointerdown", (event) => {
     if (dock?.classList.contains("is-open") && !dock.contains(event.target)) close();

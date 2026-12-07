@@ -1,0 +1,76 @@
+{
+  "titulo": {
+    "es": "Condiciones de uso.",
+    "en": "Terms of use."
+  },
+  "introduccion": {
+    "es": "Información sobre este sitio y la forma de presentar los servicios de Waika Studios.",
+    "en": "Information about this website and how Waika Studios services are presented."
+  },
+  "aviso": {
+    "es": "Antes del lanzamiento público hay que confirmar la identidad legal registrada de Waika Studios, domicilio de contacto, plazo de conservación y condiciones contractuales definitivas.",
+    "en": "Before public launch, confirm Waika Studios' registered legal identity, contact address, retention period and final contractual terms."
+  },
+  "secciones": [
+    {
+      "titulo": {
+        "es": "Información del sitio",
+        "en": "Website information"
+      },
+      "parrafos": [
+        {
+          "es": "Este sitio presenta servicios, proyectos y precios orientativos de Waika Studios. La información pública ayuda a describir el alcance general; no sustituye una propuesta específica ni un acuerdo de servicio.",
+          "en": "This website presents Waika Studios services, projects and indicative prices. The public information describes general scope; it does not replace a specific proposal or service agreement."
+        }
+      ]
+    },
+    {
+      "titulo": {
+        "es": "Propuestas y contratación",
+        "en": "Proposals and engagement"
+      },
+      "parrafos": [
+        {
+          "es": "Antes de empezar, se acuerdan por escrito el alcance, precio final, impuestos aplicables, materiales, calendario, revisiones, alojamiento y servicios de terceros que correspondan. El presupuesto de aplicaciones y software a medida depende del estudio del proceso y de las integraciones necesarias.",
+          "en": "Before work starts, the scope, final price, applicable taxes, materials, schedule, revisions, hosting and any relevant third-party services are agreed in writing. Custom app and software estimates depend on reviewing the workflow and required integrations."
+        }
+      ]
+    },
+    {
+      "titulo": {
+        "es": "Plazo de primera versión",
+        "en": "First-version timeline"
+      },
+      "parrafos": [
+        {
+          "es": "Para la landing incluida en la propuesta, el plazo de 24-48 horas laborables comienza cuando se han completado el pago, el briefing y los materiales necesarios. Si Waika incumple ese plazo, se devuelve el 50% del importe cubierto, de acuerdo con las condiciones concretas de la propuesta. El plazo no equivale a publicación final ni incluye rondas posteriores de cambios.",
+          "en": "For a landing page included in the proposal, the 24–48 business-hour period starts once payment, the brief and required materials are complete. If Waika misses that deadline, 50% of the covered amount is refunded under the proposal's specific terms. This is not a promise of final publication and does not include later revision rounds."
+        }
+      ]
+    },
+    {
+      "titulo": {
+        "es": "Propiedad intelectual",
+        "en": "Intellectual property"
+      },
+      "parrafos": [
+        {
+          "es": "Los proyectos mostrados enlazan a sus sitios originales. Los nombres, marcas, textos e imágenes de esos sitios pertenecen a sus respectivos titulares. El uso de una obra como muestra del portafolio no transfiere derechos de uso sobre esos contenidos.",
+          "en": "Projects shown link to their original websites. Their names, brands, copy and images belong to their respective owners. Displaying a work as a portfolio example does not transfer rights to use that content."
+        }
+      ]
+    },
+    {
+      "titulo": {
+        "es": "Contacto",
+        "en": "Contact"
+      },
+      "parrafos": [
+        {
+          "es": "Para consultas sobre este sitio o los servicios: waikastudios@gmail.com. Las condiciones legales completas se incorporarán junto con la identidad registral antes del lanzamiento en el dominio definitivo.",
+          "en": "For questions about this website or its services: waikastudios@gmail.com. Complete legal terms will be added alongside the registered identity before launch on the final domain."
+        }
+      ]
+    }
+  ]
+}

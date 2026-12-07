@@ -1,4 +1,9 @@
 import { collection, config, fields, singleton } from '@keystatic/core';
+import { colorDeMarca } from './src/components/cms/color-de-marca.ts';
+import { paginasDeContenido } from './src/components/cms/paginas-texto.mjs';
+import { paginasFaqYLegales } from './src/components/cms/faq-legales.ts';
+import { distribucionPortada } from './src/components/cms/distribucion-portada.ts';
+import { logosWeb } from './src/components/cms/logos-web.ts';
 
 const alturasDeImagen = [
   { label: 'Compacta', value: 'compacta' },
@@ -12,11 +17,32 @@ const espaciosEntreFichas = [
   { label: 'Amplio', value: 'amplio' },
 ] as const;
 
+const fuentes = [
+  { label: 'Manrope', value: 'manrope' },
+  { label: 'Playfair Display', value: 'playfair' },
+  { label: 'Arial', value: 'arial' },
+  { label: 'Georgia', value: 'georgia' },
+  { label: 'Fuente del dispositivo', value: 'sistema' },
+] as const;
+
+const fuentesGenerales = [{ label: 'Diseño original', value: 'original' }, ...fuentes] as const;
+const fuentesDeEncabezado = [{ label: 'Usar la fuente de títulos', value: 'heredar' }, ...fuentes] as const;
+const escalasDeTitulo = [
+  { label: 'Original', value: 'original' },
+  { label: 'Más compacto', value: 'compacto' },
+  { label: 'Más grande', value: 'grande' },
+] as const;
+
 export default config({
   storage: { kind: 'local' },
   ui: {
     brand: { name: 'Waika Studios' },
-    navigation: { Contenido: ['proyectos', 'disenoTrabajos'] },
+    navigation: {
+      Páginas: ['inicio', 'textosTrabajos', 'aplicaciones', 'planes', 'briefing', 'paginaPreguntas', 'pagina404'],
+      Portafolio: ['proyectos'],
+      'Diseño y elementos comunes': ['comunes', 'distribucionPortada', 'disenoTrabajos', 'estilosWeb', 'logosWeb'],
+      'Información legal': ['paginaPrivacidad', 'paginaTerminos', 'paginaCookies'],
+    },
   },
   collections: {
     proyectos: collection({
@@ -68,6 +94,59 @@ export default config({
     }),
   },
   singletons: {
+    ...paginasDeContenido,
+    ...paginasFaqYLegales,
+    distribucionPortada,
+    logosWeb,
+    estilosWeb: singleton({
+      label: 'Estilos de la web',
+      path: 'src/config/estilos-web',
+      format: { data: 'json' },
+      previewUrl: '/',
+      schema: {
+        fuenteCuerpo: fields.select({
+          label: 'Fuente del texto general',
+          options: fuentesGenerales,
+          defaultValue: 'original',
+        }),
+        fuenteTitulos: fields.select({
+          label: 'Fuente de los títulos',
+          options: fuentesGenerales,
+          defaultValue: 'original',
+        }),
+        fuenteH1: fields.select({
+          label: 'Fuente del título principal (H1)',
+          options: fuentesDeEncabezado,
+          defaultValue: 'heredar',
+        }),
+        tamanoH1: fields.select({
+          label: 'Tamaño del título principal (H1)',
+          description: 'El tamaño se adapta al ancho de la pantalla.',
+          options: escalasDeTitulo,
+          defaultValue: 'original',
+        }),
+        fuenteH2: fields.select({
+          label: 'Fuente de los títulos de sección (H2)',
+          options: fuentesDeEncabezado,
+          defaultValue: 'heredar',
+        }),
+        tamanoH2: fields.select({
+          label: 'Tamaño de los títulos de sección (H2)',
+          options: escalasDeTitulo,
+          defaultValue: 'original',
+        }),
+        colorPrincipal: colorDeMarca(
+          'Color principal',
+          'Color de acento en los elementos destacados. Elige una muestra o escribe un código HEX.',
+          '#9bd22d',
+        ),
+        colorSecundario: colorDeMarca(
+          'Color secundario',
+          'Color de los botones y enlaces destacados. Elige una muestra o escribe un código HEX.',
+          '#527500',
+        ),
+      },
+    }),
     disenoTrabajos: singleton({
       label: 'Diseño de Trabajos',
       path: 'src/config/diseno-trabajos',

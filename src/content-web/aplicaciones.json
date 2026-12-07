@@ -1,0 +1,90 @@
+{
+  "cabecera": {
+    "apps_title": {
+      "es": "Software para resolver trabajo real.",
+      "en": "Software built to solve real work."
+    },
+    "apps_intro": {
+      "es": "Aplicaciones, sistemas y herramientas que muestran cómo convertimos necesidades de negocio en productos digitales.",
+      "en": "Apps, systems and tools that show how business needs can become useful digital products."
+    },
+    "apps_cta": {
+      "es": "¿Qué herramienta le ahorraría tiempo a tu equipo?",
+      "en": "What tool would save your team time?"
+    },
+    "apps_private": {
+      "es": "Muestra de producto · sin datos de clientes",
+      "en": "Product showcase · no client data"
+    },
+    "apps_screenshotPending": {
+      "es": "Captura de demostración pendiente",
+      "en": "Demo screenshot pending"
+    },
+    "apps_disclaimer": {
+      "es": "Estas piezas se presentan como muestras visuales. No son demos funcionales y no muestran información personal o de clientes.",
+      "en": "These projects are visual showcases only. They are not functional demos and do not display client or personal information."
+    }
+  },
+  "productos": {
+    "apps_type_kitchen": {
+      "es": "Producto digital · Cocina",
+      "en": "Digital product · Kitchen design"
+    },
+    "apps_nombreKitchen": {
+      "es": "KitchenPlan",
+      "en": "KitchenPlan"
+    },
+    "apps_kitchenCopy": {
+      "es": "Convierte croquis e imágenes en planos ajustables. Permite revisar medidas y módulos, guardar borradores y exportar documentación visual.",
+      "en": "Turn sketches and images into editable plans. Review dimensions and units, save drafts and export visual documentation."
+    },
+    "apps_type_wellbeing": {
+      "es": "Producto digital · Bienestar",
+      "en": "Digital product · Wellbeing"
+    },
+    "apps_nombreKalorai": {
+      "es": "Kalorai",
+      "en": "Kalorai"
+    },
+    "apps_kaloraiCopy": {
+      "es": "Analiza una comida desde una foto, registra calorías y macronutrientes y propone la siguiente comida según los objetivos de cada persona.",
+      "en": "Analyze a meal from a photo, track calories and macros, and suggest a next meal based on personal goals."
+    },
+    "apps_type_planning": {
+      "es": "Producto digital · Planificación técnica",
+      "en": "Digital product · Technical planning"
+    },
+    "apps_nombreLightplan": {
+      "es": "Light Plan",
+      "en": "Light Plan"
+    },
+    "apps_lightplanCopy": {
+      "es": "Coloca y organiza elementos eléctricos, iluminación, domótica, seguridad y climatización sobre un plano. Incluye capas y exportación.",
+      "en": "Place and organize electrical, lighting, smart-home, security and climate-control elements on a floor plan, with layers and exports."
+    },
+    "apps_type_management": {
+      "es": "Herramienta interna · Gestión",
+      "en": "Internal tool · Management"
+    },
+    "apps_nombreCrm": {
+      "es": "CRM interno",
+      "en": "CRM interno"
+    },
+    "apps_crmCopy": {
+      "es": "Un sistema de gestión de clientes, oportunidades, agenda y seguimiento, diseñado alrededor del proceso de un equipo de reformas.",
+      "en": "A customer, opportunity, calendar and follow-up system shaped around a home renovation team's workflow."
+    },
+    "apps_type_construction": {
+      "es": "Herramienta interna · Construcción",
+      "en": "Internal tool · Construction"
+    },
+    "apps_nombreBudget": {
+      "es": "Presupuestador",
+      "en": "Presupuestador"
+    },
+    "apps_budgetCopy": {
+      "es": "Herramienta para preparar y revisar presupuestos con partidas, costes y control de cambios adaptados al trabajo de reformas.",
+      "en": "A tool for preparing and reviewing renovation estimates, line items, costs and changes."
+    }
+  }
+}
