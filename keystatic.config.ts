@@ -59,7 +59,7 @@ export default config({
       path: 'src/content/proyectos/*',
       format: { data: 'json' },
       previewUrl: '/trabajos#proyecto-{slug}',
-      columns: ['nombre', 'orden', 'credito'],
+      columns: ['nombre', 'orden', 'credito', 'oculto'],
       schema: {
         nombre: fields.slug({
           name: { label: 'Nombre del proyecto', validation: { isRequired: true } },
@@ -91,6 +91,11 @@ export default config({
             { label: 'Colaboración para Lymbicorp', value: 'agencia' },
           ],
           defaultValue: 'directo',
+        }),
+        oculto: fields.checkbox({
+          label: 'Ocultar en la web',
+          description: 'Oculta el proyecto en Trabajos y en la portada. Puedes volver a mostrarlo en cualquier momento.',
+          defaultValue: false,
         }),
         orden: fields.integer({
           label: 'Posición en Trabajos',

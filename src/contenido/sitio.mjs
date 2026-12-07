@@ -37,7 +37,11 @@ export async function scriptConTextos(textos) {
 export async function editarPagina(html, archivo, datos) {
   if (archivo === 'index.html') {
     const dir = 'src/content/proyectos';
-    const nombres = (await readdir(join(raiz, dir))).filter(nombre => nombre.endsWith('.json'));
+    const archivos = await readdir(join(raiz, dir)).catch(error => {
+      if (error.code === 'ENOENT') return [];
+      throw error;
+    });
+    const nombres = archivos.filter(nombre => nombre.endsWith('.json'));
     const proyectos = await Promise.all(nombres.map(async nombre => ({
       ...await json(dir + '/' + nombre), slug: nombre.slice(0, -5),
     })));

@@ -47,7 +47,7 @@ function paginaDeTexto(id, pagina) {
       fields.relationship({ label: 'Proyecto', collection: 'proyectos', validation: { isRequired: true } }),
       {
         label: 'Proyectos que aparecen en la portada',
-        description: 'Con la lista vacía se muestran todos. Para elegir algunos, añádelos aquí y arrástralos al orden que quieras.',
+        description: 'Con la lista vacía se muestran todos los proyectos visibles. Para elegir algunos, añádelos aquí y arrástralos al orden que quieras. Los proyectos ocultos se omiten aunque estén en la lista.',
         itemLabel: ({ value }) => value || 'Elegir proyecto',
       },
     );

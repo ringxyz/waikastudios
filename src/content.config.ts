@@ -13,6 +13,7 @@ const proyectos = defineCollection({
     altEn: z.string().optional(),
     enlace: z.url(),
     credito: z.enum(['agencia', 'directo']),
+    oculto: z.boolean().default(false),
     orden: z.number().int().nonnegative(),
   }),
 });

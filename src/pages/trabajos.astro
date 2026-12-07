@@ -4,8 +4,10 @@ import FichaProyecto from '../components/FichaProyecto.astro';
 import diseno from '../config/diseno-trabajos.json';
 import estilosTrabajos from '../styles/trabajos.css?url&no-inline';
 
-const proyectos = await getCollection('proyectos');
+const proyectos = await getCollection('proyectos', ({ data }) => !data.oculto);
 proyectos.sort((a, b) => a.data.orden - b.data.orden || a.data.nombre.localeCompare(b.data.nombre, 'es'));
+const portadaSocial = (proyectos.find(proyecto => proyecto.id === 'claudia-rivas') ?? proyectos[0])?.data;
+const imagenSocial = new URL(portadaSocial?.imagen ?? '/media/waika-bosque-hero-poster.jpg', 'https://waikastudios.com').href;
 ---
 <!doctype html>
 <html lang="es">
@@ -24,14 +26,12 @@ proyectos.sort((a, b) => a.data.orden - b.data.orden || a.data.nombre.localeComp
     <meta property="og:title" content="Proyectos web · Waika Studios" />
     <meta property="og:description" content="Trabajo web para clientes Waika y colaboraciones de agencia, con enlaces a los sitios originales." />
     <meta property="og:url" content="https://waikastudios.com/trabajos" />
-    <meta property="og:image" content="https://waikastudios.com/portfolio-claudia-rivas.webp" />
-    <meta property="og:image:width" content="1280" />
-    <meta property="og:image:height" content="800" />
-    <meta property="og:image:alt" content="Selección de proyectos web de Waika Studios" />
+    <meta property="og:image" content={imagenSocial} />
+    <meta property="og:image:alt" content={portadaSocial?.alt ?? 'El bosque de Waika Studios'} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Proyectos web · Waika Studios" />
     <meta name="twitter:description" content="Trabajo web para clientes Waika y colaboraciones de agencia, con enlaces a los sitios originales." />
-    <meta name="twitter:image" content="https://waikastudios.com/portfolio-claudia-rivas.webp" />
+    <meta name="twitter:image" content={imagenSocial} />
     <title>Proyectos web · Waika Studios</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />

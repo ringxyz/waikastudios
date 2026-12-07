@@ -82,7 +82,8 @@ function textoLocalizado(nodo, par) {
 }
 
 function actualizarPortafolio(seccion, proyectos, destacados, textos) {
-  const ordenados = [...proyectos].sort((a, b) => a.orden - b.orden || a.nombre.localeCompare(b.nombre, 'es'));
+  const ordenados = proyectos.filter(proyecto => !proyecto.oculto)
+    .sort((a, b) => a.orden - b.orden || a.nombre.localeCompare(b.nombre, 'es'));
   const porSlug = new Map(ordenados.map(proyecto => [proyecto.slug, proyecto]));
   const tarjetas = destacados?.length
     ? [...new Set(destacados)].map(slug => porSlug.get(slug)).filter(Boolean)
