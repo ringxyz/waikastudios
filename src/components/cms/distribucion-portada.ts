@@ -1,20 +1,21 @@
 import { fields, singleton } from '@keystatic/core';
+import { imagenEditable } from './imagen-editable.tsx';
 import { seccionesPortada } from '../../content-web/secciones-portada.mjs';
 
 const opciones = Object.entries(seccionesPortada).map(([value, label]) => ({ value, label }));
 
 export const distribucionPortada = singleton({
-  label: 'Distribución de la portada',
+  label: 'Foto y orden de la portada',
   path: 'src/config/distribucion-portada',
   format: { data: 'json' },
   previewUrl: '/',
   schema: {
-    fotoCabecera: fields.image({
-      label: 'Foto de cabecera',
+    fotoCabecera: imagenEditable({
+      label: 'Foto al inicio de la portada',
       description: 'Sube una foto para sustituir la animación del bosque. Quita la foto para recuperar la animación.',
       directory: 'dist/media/portada',
       publicPath: '/media/portada/',
-    }),
+    }, 'foto'),
     altFotoEs: fields.text({
       label: 'Texto alternativo de la foto en español',
       description: 'Describe la foto para quien usa un lector de pantalla. Si es decorativa, puedes dejarlo vacío.',

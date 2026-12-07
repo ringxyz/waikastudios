@@ -78,7 +78,7 @@ proyectos.sort((a, b) => a.data.orden - b.data.orden || a.data.nombre.localeComp
           data-imagen-escritorio={diseno.imagenEscritorio} data-imagen-movil={diseno.imagenMovil}
           data-espacio-escritorio={diseno.espacioEscritorio} data-espacio-movil={diseno.espacioMovil}>
           {proyectos.map((entrada, index) => (
-            <FichaProyecto proyecto={entrada.data} prioridad={index === 0} />
+            <FichaProyecto id={entrada.id} proyecto={entrada.data} prioridad={index === 0} />
           ))}
         </div>
         <section class="page-cta">

@@ -4,6 +4,8 @@ import { Script } from "node:vm";
 import { dirname, join, normalize, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse } from "parse5";
+import { leerFichasAplicaciones } from "../src/contenido/aplicaciones.mjs";
+import { atributo, elementos, tieneClase } from "../src/contenido/html.mjs";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const publicRoot = join(root, process.argv[2] || "dist");
@@ -121,6 +123,25 @@ function* descendientes(nodo) {
   }
 }
 const textoDe = nodo => [...descendientes(nodo)].filter(el => el.nodeName === "#text").map(el => el.value).join("");
+// The prepared site must reflect the actual Keystatic collection, including an empty one.
+if (process.argv[2]) {
+  const fichas = await leerFichasAplicaciones(root);
+  const tarjetas = [...elementos(parse(apps))].filter(el => tieneClase(el, "app-item"));
+  if (fichas.length !== tarjetas.length) errors.push("aplicaciones.html: card count differs from the CMS");
+  tarjetas.forEach((tarjeta, i) => {
+    const ficha = fichas[i];
+    if (!ficha) return;
+    const hijos = [...elementos(tarjeta)];
+    const titulo = hijos.find(el => el.tagName === "h2");
+    const imagen = hijos.find(el => el.tagName === "img");
+    const enlace = hijos.find(el => el.tagName === "a");
+    if (atributo(tarjeta, "id") !== "aplicacion-" + ficha.slug || !titulo || textoDe(titulo) !== ficha.nombre ||
+        (imagen && atributo(imagen, "src")) !== (ficha.captura || undefined) ||
+        (enlace && atributo(enlace, "href")) !== (ficha.enlace || undefined)) {
+      errors.push(`aplicaciones.html: wrong project, image, or link at position ${i + 1} (${ficha.slug})`);
+    }
+  });
+}
 const nodosFaq = [...descendientes(parse(files.get("preguntas.html")))];
 const listaFaq = nodosFaq.find(el => el.attrs?.some(attr => attr.name === "class" && attr.value.split(/\s+/).includes("faq-list")));
 if (!listaFaq) errors.push("preguntas.html: missing visible FAQ list");

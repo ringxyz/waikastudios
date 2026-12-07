@@ -1,9 +1,13 @@
 import { collection, config, fields, singleton } from '@keystatic/core';
 import { colorDeMarca } from './src/components/cms/color-de-marca.ts';
+import { imagenEditable } from './src/components/cms/imagen-editable.tsx';
 import { paginasDeContenido } from './src/components/cms/paginas-texto.mjs';
+import { fichasAplicaciones } from './src/components/cms/fichas-aplicaciones.ts';
 import { paginasFaqYLegales } from './src/components/cms/faq-legales.ts';
 import { distribucionPortada } from './src/components/cms/distribucion-portada.ts';
 import { logosWeb } from './src/components/cms/logos-web.ts';
+
+const { aplicaciones: textosAplicaciones, ...otrasPaginas } = paginasDeContenido;
 
 const alturasDeImagen = [
   { label: 'Compacta', value: 'compacta' },
@@ -35,49 +39,53 @@ const escalasDeTitulo = [
 
 export default config({
   storage: { kind: 'local' },
+  locale: 'es-ES',
   ui: {
     brand: { name: 'Waika Studios' },
     navigation: {
-      Páginas: ['inicio', 'textosTrabajos', 'aplicaciones', 'planes', 'briefing', 'paginaPreguntas', 'pagina404'],
-      Portafolio: ['proyectos'],
-      'Diseño y elementos comunes': ['comunes', 'distribucionPortada', 'disenoTrabajos', 'estilosWeb', 'logosWeb'],
-      'Información legal': ['paginaPrivacidad', 'paginaTerminos', 'paginaCookies'],
+      Aplicaciones: ['fichasAplicaciones', 'textosAplicaciones'],
+      Portada: ['inicio', 'distribucionPortada'],
+      Trabajos: ['proyectos', 'textosTrabajos', 'disenoTrabajos'],
+      'Otras páginas': ['planes', 'briefing', 'paginaPreguntas', 'pagina404'],
+      'Toda la web': ['estilosWeb', 'logosWeb', 'comunes'],
+      'Páginas legales': ['paginaPrivacidad', 'paginaTerminos', 'paginaCookies'],
     },
   },
   collections: {
+    fichasAplicaciones,
     proyectos: collection({
-      label: 'Proyectos',
+      label: 'Webs del portafolio',
       slugField: 'nombre',
       path: 'src/content/proyectos/*',
       format: { data: 'json' },
+      previewUrl: '/trabajos#proyecto-{slug}',
       columns: ['nombre', 'orden', 'credito'],
       schema: {
         nombre: fields.slug({
           name: { label: 'Nombre del proyecto', validation: { isRequired: true } },
-          slug: { label: 'Identificador' },
+          slug: { label: 'Nombre en la dirección de la ficha' },
         }),
-        descripcion: fields.text({
-          label: 'Descripción breve en español',
-          validation: { isRequired: true },
-        }),
-        descripcionEn: fields.text({ label: 'Descripción breve en inglés' }),
-        imagen: fields.image({
-          label: 'Imagen del proyecto',
+        imagen: imagenEditable({
+          label: 'Captura de la web',
           directory: 'dist/media/proyectos',
           publicPath: '/media/proyectos/',
           validation: { isRequired: true },
-        }),
-        alt: fields.text({
-          label: 'Texto alternativo en español',
+        }, 'captura'),
+        enlace: fields.url({
+          label: 'Enlace para visitar la web',
           validation: { isRequired: true },
         }),
-        altEn: fields.text({ label: 'Texto alternativo en inglés' }),
-        enlace: fields.url({
-          label: 'Enlace al proyecto',
+        descripcion: fields.text({
+          label: 'Texto debajo del nombre',
+          validation: { isRequired: true },
+        }),
+        alt: fields.text({
+          label: 'Qué se ve en la captura',
+          description: 'Esta descripción se lee en voz alta al usar un lector de pantalla.',
           validation: { isRequired: true },
         }),
         credito: fields.select({
-          label: 'Crédito',
+          label: 'Para quién se hizo',
           options: [
             { label: 'Cliente de Waika', value: 'directo' },
             { label: 'Colaboración para Lymbicorp', value: 'agencia' },
@@ -85,16 +93,19 @@ export default config({
           defaultValue: 'directo',
         }),
         orden: fields.integer({
-          label: 'Orden en el portafolio',
-          description: 'Los números menores aparecen primero.',
+          label: 'Posición en Trabajos',
+          description: 'La web con el número más bajo aparece primero.',
           defaultValue: 1000,
           validation: { isRequired: true, min: 0 },
         }),
+        descripcionEn: fields.text({ label: 'Texto debajo del nombre en inglés (opcional)' }),
+        altEn: fields.text({ label: 'Descripción de la captura en inglés (opcional)' }),
       },
     }),
   },
   singletons: {
-    ...paginasDeContenido,
+    textosAplicaciones,
+    ...otrasPaginas,
     ...paginasFaqYLegales,
     distribucionPortada,
     logosWeb,
@@ -105,17 +116,17 @@ export default config({
       previewUrl: '/',
       schema: {
         fuenteCuerpo: fields.select({
-          label: 'Fuente del texto general',
+          label: 'Letra de los párrafos y botones',
           options: fuentesGenerales,
           defaultValue: 'original',
         }),
         fuenteTitulos: fields.select({
-          label: 'Fuente de los títulos',
+          label: 'Letra de los títulos',
           options: fuentesGenerales,
           defaultValue: 'original',
         }),
         fuenteH1: fields.select({
-          label: 'Fuente del título principal (H1)',
+          label: 'Letra del título de cada página (H1)',
           options: fuentesDeEncabezado,
           defaultValue: 'heredar',
         }),
@@ -126,7 +137,7 @@ export default config({
           defaultValue: 'original',
         }),
         fuenteH2: fields.select({
-          label: 'Fuente de los títulos de sección (H2)',
+          label: 'Letra de los títulos de sección (H2)',
           options: fuentesDeEncabezado,
           defaultValue: 'heredar',
         }),

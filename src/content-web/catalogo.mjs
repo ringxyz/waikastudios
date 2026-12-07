@@ -1,107 +1,106 @@
 // Las secciones agrupan los controles del panel. Cada campo conserva la clave que consume la web.
 export const paginasDeTexto = {
   inicio: {
-    archivo: 'inicio', titulo: 'Portada', ruta: '/',
+    archivo: 'inicio', titulo: 'Textos de la portada', ruta: '/',
     secciones: {
-      presentacion: ['Presentación', {
-        'hero.eyebrow': 'Antetítulo del estudio', 'hero.titleOne': 'Titular · primera frase',
-        'hero.titleTwo': 'Titular · segunda frase', 'hero.copy': 'Descripción',
-        'hero.scroll': 'Indicación de desplazamiento', 'hero.skip': 'Saltar la introducción',
-        'hero.sequenceAlt': 'Descripción accesible de la animación', 'cta.seeWork': 'Botón hacia el portafolio',
+      presentacion: ['Encabezado de la portada', {
+        'hero.eyebrow': 'Línea sobre el título', 'hero.titleOne': 'Título · primera frase',
+        'hero.titleTwo': 'Título · segunda frase', 'hero.copy': 'Descripción',
+        'hero.scroll': 'Texto para seguir bajando', 'hero.skip': 'Botón para saltar la introducción',
+        'hero.sequenceAlt': 'Descripción de la animación para lectores de pantalla', 'cta.seeWork': 'Botón para ver los proyectos',
       }],
       cintas: ['Cintas de palabras en movimiento', {
         'marquee.strategy': 'Primera cinta · palabra 1', 'marquee.design': 'Primera cinta · palabra 2',
         'marquee.ai': 'Primera cinta · palabra 3', 'marquee.content': 'Primera cinta · palabra 4',
         'marquee.convert': 'Segunda cinta · frase 1', 'marquee.motion': 'Segunda cinta · frase 2',
-        'marquee.systems': 'Segunda cinta · frase 3', 'marquee.pause': 'Botón de pausa', 'marquee.resume': 'Botón de reanudación',
+        'marquee.systems': 'Segunda cinta · frase 3', 'marquee.pause': 'Botón para pausar', 'marquee.resume': 'Botón para reanudar',
       }],
-      servicios: ['Servicios', {
-        'services.eyebrow': 'Antetítulo', 'services.title': 'Título de la sección',
+      servicios: ['Servicios del estudio', {
+        'services.eyebrow': 'Línea sobre el título', 'services.title': 'Título de la sección',
         'service.webTitle': 'Web · nombre', 'service.webCopy': 'Web · descripción',
         'service.aiTitle': 'IA · nombre', 'service.aiCopy': 'IA · descripción',
         'service.toolsTitle': 'Herramientas · nombre', 'service.toolsCopy': 'Herramientas · descripción',
         'service.contentTitle': 'Contenido · nombre', 'service.contentCopy': 'Contenido · descripción',
       }],
-      portafolio: ['Portafolio y carrusel', {
-        'portfolio.eyebrow': 'Antetítulo', 'portfolio.titleFirst': 'Título · primera frase',
+      portafolio: ['Proyectos de la portada', {
+        'portfolio.eyebrow': 'Línea sobre el título', 'portfolio.titleFirst': 'Título · primera frase',
         'portfolio.titleSecond': 'Título · segunda frase', 'portfolio.description': 'Descripción',
-        'portfolio.count': 'Contador · usa {proyectos} y {colaboraciones}', 'portfolio.explore': 'Invitación a explorar',
-        'portfolio.drag': 'Cómo recorrer el carrusel', 'portfolio.next': 'Título al final del carrusel',
-        'portfolio.nextCopy': 'Texto al final del carrusel', 'portfolio.all': 'Enlace al portafolio completo · usa {proyectos}',
-        'work.carouselLabel': 'Nombre accesible del carrusel', 'work.skip': 'Botón anterior · texto accesible',
-        'work.next': 'Botón siguiente · texto accesible', 'work.previousText': 'Botón anterior', 'work.nextText': 'Botón siguiente',
+        'portfolio.count': 'Texto con el número de proyectos y colaboraciones', 'portfolio.explore': 'Texto que invita a ver los proyectos',
+        'portfolio.drag': 'Instrucciones para pasar de un proyecto a otro', 'portfolio.next': 'Título al final del carrusel',
+        'portfolio.nextCopy': 'Texto al final del carrusel', 'portfolio.all': 'Enlace a todos los proyectos',
+        'work.carouselLabel': 'Descripción del carrusel para lectores de pantalla', 'work.skip': 'Botón anterior · para lectores de pantalla',
+        'work.next': 'Botón siguiente · para lectores de pantalla', 'work.previousText': 'Botón anterior', 'work.nextText': 'Botón siguiente',
       }],
       oferta: ['Oferta y método de trabajo', {
-        'offer.eyebrow': 'Antetítulo de la oferta', 'offer.title': 'Título de la oferta', 'offer.copy': 'Descripción',
-        'offer.commitment': 'Título de la garantía', 'offer.commitmentLabel': 'Garantía · texto accesible',
+        'offer.eyebrow': 'Línea sobre el título de la oferta', 'offer.title': 'Título de la oferta', 'offer.copy': 'Descripción',
+        'offer.commitment': 'Título de la garantía', 'offer.commitmentLabel': 'Garantía · para lectores de pantalla',
         'offer.refund': 'Descripción de la garantía', 'offer.guaranteeFine': 'Condiciones de la garantía',
         'home.proceso': 'Frase sobre el proceso de trabajo',
       }],
-      opiniones: ['Reseñas y preguntas', {
+      opiniones: ['Reseñas de clientes y enlace a preguntas', {
         'testimonials.title': 'Título de las reseñas', 'testimonials.rating': 'Número y origen de las reseñas',
-        'testimonials.ratingAria': 'Enlace a Google · texto accesible', 'testimonials.group': 'Grupo de reseñas · texto accesible',
-        'testimonials.stars': 'Valoración · texto accesible', 'testimonials.client': 'Crédito junto al nombre del cliente',
-        'testimonials.all': 'Enlace a todas las reseñas', 'testimonials.pause': 'Botón de pausa', 'testimonials.resume': 'Botón de reanudación',
+        'testimonials.ratingAria': 'Enlace a Google · para lectores de pantalla', 'testimonials.group': 'Grupo de reseñas · para lectores de pantalla',
+        'testimonials.stars': 'Valoración · para lectores de pantalla', 'testimonials.client': 'Texto junto al nombre del cliente',
+        'testimonials.all': 'Enlace a todas las reseñas', 'testimonials.pause': 'Botón para pausar', 'testimonials.resume': 'Botón para reanudar',
         'faq.all': 'Enlace a la página de preguntas frecuentes',
       }],
     },
   },
   planes: {
-    archivo: 'planes', titulo: 'Planes y presupuestos', ruta: '/planes',
+    archivo: 'planes', titulo: 'Planes', ruta: '/planes',
     secciones: {
-      cabecera: ['Introducción y número de páginas', {
-        'pricing.title': 'Título de página', 'pricing.intro': 'Introducción', 'quote.kicker': 'Antetítulo del presupuesto',
-        'quote.title': 'Título de la calculadora', 'quote.pagesTitle': 'Título del selector de páginas',
-        'quote.pagesHint': 'Ayuda del selector', 'quote.pagesAria': 'Selector · texto accesible', 'quote.pagesDescription': 'Descripción del número de páginas',
+      cabecera: ['Encabezado y número de páginas', {
+        'pricing.title': 'Título de la página', 'pricing.intro': 'Introducción', 'quote.kicker': 'Línea sobre la calculadora',
+        'quote.title': 'Título de la calculadora', 'quote.pagesTitle': 'Pregunta sobre el número de páginas',
+        'quote.pagesHint': 'Texto bajo el selector de páginas', 'quote.pagesAria': 'Selector de páginas · para lectores de pantalla', 'quote.pagesDescription': 'Descripción del número de páginas',
       }],
-      funciones: ['Opciones de la web', {
+      funciones: ['Funciones que puede añadir el cliente', {
         'quote.addonsTitle': 'Título de las opciones', 'quote.adminTitle': 'Panel editable · título', 'quote.adminCopy': 'Panel editable · descripción',
         'quote.formTitle': 'Formulario · título', 'quote.formCopy': 'Formulario · descripción',
         'quote.chatTitle': 'Chat · título', 'quote.chatCopy': 'Chat · descripción',
-        'quote.onboardingTitle': 'Briefing · título', 'quote.onboardingCopy': 'Briefing · descripción',
+        'quote.onboardingTitle': 'Formulario de proyecto · título', 'quote.onboardingCopy': 'Formulario de proyecto · descripción',
         'quote.signupTitle': 'Registro · título', 'quote.signupCopy': 'Registro · descripción',
         'quote.weeklyTitle': 'Seguimiento · título', 'quote.weeklyCopy': 'Seguimiento · descripción',
         'quote.addon.admin': 'Resumen · panel editable', 'quote.addon.form': 'Resumen · formulario', 'quote.addon.chatbot': 'Resumen · chatbot',
-        'quote.addon.onboarding': 'Resumen · briefing', 'quote.addon.signup': 'Resumen · registro', 'quote.addon.weekly': 'Resumen · seguimiento',
+        'quote.addon.onboarding': 'Resumen · formulario de proyecto', 'quote.addon.signup': 'Resumen · registro', 'quote.addon.weekly': 'Resumen · seguimiento',
       }],
       resumen: ['Resumen y condiciones del presupuesto', {
-        'quote.summaryKicker': 'Antetítulo del resumen', 'quote.summaryTitle': 'Título del resumen', 'quote.summaryCaption': 'Texto del total',
-        'quote.guarantee': 'Mensaje con garantía', 'quote.noGuarantee': 'Mensaje sin garantía de plazo', 'quote.continue': 'Botón hacia el briefing',
+        'quote.summaryKicker': 'Línea sobre el resumen', 'quote.summaryTitle': 'Título del resumen', 'quote.summaryCaption': 'Texto junto al total',
+        'quote.guarantee': 'Mensaje con garantía', 'quote.noGuarantee': 'Mensaje sin garantía de plazo', 'quote.continue': 'Botón para continuar al formulario',
         'quote.disclaimer': 'Aviso de estimación', 'quote.note': 'Nota del presupuesto',
       }],
       adicionales: ['Otros servicios y garantía', {
         'quote.otherTitle': 'Título de otros servicios', 'pricing.socialTitle': 'Redes · título', 'pricing.socialDescription': 'Redes · descripción',
         'pricing.moreTitle': 'A medida · título', 'pricing.moreDescription': 'A medida · descripción', 'pricing.morePrice': 'A medida · indicación de precio',
         'pricing.guaranteeTitle': 'Título de la garantía', 'pricing.guaranteeCopy': 'Descripción de la garantía',
-        'pricing.guaranteeSmall': 'Condiciones de la garantía', 'pricing.ctaTitle': 'Llamada final a la acción',
+        'pricing.guaranteeSmall': 'Condiciones de la garantía', 'pricing.ctaTitle': 'Texto sobre el botón del final',
       }],
     },
   },
   aplicaciones: {
-    archivo: 'aplicaciones', titulo: 'Aplicaciones', ruta: '/aplicaciones',
+    archivo: 'aplicaciones', titulo: 'Textos de Aplicaciones', ruta: '/aplicaciones',
     secciones: {
-      cabecera: ['Presentación y llamada a la acción', {
-        'apps.title': 'Título de página', 'apps.intro': 'Introducción', 'apps.cta': 'Llamada final a la acción',
-        'apps.private': 'Aviso junto a cada muestra', 'apps.screenshotPending': 'Marcador de captura pendiente', 'apps.disclaimer': 'Nota de las muestras',
+      arribaDeLaPagina: ['Arriba de la página', {
+        'apps.title': 'Título principal', 'apps.intro': 'Texto debajo del título',
       }],
-      productos: ['Aplicaciones del catálogo', {
-        'apps.type.kitchen': 'Cocina · categoría', 'apps.nombreKitchen': 'Cocina · nombre', 'apps.kitchenCopy': 'Cocina · descripción',
-        'apps.type.wellbeing': 'Bienestar · categoría', 'apps.nombreKalorai': 'Bienestar · nombre', 'apps.kaloraiCopy': 'Bienestar · descripción',
-        'apps.type.planning': 'Planificación · categoría', 'apps.nombreLightplan': 'Planificación · nombre', 'apps.lightplanCopy': 'Planificación · descripción',
-        'apps.type.management': 'Gestión · categoría', 'apps.nombreCrm': 'Gestión · nombre', 'apps.crmCopy': 'Gestión · descripción',
-        'apps.type.construction': 'Construcción · categoría', 'apps.nombreBudget': 'Construcción · nombre', 'apps.budgetCopy': 'Construcción · descripción',
+      juntoAFichas: ['Textos que se repiten en las fichas', {
+        'apps.private': 'Etiqueta de muestra', 'apps.screenshotPending': 'Aviso cuando falta la captura',
+        'apps.open': 'Texto del enlace a la aplicación',
+      }],
+      debajoDeLasFichas: ['Debajo de las fichas', {
+        'apps.disclaimer': 'Nota sobre las muestras', 'apps.cta': 'Pregunta junto al botón de contacto',
       }],
     },
   },
   briefing: {
-    archivo: 'briefing', titulo: 'Briefing de proyecto', ruta: '/onboarding.html',
+    archivo: 'briefing', titulo: 'Formulario de proyecto', ruta: '/onboarding.html',
     secciones: {
-      introduccion: ['Presentación y navegación', {
-        'brief.volver': 'Enlace de vuelta', 'brief.antetitulo': 'Duración y antetítulo',
-        'brief.titulo': 'Titular · primera frase', 'brief.tituloEnfasis': 'Titular · segunda frase', 'brief.descripcion': 'Introducción',
+      introduccion: ['Encabezado y botones del formulario', {
+        'brief.volver': 'Enlace para volver a la web', 'brief.antetitulo': 'Texto con la duración del formulario',
+        'brief.titulo': 'Título · primera frase', 'brief.tituloEnfasis': 'Título · segunda frase', 'brief.descripcion': 'Introducción',
         'brief.nota': 'Nota junto al formulario', 'onboarding.skip': 'Enlace para saltar al formulario', 'onboarding.step': 'Indicador de paso',
-        'onboarding.progress': 'Progreso · texto accesible', 'onboarding.back': 'Botón de retroceso',
-        'onboarding.continue': 'Botón de continuación', 'onboarding.send': 'Botón de envío',
+        'onboarding.progress': 'Indicador de progreso · para lectores de pantalla', 'onboarding.back': 'Botón para volver al paso anterior',
+        'onboarding.continue': 'Botón para ir al siguiente paso', 'onboarding.send': 'Botón para enviar',
       }],
       identidad: ['Paso 1 · Nombre del proyecto', {
         'brief.paso1Titulo': 'Pregunta principal', 'brief.paso1Ayuda': 'Texto de ayuda',
@@ -140,61 +139,61 @@ export const paginasDeTexto = {
         'onboarding.timingPlaceholder': 'Fecha · ejemplo', 'brief.consentirInicio': 'Consentimiento · inicio',
         'brief.enlacePrivacidad': 'Consentimiento · enlace a privacidad', 'brief.consentirFin': 'Consentimiento · cierre',
       }],
-      mensajes: ['Borrador, validación y envío', {
+      mensajes: ['Avisos al guardar o enviar', {
         'onboarding.saved': 'Aviso de guardado local', 'onboarding.clear': 'Botón para borrar el borrador',
         'onboarding.received': 'Confirmación de recepción', 'onboarding.sending': 'Envío en curso',
-        'onboarding.invalid': 'Error de validación', 'onboarding.error': 'Error de envío', 'onboarding.required': 'Aviso de respuesta obligatoria',
+        'onboarding.invalid': 'Aviso cuando falta una respuesta', 'onboarding.error': 'Aviso si el envío falla', 'onboarding.required': 'Aviso de respuesta obligatoria',
       }],
-      presupuesto: ['Resumen importado del presupuesto', {
+      presupuesto: ['Presupuesto que acompaña al formulario', {
         'quote.briefTitle': 'Título de la estimación', 'quote.briefPages': 'Etiqueta de páginas',
         'quote.briefExtras': 'Etiqueta de funciones', 'quote.briefNoExtras': 'Sin extras seleccionados', 'quote.briefEstimate': 'Etiqueta del total',
-        'quote.briefKicker': 'Antetítulo del resumen', 'quote.briefCaption': 'Nota de la estimación',
+        'quote.briefKicker': 'Línea sobre el resumen', 'quote.briefCaption': 'Nota de la estimación',
       }],
     },
   },
   textosTrabajos: {
-    archivo: 'trabajos', titulo: 'Trabajos · textos', ruta: '/trabajos',
+    archivo: 'trabajos', titulo: 'Textos de Trabajos', ruta: '/trabajos',
     secciones: {
-      presentacion: ['Presentación y fichas', {
-        'work.title': 'Título de página', 'work.intro': 'Introducción', 'work.cta': 'Llamada final a la acción',
-        'work.client': 'Crédito de cliente directo', 'work.agency': 'Crédito de colaboración', 'work.open': 'Enlace al proyecto',
+      presentacion: ['Encabezado, fichas y final de la página', {
+        'work.title': 'Título de la página', 'work.intro': 'Introducción', 'work.cta': 'Texto sobre el botón del final',
+        'work.client': 'Texto de las fichas de clientes directos', 'work.agency': 'Texto de las fichas en colaboración', 'work.open': 'Enlace al proyecto',
       }],
     },
   },
   pagina404: {
     archivo: '404', titulo: 'Página no encontrada (404)', ruta: '/404.html',
     secciones: {
-      mensaje: ['Mensaje y enlaces', {
-        'notFound.label': 'Antetítulo', 'notFound.title': 'Título', 'notFound.copy': 'Descripción',
+      mensaje: ['Mensaje y botones de la página', {
+        'notFound.label': 'Línea sobre el título', 'notFound.title': 'Título', 'notFound.copy': 'Descripción',
         'notFound.home': 'Enlace a la portada', 'notFound.work': 'Enlace a Trabajos',
       }],
     },
   },
   comunes: {
-    archivo: 'comunes', titulo: 'Cabecera, pie y controles comunes', ruta: '/',
+    archivo: 'comunes', titulo: 'Cabecera y pie', ruta: '/',
     secciones: {
-      cabecera: ['Cabecera y navegación', {
+      cabecera: ['Menú de la cabecera', {
         'nav.services': 'Enlace a servicios', 'nav.work': 'Enlace al portafolio', 'nav.apps': 'Enlace a aplicaciones',
-        'nav.pricing': 'Enlace al presupuesto', 'nav.faq': 'Enlace a preguntas', 'nav.start': 'Botón de cabecera',
-        'nav.startProject': 'Enlace de proyecto en el menú móvil', 'cta.start': 'Botón de proyecto en las páginas',
-        'nav.main': 'Navegación principal · texto accesible', 'nav.mobile': 'Menú móvil · texto accesible',
+        'nav.pricing': 'Enlace al presupuesto', 'nav.faq': 'Enlace a preguntas', 'nav.start': 'Botón para empezar un proyecto en la cabecera',
+        'nav.startProject': 'Enlace para empezar un proyecto en el menú móvil', 'cta.start': 'Botón para empezar un proyecto desde las páginas',
+        'nav.main': 'Navegación principal · para lectores de pantalla', 'nav.mobile': 'Menú móvil · para lectores de pantalla',
       }],
       pie: ['Pie de página', {
-        'footer.brandCopy': 'Descripción del estudio', 'footer.copyright': 'Crédito', 'footer.paymentMethods': 'Medios de pago',
-        'footer.instagram': 'Enlace de Instagram · texto accesible', 'footer.privacy': 'Enlace a privacidad',
+        'footer.brandCopy': 'Descripción del estudio', 'footer.copyright': 'Línea de derechos de autor', 'footer.paymentMethods': 'Medios de pago',
+        'footer.instagram': 'Enlace de Instagram · para lectores de pantalla', 'footer.privacy': 'Enlace a privacidad',
         'footer.terms': 'Enlace a condiciones de uso', 'footer.cookies': 'Enlace a cookies',
-        'footer.cookieSettings': 'Botón de preferencias de cookies', 'nav.footer': 'Enlaces del pie · texto accesible',
+        'footer.cookieSettings': 'Botón de preferencias de cookies', 'nav.footer': 'Enlaces del pie · para lectores de pantalla',
       }],
-      accesos: ['Barra de accesos rápidos', {
-        'dock.top': 'Volver arriba · texto accesible', 'dock.topShort': 'Volver arriba · botón',
-        'dock.language': 'Cambiar idioma · texto accesible', 'dock.chat': 'Abrir chat · texto accesible',
+      accesos: ['Botones flotantes de la web', {
+        'dock.top': 'Volver arriba · para lectores de pantalla', 'dock.topShort': 'Volver arriba · botón',
+        'dock.language': 'Cambiar idioma · para lectores de pantalla', 'dock.chat': 'Abrir chat · para lectores de pantalla',
         'dock.chatShort': 'Abrir chat · botón', 'dock.more': 'Abrir los accesos rápidos',
-        'dock.chatPrompt': 'Invitación del asistente', 'dock.currency': 'Cambiar moneda · texto accesible',
+        'dock.chatPrompt': 'Invitación del asistente', 'dock.currency': 'Cambiar moneda · para lectores de pantalla',
       }],
-      asistente: ['Asistente de la web', {
+      asistente: ['Ventana del chat', {
         'chat.title': 'Título', 'chat.close': 'Botón de cierre', 'chat.intro': 'Bienvenida', 'chat.placeholder': 'Ejemplo en el campo de mensaje',
-        'chat.send': 'Botón de envío', 'chat.busy': 'Envío en curso', 'chat.error': 'Mensaje de error',
-        'chat.briefingAction': 'Enlace al briefing',
+        'chat.send': 'Botón para enviar', 'chat.busy': 'Envío en curso', 'chat.error': 'Mensaje de error',
+        'chat.briefingAction': 'Enlace al formulario de proyecto',
       }],
       consentimiento: ['Aviso y preferencias de cookies', {
         'cookie.title': 'Título del aviso', 'cookie.message': 'Explicación', 'cookie.accept': 'Botón para aceptar',

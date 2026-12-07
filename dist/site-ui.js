@@ -194,6 +194,7 @@ const waikaCopy = {
   "apps.type.construction": { es: "Herramienta interna · Construcción", en: "Internal tool · Construction" },
   "apps.cta": { es: "¿Qué herramienta le ahorraría tiempo a tu equipo?", en: "What tool would save your team time?" },
   "apps.screenshotPending": { es: "Captura de demostración pendiente", en: "Demo screenshot pending" },
+  "apps.open": { es: "Abrir aplicación", en: "Open app" },
   "apps.kitchen": { es: "Planos técnicos de cocina", en: "Kitchen planning" },
   "apps.kitchenCopy": { es: "Convierte croquis e imágenes en planos ajustables. Permite revisar medidas y módulos, guardar borradores y exportar documentación visual.", en: "Turn sketches and images into editable plans. Review dimensions and units, save drafts and export visual documentation." },
   "apps.kalorai": { es: "Análisis de comidas con IA", en: "AI-assisted meal tracking" },
@@ -204,7 +205,7 @@ const waikaCopy = {
   "apps.crmCopy": { es: "Un sistema de gestión de clientes, oportunidades, agenda y seguimiento, diseñado alrededor del proceso de un equipo de reformas.", en: "A customer, opportunity, calendar and follow-up system shaped around a home renovation team's workflow." },
   "apps.budget": { es: "Presupuestos de obra", en: "Renovation estimates" },
   "apps.budgetCopy": { es: "Herramienta para preparar y revisar presupuestos con partidas, costes y control de cambios adaptados al trabajo de reformas.", en: "A tool for preparing and reviewing renovation estimates, line items, costs and changes." },
-  "apps.disclaimer": { es: "Estas piezas se presentan como muestras visuales. No son demos funcionales y no muestran información personal o de clientes.", en: "These projects are visual showcases only. They are not functional demos and do not display client or personal information." },
+  "apps.disclaimer": { es: "Estas fichas presentan muestras visuales sin datos personales ni de clientes. Cuando hay un enlace disponible, aparece junto a la aplicación.", en: "These visual showcases contain no personal or client data. Where available, a link appears alongside the application." },
   "faq.title": { es: "Preguntas claras. Decisiones mejores.", en: "Clear answers. Better decisions." },
   "faq.eyebrow": { es: "08 / Preguntas frecuentes", en: "08 / Frequently asked questions" },
   "faq.intro": { es: "Lo que conviene saber antes de iniciar una web, solicitar una propuesta o completar el briefing.", en: "What to know before starting a website, requesting a proposal or completing the project briefing." },
@@ -599,13 +600,6 @@ function applyLocale(locale) {
   });
   const toolsRegion = document.querySelector(".tools-marquee");
   if (toolsRegion) toolsRegion.setAttribute("aria-label", waikaText("tools.eyebrow", next));
-  const appTypes = ["apps.type.kitchen", "apps.type.wellbeing", "apps.type.planning", "apps.type.management", "apps.type.construction"];
-  document.querySelectorAll(".app-list .app-type").forEach((element, index) => {
-    const key = appTypes[index];
-    if (key) element.textContent = waikaText(key, next);
-  });
-  const appPageTitle = document.querySelector(".app-list") && document.querySelector(".page-cta h2");
-  if (appPageTitle) appPageTitle.textContent = waikaText("apps.cta", next);
   const projectKinds = [
     ["work.kind.wellness", "Wellness hub · Panamá", "Wellness hub · Panama"],
     ["work.kind.dental", "Clínica dental · Panamá", "Dental clinic · Panama"],
@@ -635,7 +629,7 @@ function applyLocale(locale) {
   document.querySelectorAll(".portfolio-card-info b:not([data-i18n])").forEach((element) => {
     element.textContent = waikaText("work.open", next);
   });
-  document.querySelectorAll(".portfolio-card img, .work-card img, .hero-film-poster[data-alt-es]").forEach((element) => {
+  document.querySelectorAll(".portfolio-card img, .work-card img, .app-visual img[data-alt-es], .hero-film-poster[data-alt-es]").forEach((element) => {
     const alt = next === "en" ? element.dataset.altEn : element.dataset.altEs;
     if (alt !== undefined) {
       element.alt = alt;

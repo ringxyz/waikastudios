@@ -2,14 +2,15 @@
 import type { CollectionEntry } from 'astro:content';
 
 interface Props {
+  id: string;
   proyecto: CollectionEntry<'proyectos'>['data'];
   prioridad: boolean;
 }
 
-const { proyecto, prioridad } = Astro.props;
+const { id, proyecto, prioridad } = Astro.props;
 const agencia = proyecto.credito === 'agencia';
 ---
-<a class="work-card" href={proyecto.enlace} target="_blank" rel="noopener noreferrer"
+<a id={`proyecto-${id}`} class="work-card" href={proyecto.enlace} target="_blank" rel="noopener noreferrer"
   aria-label={`${proyecto.nombre}, ${agencia ? "proyecto realizado para Lymbicorp" : "cliente de Waika"}. Abrir sitio externo.`}>
   <figure>
     <img src={proyecto.imagen} width="1280" height="800" alt={proyecto.alt}

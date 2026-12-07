@@ -66,6 +66,11 @@ export default defineConfig({
         const serveExisting = sirv(legacyRoot, { dev: true, extensions: ['html'], dotfiles: false });
         server.middlewares.use(async (request, response, next) => {
           const url = new URL(request.url || '/', 'http://localhost');
+          if (url.pathname.replace(/\/$/, '') === '/keystatic/singleton/aplicaciones') {
+            response.writeHead(302, { Location: '/keystatic/collection/fichasAplicaciones' + url.search });
+            response.end();
+            return;
+          }
           if (url.pathname === '/trabajos.html') {
             response.writeHead(302, { Location: '/trabajos' + url.search });
             response.end();

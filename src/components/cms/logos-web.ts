@@ -1,12 +1,13 @@
 import { fields, singleton } from '@keystatic/core';
+import { imagenEditable } from './imagen-editable.tsx';
 
 function imagen(label: string, description?: string, required = true) {
-  return fields.image({
+  return imagenEditable({
     label, description,
     directory: 'dist/media/logos',
     publicPath: '/media/logos/',
     validation: { isRequired: required },
-  });
+  }, 'logo');
 }
 
 function listaDeLogos(label: string) {

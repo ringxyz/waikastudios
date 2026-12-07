@@ -1,10 +1,11 @@
 import { fields, singleton } from '@keystatic/core';
+import { objetoDesplegable } from './grupos-editor.mjs';
 
 function bilingue(label: string, multiline = false) {
   const campo = (idioma: string) => fields.text({
     label: idioma, multiline, validation: { isRequired: true },
   });
-  return fields.object({ es: campo('Español'), en: campo('Inglés') }, { label });
+  return objetoDesplegable({ es: campo('Español'), en: campo('Inglés') }, { label });
 }
 
 function paginaLegal(label: string, ruta: string) {
@@ -12,16 +13,16 @@ function paginaLegal(label: string, ruta: string) {
     label, previewUrl: '/' + ruta, path: 'src/config/paginas/' + ruta,
     format: { data: 'json' },
     schema: {
-      titulo: bilingue('Título de la página'),
-      introduccion: bilingue('Introducción', true),
+      titulo: bilingue('Encabezado de la página'),
+      introduccion: bilingue('Texto bajo el encabezado', true),
       aviso: bilingue('Aviso destacado', true),
       secciones: fields.array(fields.object({
-        titulo: bilingue('Título de sección'),
+        titulo: bilingue('Título del apartado'),
         parrafos: fields.array(bilingue('Párrafo', true), {
           label: 'Párrafos', itemLabel: ({ fields }) => fields.es.value || 'Nuevo párrafo',
         }),
       }), {
-        label: 'Secciones', itemLabel: ({ fields }) => fields.titulo.fields.es.value || 'Nueva sección',
+        label: 'Apartados del documento', itemLabel: ({ fields }) => fields.titulo.fields.es.value || 'Nuevo apartado',
       }),
     },
   });
@@ -32,17 +33,17 @@ export const paginasFaqYLegales = {
     label: 'Preguntas frecuentes', previewUrl: '/preguntas', path: 'src/config/paginas/preguntas',
     format: { data: 'json' },
     schema: {
-      titulo: bilingue('Título de la página'),
-      introduccion: bilingue('Introducción', true),
-      llamada: bilingue('Título de la llamada final'),
+      titulo: bilingue('Encabezado de la página'),
+      introduccion: bilingue('Texto bajo el encabezado', true),
       preguntas: fields.array(fields.object({
         pregunta: bilingue('Pregunta'),
         respuesta: bilingue('Respuesta', true),
         enPortada: fields.checkbox({ label: 'Mostrar también en la portada', defaultValue: false }),
       }), {
-        label: 'Preguntas en orden de aparición',
+        label: 'Preguntas y respuestas',
         itemLabel: ({ fields }) => fields.pregunta.fields.es.value || 'Nueva pregunta',
       }),
+      llamada: bilingue('Texto sobre el botón del final'),
     },
   }),
   paginaPrivacidad: paginaLegal('Aviso de privacidad', 'privacidad'),

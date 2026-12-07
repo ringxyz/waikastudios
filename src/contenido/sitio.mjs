@@ -4,6 +4,7 @@ import { defaultTreeAdapter as dom, parse, serialize } from 'parse5';
 import { archivosTextosWeb, textosDePagina } from '../content-web/catalogo.mjs';
 import { ajustarEnlacesDePortada, leerDistribucionPortada, prepararPortada } from '../content-web/portada.mjs';
 import { aplicarFaqYLegales } from './faq-legales.mjs';
+import { aplicarFichasAplicaciones, leerFichasAplicaciones } from './aplicaciones.mjs';
 import { aplicarLogos, leerLogos } from './logos.mjs';
 import { asignar, atributo, elementos, tieneClase } from './html.mjs';
 
@@ -43,6 +44,7 @@ export async function editarPagina(html, archivo, datos) {
     html = prepararPortada(html, { ...datos, proyectos });
   }
   const doc = parse(html);
+  if (archivo === 'aplicaciones.html') aplicarFichasAplicaciones(doc, await leerFichasAplicaciones(raiz), datos.textos);
   ajustarEnlacesDePortada(doc, datos.distribucion);
   await aplicarFaqYLegales(doc, archivo);
   aplicarLogos(doc, datos.logos, datos.textos);
