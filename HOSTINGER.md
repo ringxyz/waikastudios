@@ -2,6 +2,14 @@
 
 Este repositorio está preparado para importarse como aplicación Node.js.
 
+## Preparar los cambios del piloto de Trabajos
+
+En la rama `waika/trabajos-local`, `npm run dev` abre el editor local. Para preparar una versión con los cambios guardados, ejecuta `npm run preparar:publicacion` desde la carpeta del proyecto. El comando compila Astro, comprueba las diez páginas y reúne el servidor Node, el Worker y los archivos públicos en `.publicacion-local/`. Este paso sólo escribe en el ordenador.
+
+La carpeta generada es una aplicación Node independiente. En Windows puedes ensayarla ejecutando `npm start` dentro de esa carpeta con `$env:WAIKA_BIND_ADDRESS='127.0.0.1'` y un puerto local disponible en `$env:PORT`. La interfaz de Keystatic pertenece al entorno de edición.
+
+Al recibir la orden de publicar, confirma en el panel el dominio, el destino Node y el método de despliegue. Si se usa la importación Git desde `main` descrita abajo, hay que enlazar su compilación a esta salida o entregarle el paquete generado. Un push de la rama del piloto por sí solo no acredita una publicación.
+
 Configuración de Hostinger:
 
 - Repositorio: `ringxyz/waikastudios`

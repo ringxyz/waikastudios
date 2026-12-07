@@ -4,5 +4,6 @@
 node_modules/
 .astro/
 .trabajos-local/
+.publicacion-local/
 npm-debug.log*
 .DS_Store

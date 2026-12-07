@@ -31,7 +31,7 @@ export default defineConfig({
   devToolbar: { enabled: false },
   integrations: localEditor ? [existingSite, react(), keystatic()] : [existingSite],
   vite: {
-    server: { watch: { ignored: ['**/.trabajos-local/**'] } },
+    server: { watch: { ignored: ['**/.trabajos-local/**', '**/.publicacion-local/**'] } },
     plugins: [{
       name: 'waika-local-pages',
       configureServer(server) {

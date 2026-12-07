@@ -5,7 +5,7 @@ import { dirname, join, normalize, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
-const publicRoot = join(root, "dist");
+const publicRoot = join(root, process.argv[2] || "dist");
 const pages = [
   "index.html", "onboarding.html", "planes.html", "trabajos.html", "aplicaciones.html",
   "preguntas.html", "privacidad.html", "cookies.html", "terminos.html", "404.html"

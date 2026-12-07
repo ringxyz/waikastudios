@@ -141,6 +141,6 @@ const server = createServer(async (request, reply) => {
   }
 });
 
-server.listen(port, "0.0.0.0", () => {
+server.listen(port, process.env.WAIKA_BIND_ADDRESS || "0.0.0.0", () => {
   console.log("Waika Studios listening on port " + port);
 });
