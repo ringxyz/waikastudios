@@ -8,7 +8,7 @@ En la rama `waika/trabajos-local`, `npm run dev` abre la web local y su [panel d
 
 La carpeta generada es una aplicación Node independiente. En Windows puedes ensayarla ejecutando `npm start` dentro de esa carpeta con `$env:WAIKA_BIND_ADDRESS='127.0.0.1'` y un puerto local disponible en `$env:PORT`. La interfaz de Keystatic pertenece al entorno de edición.
 
-Al recibir la orden de publicar, confirma en el panel el dominio, el destino Node y el método de despliegue. Si se usa la importación Git desde `main` descrita abajo, hay que enlazar su compilación a esta salida o entregarle el paquete generado. Un push de la rama del piloto por sí solo no acredita una publicación.
+Para publicar por Git desde main, usa `npm run build` con las dependencias de desarrollo instaladas. Este paso local genera y comprueba la versión de Astro y actualiza las páginas, estilos y scripts generados en `dist`. Las plantillas se editan en `src/plantillas/`, Proyectos en `src/pages/trabajos.astro` y los contenidos en Keystatic. Conserva los archivos multimedia de dist. Revisa y guarda en Git los fuentes y la salida juntos. El servidor sirve dist sin necesitar el editor. Tras el despliegue comprueba en el dominio la versión del CSS y los proyectos visibles.
 
 Configuración de Hostinger:
 

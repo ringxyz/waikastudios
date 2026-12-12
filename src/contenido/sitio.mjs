@@ -30,7 +30,7 @@ export async function leerContenido() {
 }
 
 export async function scriptConTextos(textos) {
-  const script = await readFile(join(raiz, 'dist/site-ui.js'), 'utf8');
+  const script = await readFile(join(raiz, 'src/plantillas/site-ui.js'), 'utf8');
   return script.replace('/* TEXTOS_DEL_PANEL */', () => 'Object.assign(waikaCopy, ' + JSON.stringify(textos) + ');');
 }
 
@@ -53,6 +53,8 @@ export async function editarPagina(html, archivo, datos) {
   await aplicarFaqYLegales(doc, archivo);
   aplicarLogos(doc, datos.logos, datos.textos);
   for (const nodo of elementos(doc)) {
+    if (nodo.tagName === 'a' && nodo.parentNode.tagName === 'nav' &&
+        atributo(nodo, 'href') === '/' + archivo.replace('.html', '')) asignar(nodo, 'aria-current', 'page');
     if (nodo.tagName === 'p' && nodo.parentNode.tagName === 'footer') asignar(nodo, 'data-i18n', 'footer.brandCopy');
     if (tieneClase(nodo, 'header-cta') && !atributo(nodo, 'data-i18n')) asignar(nodo, 'data-i18n', 'nav.start');
     const par = datos.textos[atributo(nodo, 'data-i18n')];

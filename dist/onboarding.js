@@ -222,7 +222,10 @@ function showStep(index, focusHeading = true) {
   setNextButtonLabel(action);
   status.textContent = "";
   const heading = steps[index].querySelector("legend");
-  if (focusHeading) heading?.focus?.();
+  if (focusHeading && heading) {
+    heading.focus({ preventScroll: true });
+    heading.scrollIntoView({ block: "start" });
+  }
 }
 
 function validateStep() {
@@ -341,6 +344,6 @@ document.addEventListener("waika:currency-change", () => {
 });
 restoreDraft();
 importQuoteSelection();
-showStep(0);
+showStep(0, false);
 getFormChallenge().catch(() => {});
 })();

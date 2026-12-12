@@ -7,5 +7,6 @@
   "altEn": "Website preview of Thalassinos Mind Center",
   "enlace": "https://thalassinosmindcenter.com/",
   "credito": "agencia",
-  "orden": 40
+  "orden": 40,
+  "oculto": true
 }

@@ -7,5 +7,6 @@
   "altEn": "Website preview of Aura Clinic",
   "enlace": "https://auraclinicpanama.com/es_es/",
   "credito": "agencia",
-  "orden": 30
+  "orden": 30,
+  "oculto": true
 }

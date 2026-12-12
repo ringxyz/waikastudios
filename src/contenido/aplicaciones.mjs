@@ -37,29 +37,33 @@ function tarjeta(aplicacion, textos) {
   const copia = elemento('div', {},
     texto('span', { class: 'app-type' }, tipo, ingles.tipo),
     texto('h2', { id: tituloId }, nombre, ingles.nombre),
-    texto('p', {}, descripcion, ingles.descripcion),
+  );
+  const detalle = captura ? copia : elemento('div', {});
+  dom.appendChild(detalle, texto('p', {}, descripcion, ingles.descripcion));
+  if (captura) dom.appendChild(copia,
     elemento('span', { class: 'app-status', 'data-i18n': 'apps.private' }, textos['apps.private'].es),
   );
   if (esEnlaceWeb(enlace)) {
     const abrir = elemento('a', { href: enlace, 'data-i18n': 'apps.open' }, textos['apps.open'].es);
-    dom.appendChild(copia, elemento('p', { class: 'app-enlace' }, abrir));
+    dom.appendChild(detalle, elemento('p', { class: 'app-enlace' }, abrir));
   }
+  if (!captura) return elemento('article', { class: 'app-item app-texto', id: 'aplicacion-' + slug }, copia, detalle);
   const nombreEn = ingles.nombre || nombre;
   const altEs = alt || 'Captura de ' + nombre;
-  const avisoId = 'aviso-captura-' + slug;
-  const visual = captura
-    ? elemento('div', { class: 'app-visual' }, elemento('img', {
+  const visual = elemento('div', { class: 'app-visual' }, elemento('img', {
       src: captura, loading: 'lazy', decoding: 'async', alt: altEs,
       'data-alt-es': altEs, 'data-alt-en': ingles.alt || alt || 'Screenshot of ' + nombreEn,
-    }))
-    : elemento('div', { class: 'app-visual app-visual-pending', role: 'img', 'aria-labelledby': avisoId + ' ' + tituloId },
-      elemento('span', { id: avisoId, 'data-i18n': 'apps.screenshotPending' }, textos['apps.screenshotPending'].es));
+    }));
   return elemento('article', { class: 'app-item', id: 'aplicacion-' + slug }, copia, visual);
 }
 
 export function aplicarFichasAplicaciones(documento, fichas, textos) {
   const lista = [...elementos(documento)].find(nodo => tieneClase(nodo, 'app-list'));
   if (!lista) return;
+  if (!fichas.some(ficha => ficha.captura)) {
+    const nota = [...elementos(documento)].find(nodo => tieneClase(nodo, 'app-disclaimer'));
+    if (nota) dom.detachNode(nota);
+  }
   lista.childNodes = [];
   for (const ficha of fichas) dom.appendChild(lista, tarjeta(ficha, textos));
 }
