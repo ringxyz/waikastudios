@@ -344,12 +344,13 @@ function setCurrency(next, { persist = true } = {}) {
     try { localStorage.setItem("waika-currency", waikaCurrency); } catch {}
   }
   document.documentElement.dataset.currency = waikaCurrency.toLowerCase();
-  const button = document.querySelector("[data-currency]");
-  if (button) {
+  document.querySelectorAll("button[data-currency]").forEach((button) => {
     button.setAttribute("aria-label", waikaText("dock.currency"));
     button.title = waikaText("dock.currency");
-    button.querySelector(".site-dock-button-label")?.replaceChildren(document.createTextNode(waikaCurrency));
-  }
+    const label = button.querySelector(".header-utility-label, .site-dock-button-label");
+    if (label) label.replaceChildren(document.createTextNode(waikaCurrency));
+    else button.replaceChildren(document.createTextNode(waikaCurrency));
+  });
   document.querySelectorAll("[data-i18n]").forEach((element) => {
     const key = element.dataset.i18n;
     if (waikaCopy[key]) element.textContent = waikaText(key);
@@ -361,10 +362,47 @@ function initCurrency() {
   let saved = null;
   try { saved = localStorage.getItem("waika-currency"); } catch {}
   setCurrency(saved === "EUR" || saved === "USD" ? saved : inferCurrency(), { persist: false });
-  document.querySelector("[data-currency]")?.addEventListener("click", () => setCurrency(waikaCurrency === "USD" ? "EUR" : "USD"));
+  document.querySelectorAll("button[data-currency]").forEach((button) => {
+    button.addEventListener("click", () => setCurrency(waikaCurrency === "USD" ? "EUR" : "USD"));
+  });
+}
+
+function createUtilityControls(variant = "header") {
+  const group = document.createElement("div");
+  group.className = variant === "mobile" ? "mobile-nav-utilities" : "header-utilities";
+  group.setAttribute("role", "group");
+  group.setAttribute("aria-label", waikaText("dock.more"));
+  const buttonClass = variant === "mobile" ? "mobile-nav-utility" : "header-utility";
+  group.innerHTML = `
+    <button type="button" class="${buttonClass}" data-language aria-label="Cambiar idioma" title="Cambiar idioma"><span class="header-utility-label" data-i18n="dock.languageShort">EN</span></button>
+    <button type="button" class="${buttonClass}" data-currency aria-label="Cambiar divisa" title="Cambiar divisa"><span class="header-utility-label" data-i18n="dock.currencyShort">USD</span></button>
+  `;
+  return group;
+}
+
+function injectHeaderUtilities() {
+  const header = document.querySelector(".site-header");
+  if (header && !header.querySelector(".header-utilities")) {
+    const actions = document.createElement("div");
+    actions.className = "header-actions";
+    const utilities = createUtilityControls("header");
+    const menuToggle = header.querySelector(":scope > .menu-toggle");
+    const cta = header.querySelector(":scope > .header-cta");
+    const quietLink = header.querySelector(":scope > .header-quiet-link");
+    actions.append(utilities);
+    if (menuToggle) actions.append(menuToggle);
+    if (cta) actions.append(cta);
+    if (quietLink) actions.append(quietLink);
+    header.append(actions);
+  }
+  const mobileNav = document.querySelector(".mobile-nav");
+  if (mobileNav && !mobileNav.querySelector(".mobile-nav-utilities")) {
+    mobileNav.prepend(createUtilityControls("mobile"));
+  }
 }
 
 function addSharedControls() {
+  injectHeaderUtilities();
   if (document.querySelector("[data-site-ui]")) return;
   const shared = document.createElement("div");
   shared.dataset.siteUi = "true";
@@ -373,8 +411,6 @@ function addSharedControls() {
       <span class="site-dock-nudge" data-i18n="dock.chatPrompt">Hola, estoy aquí para ayudarte</span>
       <div class="site-dock-actions" id="site-dock-actions">
         <button type="button" data-chat-open aria-expanded="false" aria-controls="waika-chat" aria-label="Abrir el asistente" title="Abrir el asistente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.8 7.5 8.4 8.4 0 0 1-3.7-.9L4 19l1-4a7.3 7.3 0 0 1-.9-3.5A7.6 7.6 0 0 1 12 4a7.6 7.6 0 0 1 8 7.5Z"/><path d="M8.5 11.5h7M8.5 14.5h4"/></svg><span class="site-dock-button-label" data-i18n="dock.chatShort">Chat</span></button>
-        <button type="button" data-language aria-label="Cambiar idioma" title="Cambiar idioma"><span class="site-dock-button-label" data-i18n="dock.languageShort">EN</span></button>
-        <button type="button" data-currency aria-label="Cambiar divisa" title="Cambiar divisa"><span class="site-dock-button-label" data-i18n="dock.currencyShort">USD</span></button>
         <button type="button" data-back-top aria-label="Volver arriba" title="Volver arriba"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 14 7-7 7 7M12 7v13"/></svg><span class="site-dock-button-label" data-i18n="dock.topShort">Arriba</span></button>
       </div>
     </div>
@@ -649,13 +685,20 @@ function applyLocale(locale) {
   document.querySelectorAll("[data-es][data-en]").forEach((element) => {
     element.textContent = element.dataset[next];
   });
-  const languageButton = document.querySelector("[data-language]");
-  if (languageButton) {
-    const languageLabel = languageButton.querySelector(".site-dock-button-label");
+  document.querySelectorAll("button[data-language]").forEach((languageButton) => {
+    const languageLabel = languageButton.querySelector(".header-utility-label, .site-dock-button-label");
     if (languageLabel) languageLabel.textContent = next === "es" ? "EN" : "ES";
     else languageButton.textContent = next === "es" ? "EN" : "ES";
     languageButton.setAttribute("aria-label", waikaText("dock.language", next));
-  }
+    languageButton.title = waikaText("dock.language", next);
+  });
+  document.querySelectorAll("button[data-currency]").forEach((currencyButton) => {
+    currencyButton.setAttribute("aria-label", waikaText("dock.currency", next));
+    currencyButton.title = waikaText("dock.currency", next);
+  });
+  document.querySelectorAll(".header-utilities, .mobile-nav-utilities").forEach((group) => {
+    group.setAttribute("aria-label", waikaText("dock.more", next));
+  });
   const dock = document.querySelector(".site-dock");
   const dockToggle = document.querySelector("[data-dock-toggle]");
   if (dock) dock.setAttribute("aria-label", waikaText("dock.more", next));
@@ -663,12 +706,17 @@ function applyLocale(locale) {
     dockToggle.setAttribute("aria-label", waikaText("dock.more", next));
     dockToggle.title = waikaText("dock.more", next);
   }
-  const chatOpen = document.querySelector("[data-chat-open]");
   const chatClose = document.querySelector("[data-chat-close]");
   const backTop = document.querySelector("[data-back-top]");
-  if (chatOpen) chatOpen.setAttribute("aria-label", waikaText("dock.chat", next));
+  document.querySelectorAll("button[data-chat-open]").forEach((chatOpen) => {
+    chatOpen.setAttribute("aria-label", waikaText("dock.chat", next));
+    chatOpen.title = waikaText("dock.chat", next);
+  });
   if (chatClose) chatClose.setAttribute("aria-label", waikaText("chat.close", next));
-  if (backTop) backTop.setAttribute("aria-label", waikaText("dock.top", next));
+  if (backTop) {
+    backTop.setAttribute("aria-label", waikaText("dock.top", next));
+    backTop.title = waikaText("dock.top", next);
+  }
   const chatTitle = document.getElementById("chat-title");
   const chatIntro = document.querySelector("[data-chat-intro]");
   const chatInput = document.getElementById("chat-input");
@@ -838,10 +886,12 @@ function initLanguage() {
   let saved = "es";
   try { saved = localStorage.getItem("waika-locale") || "es"; } catch {}
   applyLocale(saved);
-  document.querySelector("[data-language]")?.addEventListener("click", () => {
-    const next = document.documentElement.lang === "es" ? "en" : "es";
-    try { localStorage.setItem("waika-locale", next); } catch {}
-    applyLocale(next);
+  document.querySelectorAll("button[data-language]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const next = document.documentElement.lang === "es" ? "en" : "es";
+      try { localStorage.setItem("waika-locale", next); } catch {}
+      applyLocale(next);
+    });
   });
   window.waikaTranslate = waikaText;
 }
@@ -923,21 +973,24 @@ function initChat() {
     return bubble;
   };
   document.querySelector("[data-chat-intro]").textContent = waikaText("chat.intro");
-  const open = () => {
+  const chatTriggers = () => [...document.querySelectorAll("button[data-chat-open]")];
+  let lastTrigger = null;
+  const open = (event) => {
+    lastTrigger = event?.currentTarget || chatTriggers()[0] || null;
     panel.hidden = false;
     panel.classList.add("is-open");
     document.body.classList.add("chat-open");
-    document.querySelector("[data-chat-open]")?.setAttribute("aria-expanded", "true");
+    chatTriggers().forEach((button) => button.setAttribute("aria-expanded", "true"));
     input.focus();
   };
   const close = () => {
     panel.classList.remove("is-open");
     panel.hidden = true;
     document.body.classList.remove("chat-open");
-    document.querySelector("[data-chat-open]")?.setAttribute("aria-expanded", "false");
-    document.querySelector("[data-chat-open]")?.focus();
+    chatTriggers().forEach((button) => button.setAttribute("aria-expanded", "false"));
+    (lastTrigger || chatTriggers()[0])?.focus();
   };
-  document.querySelector("[data-chat-open]")?.addEventListener("click", open);
+  chatTriggers().forEach((button) => button.addEventListener("click", open));
   document.querySelector("[data-chat-close]")?.addEventListener("click", close);
   document.addEventListener("keydown", (event) => { if (event.key === "Escape" && !panel.hidden) close(); });
   form.addEventListener("submit", async (event) => {
@@ -973,7 +1026,6 @@ function initChat() {
 function initDock() {
   const dock = document.querySelector(".site-dock");
   const hero = document.querySelector(".hero");
-  const footer = document.querySelector("footer");
   const toggle = dock?.querySelector("[data-dock-toggle]");
   const close = () => {
     dock?.classList.remove("is-open");
@@ -988,11 +1040,7 @@ function initDock() {
     if (dock && hero) {
       const travel = Math.max(hero.offsetHeight - window.innerHeight, 1);
       const progress = Math.min(1, Math.max(0, -hero.getBoundingClientRect().top / travel));
-      dock.classList.toggle("is-intro-visible", progress < .08);
-    }
-    if (dock && footer) {
-      const footerRect = footer.getBoundingClientRect();
-      dock.classList.toggle("is-footer-visible", footerRect.top < window.innerHeight && footerRect.bottom > 0);
+      dock.classList.toggle("is-nudge-hidden", progress < .08);
     }
   };
   window.addEventListener("scroll", update, { passive: true });
@@ -1001,9 +1049,9 @@ function initDock() {
     close();
     window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   });
-  document.querySelector("[data-language]")?.addEventListener("click", close);
-  document.querySelector("[data-currency]")?.addEventListener("click", close);
-  document.querySelector("[data-chat-open]")?.addEventListener("click", close);
+  document.querySelectorAll("button[data-language], button[data-currency], button[data-chat-open]").forEach((button) => {
+    button.addEventListener("click", close);
+  });
   document.addEventListener("pointerdown", (event) => {
     if (dock?.classList.contains("is-open") && !dock.contains(event.target)) close();
   });
