@@ -1,0 +1,12 @@
+{
+  "nombre": "BS Specialists",
+  "descripcion": "Salud avanzada · Panamá",
+  "descripcionEn": "Advanced care · Panama",
+  "imagen": "/media/proyectos/bs-specialists/imagen.webp",
+  "alt": "Vista previa de la web de BS Specialists",
+  "altEn": "Website preview of BS Specialists",
+  "enlace": "https://bsspecialists.com/",
+  "credito": "agencia",
+  "orden": 70,
+  "oculto": true
+}

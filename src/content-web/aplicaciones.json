@@ -1,0 +1,40 @@
+{
+  "arribaDeLaPagina": {
+    "apps_title": {
+      "es": "Software para resolver trabajo real.",
+      "en": "Software built to solve real work."
+    },
+    "apps_intro": {
+      "es": "Aplicaciones, sistemas y herramientas que muestran cómo convertimos necesidades de negocio en productos digitales.",
+      "en": "Apps, systems and tools that show how business needs can become useful digital products."
+    }
+  },
+  "juntoAFichas": {
+    "apps_private": {
+      "es": "Muestra de producto · sin datos de clientes",
+      "en": "Product showcase · no client data"
+    },
+    "apps_screenshotPending": {
+      "es": "Captura de demostración pendiente",
+      "en": "Demo screenshot pending"
+    },
+    "apps_open": {
+      "es": "Abrir aplicación",
+      "en": "Open app"
+    },
+    "apps_requestSimilar": {
+      "es": "Solicitar algo similar ↗",
+      "en": "Request something similar ↗"
+    }
+  },
+  "debajoDeLasFichas": {
+    "apps_disclaimer": {
+      "es": "Estas fichas presentan muestras visuales sin datos personales ni de clientes. Cuando hay un enlace disponible, aparece junto a la aplicación.",
+      "en": "These visual showcases contain no personal or client data. Where available, a link appears alongside the application."
+    },
+    "apps_cta": {
+      "es": "¿Qué herramienta le ahorraría tiempo a tu equipo?",
+      "en": "What tool would save your team time?"
+    }
+  }
+}

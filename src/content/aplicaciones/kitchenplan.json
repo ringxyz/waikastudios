@@ -1,0 +1,14 @@
+{
+  "nombre": "KitchenPlan",
+  "captura": "/media/aplicaciones/kitchenplan.svg",
+  "tipo": "Producto digital · Cocina",
+  "descripcion": "Convierte croquis e imágenes en planos ajustables. Permite revisar medidas y módulos, guardar borradores y exportar documentación visual.",
+  "alt": "Vista de muestra de KitchenPlan con plano de cocina en L, cotas en milímetros y módulos ajustables",
+  "orden": 10,
+  "ingles": {
+    "nombre": "",
+    "tipo": "Digital product · Kitchen design",
+    "descripcion": "Turn sketches and images into editable plans. Review dimensions and units, save drafts and export visual documentation.",
+    "alt": "Sanitized KitchenPlan preview showing an L-shaped kitchen floor plan with millimeter dimensions and editable modules"
+  }
+}

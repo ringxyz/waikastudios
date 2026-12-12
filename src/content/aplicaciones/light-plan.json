@@ -1,0 +1,14 @@
+{
+  "nombre": "Light Plan",
+  "captura": "/media/aplicaciones/light-plan.svg",
+  "tipo": "Producto digital · Planificación técnica",
+  "descripcion": "Coloca y organiza elementos eléctricos, iluminación, domótica, seguridad y climatización sobre un plano. Incluye capas y exportación.",
+  "alt": "Vista de muestra de Light Plan con capas de iluminación, circuitos eléctricos, domótica y climatización sobre plano",
+  "orden": 30,
+  "ingles": {
+    "nombre": "",
+    "tipo": "Digital product · Technical planning",
+    "descripcion": "Place and organize electrical, lighting, smart-home, security and climate-control elements on a floor plan, with layers and exports.",
+    "alt": "Sanitized Light Plan preview showing floor plan layers for lighting, electrical circuits, smart home, and climate control"
+  }
+}

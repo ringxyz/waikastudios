@@ -1,0 +1,14 @@
+{
+  "nombre": "CRM interno",
+  "captura": "/media/aplicaciones/crm-interno.svg",
+  "tipo": "Herramienta interna · Gestión",
+  "descripcion": "Un sistema de gestión de clientes, oportunidades, agenda y seguimiento, diseñado alrededor del proceso de un equipo de reformas.",
+  "alt": "Vista de muestra del CRM interno con tablero de fases, referencias anonimizadas y seguimiento de obra sin datos de clientes",
+  "orden": 40,
+  "ingles": {
+    "nombre": "Internal CRM",
+    "tipo": "Internal tool · Management",
+    "descripcion": "A customer, opportunity, calendar and follow-up system shaped around a home renovation team's workflow.",
+    "alt": "Sanitized internal CRM preview showing a renovation pipeline board with anonymized project references and zero client data"
+  }
+}

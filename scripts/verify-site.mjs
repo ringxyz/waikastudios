@@ -3,14 +3,19 @@ import { constants } from "node:fs";
 import { Script } from "node:vm";
 import { dirname, join, normalize, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { parse } from "parse5";
+import { leerFichasAplicaciones } from "../src/contenido/aplicaciones.mjs";
+import { atributo, elementos, tieneClase } from "../src/contenido/html.mjs";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
-const publicRoot = join(root, "dist");
+const publicRoot = join(root, process.argv[2] || "dist");
 const pages = [
   "index.html", "onboarding.html", "planes.html", "trabajos.html", "aplicaciones.html",
   "preguntas.html", "privacidad.html", "cookies.html", "terminos.html", "404.html"
 ];
 const indexablePages = new Set(["index.html", "planes.html", "trabajos.html", "aplicaciones.html", "preguntas.html"]);
+const canonicalOrigin = "https://waikastudios.com";
+const legacyOrigin = "https://waikastudios.waikastudios.chatgpt.site";
 const cleanRoutes = new Map([
   ["/", "index.html"], ["/planes", "planes.html"], ["/trabajos", "trabajos.html"],
   ["/aplicaciones", "aplicaciones.html"], ["/preguntas", "preguntas.html"],
@@ -30,14 +35,22 @@ for (const page of pages) {
   if (!/<meta\s+name="description"\s+content="[^"]+"/i.test(html)) fail("missing meta description");
   if (!/<h1\b/i.test(html)) fail("missing primary heading");
   if (page !== "404.html" && !/<link\s+rel="canonical"\s+href="https:\/\//i.test(html)) fail("missing absolute canonical");
+  if (page !== "404.html") {
+    const canonical = html.match(/<link\s+rel="canonical"\s+href="([^"]+)"/i)?.[1] || "";
+    if (!canonical.startsWith(`${canonicalOrigin}/`) && canonical !== canonicalOrigin) fail(`canonical must use ${canonicalOrigin}`);
+    if (html.includes(legacyOrigin)) fail(`legacy staging origin remains in page metadata: ${legacyOrigin}`);
+  }
 
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
   const duplicateIds = ids.filter((id, index) => ids.indexOf(id) !== index);
   if (duplicateIds.length) fail(`duplicate IDs: ${[...new Set(duplicateIds)].join(", ")}`);
   const idsSet = new Set(ids);
 
-  for (const [, key] of html.matchAll(/\bdata-i18n(?:-placeholder|-aria|-alt)?="([^"]+)"/g)) {
-    if (!copyKeys.has(key)) fail(`missing translation key "${key}"`);
+  for (const [tag] of html.matchAll(/<[a-z][^>]*\bdata-i18n[^>]*>/gi)) {
+    for (const [, attr, key] of tag.matchAll(/\b(data-i18n(?:-placeholder|-aria|-alt)?)="([^"]+)"/g)) {
+      const localizedText = attr === "data-i18n" && tag.includes(' data-es="') && tag.includes(' data-en="');
+      if (!copyKeys.has(key) && !localizedText) fail(`missing translation key "${key}"`);
+    }
   }
   for (const [, value] of html.matchAll(/\b(?:src|href)="([^"]+)"/g)) {
     if (/^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(value)) continue;
@@ -103,6 +116,64 @@ for (const [label, filesToCompile] of [
 
 const apps = files.get("aplicaciones.html");
 if (/Captura de demostración pendiente/i.test(apps) && !/noindex/i.test(apps)) errors.push("aplicaciones.html: demo placeholders must remain noindex until safe screenshots are ready");
+function* descendientes(nodo) {
+  for (const hijo of nodo.childNodes || []) {
+    yield hijo;
+    yield* descendientes(hijo);
+  }
+}
+const textoDe = nodo => [...descendientes(nodo)].filter(el => el.nodeName === "#text").map(el => el.value).join("");
+// The prepared site must reflect the actual Keystatic collection, including an empty one.
+if (process.argv[2]) {
+  const fichas = await leerFichasAplicaciones(root);
+  const tarjetas = [...elementos(parse(apps))].filter(el => tieneClase(el, "app-item"));
+  if (fichas.length !== tarjetas.length) errors.push("aplicaciones.html: card count differs from the CMS");
+  tarjetas.forEach((tarjeta, i) => {
+    const ficha = fichas[i];
+    if (!ficha) return;
+    const hijos = [...elementos(tarjeta)];
+    const titulo = hijos.find(el => el.tagName === "h2");
+    const imagen = hijos.find(el => el.tagName === "img");
+    const enlace = hijos.find(el => el.tagName === "a" && !tieneClase(el, "app-action"));
+    const accion = hijos.find(el => el.tagName === "a" && tieneClase(el, "app-action"));
+    if (atributo(tarjeta, "id") !== "aplicacion-" + ficha.slug || !titulo || textoDe(titulo) !== ficha.nombre ||
+        (imagen && atributo(imagen, "src")) !== (ficha.captura || undefined) ||
+        (enlace && atributo(enlace, "href")) !== (ficha.enlace || undefined) ||
+        !accion || atributo(accion, "href") !== "/onboarding.html?app=" + ficha.slug) {
+      errors.push(`aplicaciones.html: wrong project, image, or link at position ${i + 1} (${ficha.slug})`);
+    }
+  });
+}
+const nodosFaq = [...descendientes(parse(files.get("preguntas.html")))];
+const listaFaq = nodosFaq.find(el => el.attrs?.some(attr => attr.name === "class" && attr.value.split(/\s+/).includes("faq-list")));
+if (!listaFaq) errors.push("preguntas.html: missing visible FAQ list");
+else {
+  const fichas = listaFaq.childNodes.filter(el => el.tagName === "details");
+  const esquemas = [];
+  for (const el of nodosFaq.filter(el => el.tagName === "script" && el.attrs.some(a => a.name === "type" && a.value === "application/ld+json"))) {
+    try {
+      const datos = JSON.parse(textoDe(el));
+      if (datos["@type"] === "FAQPage") esquemas.push(datos);
+    } catch { errors.push("preguntas.html: invalid JSON-LD markup"); }
+  }
+  const entidades = esquemas[0]?.mainEntity || [];
+  if (esquemas.length !== (fichas.length ? 1 : 0) || !Array.isArray(entidades) || entidades.length !== fichas.length) {
+    errors.push("preguntas.html: FAQPage JSON-LD and visible list have different question counts");
+  } else {
+    fichas.forEach((ficha, i) => {
+      const pregunta = ficha.childNodes.find(el => el.tagName === "summary");
+      const respuesta = ficha.childNodes.find(el => el.tagName === "p");
+      const entrada = entidades[i];
+      if (!pregunta || !respuesta || entrada?.["@type"] !== "Question" || entrada.acceptedAnswer?.["@type"] !== "Answer"
+        || entrada.name !== textoDe(pregunta) || entrada.acceptedAnswer.text !== textoDe(respuesta)) {
+        errors.push(`preguntas.html: visible question or answer differs from JSON-LD at position ${i + 1}`);
+      }
+    });
+  }
+}
+for (const [file, source] of [["sitemap.xml", await readFile(join(publicRoot, "sitemap.xml"), "utf8")], ["robots.txt", await readFile(join(publicRoot, "robots.txt"), "utf8")]]) {
+  if (source.includes(legacyOrigin)) errors.push(`${file}: legacy staging origin remains`);
+}
 const quotePage = files.get("planes.html");
 if (!/data-quote-builder/.test(quotePage) || !/type="range"/.test(quotePage) || !/data-price="\d+"/.test(quotePage)) {
   errors.push("planes.html: quote builder needs a page-count slider and priced feature options");
