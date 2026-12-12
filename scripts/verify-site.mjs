@@ -22,6 +22,85 @@ const files = new Map();
 for (const page of pages) files.set(page, await readFile(join(publicRoot, page), "utf8"));
 const uiSource = await readFile(join(publicRoot, "site-ui.js"), "utf8");
 const copyKeys = new Set([...uiSource.matchAll(/"([^"]+)":\s*\{/g)].map((match) => match[1]));
+const esCopy = new Map();
+for (const [, key, rawValue] of uiSource.matchAll(/"([^"]+)":\s*\{\s*es:\s*"((?:[^"\\]|\\.)*)"/g)) {
+  esCopy.set(key, JSON.parse(`"${rawValue}"`));
+}
+
+const standardNavPages = new Set([
+  "index.html", "planes.html", "trabajos.html", "aplicaciones.html",
+  "preguntas.html", "privacidad.html", "terminos.html", "cookies.html", "404.html"
+]);
+const routeByPage = new Map([
+  ["index.html", null], ["planes.html", "/planes"], ["trabajos.html", "/trabajos"],
+  ["aplicaciones.html", "/aplicaciones"], ["preguntas.html", "/preguntas"],
+  ["privacidad.html", "/privacidad"], ["terminos.html", "/terminos"],
+  ["cookies.html", "/cookies"], ["404.html", null]
+]);
+
+function stripTags(value) {
+  return value.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+}
+
+function getAttr(attrs, name) {
+  return attrs.match(new RegExp(`\\b${name}="([^"]*)"`, "i"))?.[1] ?? null;
+}
+
+function parseAnchors(fragment) {
+  return [...fragment.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)].map(([, attrs, inner]) => ({
+    href: getAttr(attrs, "href"),
+    i18n: getAttr(attrs, "data-i18n"),
+    ariaCurrent: getAttr(attrs, "aria-current"),
+    text: stripTags(inner)
+  }));
+}
+
+function validateNavLinks(fail, section, actual, expected, activeHref) {
+  if (actual.length !== expected.length) {
+    fail(`${section}: expected ${expected.length} links, found ${actual.length}`);
+    return;
+  }
+  expected.forEach((spec, index) => {
+    const link = actual[index];
+    if (link.href !== spec.href) {
+      fail(`${section}[${index}]: expected href "${spec.href}", found "${link.href}"`);
+    }
+    if (link.i18n !== spec.i18n) {
+      fail(`${section}[${index}] (${spec.href}): expected data-i18n="${spec.i18n}", found "${link.i18n}"`);
+    }
+    const expectedText = esCopy.get(spec.i18n);
+    if (!expectedText) {
+      fail(`${section}[${index}] (${spec.href}): missing Spanish copy for "${spec.i18n}"`);
+    } else if (link.text !== expectedText) {
+      fail(`${section}[${index}] (${spec.href}): raw text "${link.text}" does not match Spanish locale default "${expectedText}"`);
+    }
+    const shouldBeCurrent = activeHref !== null && spec.href === activeHref;
+    if (shouldBeCurrent && link.ariaCurrent !== "page") {
+      fail(`${section}[${index}] (${spec.href}): missing aria-current="page" on active route`);
+    }
+    if (!shouldBeCurrent && link.ariaCurrent !== null) {
+      fail(`${section}[${index}] (${spec.href}): unexpected aria-current="${link.ariaCurrent}" on inactive route`);
+    }
+  });
+}
+
+function validateCookieButton(fail, section, fragment) {
+  const buttonMatch = fragment.match(/<button\b([^>]*\bdata-cookie-open\b[^>]*)>([\s\S]*?)<\/button>/i);
+  if (!buttonMatch) {
+    fail(`${section}: missing cookie settings button`);
+    return;
+  }
+  const [, attrs, inner] = buttonMatch;
+  const i18n = getAttr(attrs, "data-i18n");
+  if (i18n !== "footer.cookieSettings") {
+    fail(`${section}: cookie button expected data-i18n="footer.cookieSettings", found "${i18n}"`);
+  }
+  const expectedText = esCopy.get("footer.cookieSettings");
+  const text = stripTags(inner);
+  if (expectedText && text !== expectedText) {
+    fail(`${section}: cookie button text "${text}" does not match Spanish locale default "${expectedText}"`);
+  }
+}
 
 for (const page of pages) {
   const html = files.get(page);
@@ -79,6 +158,79 @@ for (const page of pages) {
         const imagePath = join(publicRoot, decodeURIComponent(new URL(image).pathname).replace(/^\/+/, ""));
         if (!(await exists(imagePath))) fail(`social image is missing: ${image}`);
       } catch { fail(`social image URL is invalid: ${image}`); }
+    }
+  }
+  if (standardNavPages.has(page)) {
+    const servicesHref = page === "index.html" ? "#servicios" : "/#servicios";
+    const activeHref = routeByPage.get(page) ?? null;
+    const expectedPrimary = [
+      { href: servicesHref, i18n: "nav.services" },
+      { href: "/trabajos", i18n: "nav.work" },
+      { href: "/aplicaciones", i18n: "nav.apps" },
+      { href: "/planes", i18n: "nav.pricing" },
+      { href: "/preguntas", i18n: "nav.faq" }
+    ];
+    const expectedMobile = [
+      ...expectedPrimary,
+      { href: "/onboarding.html", i18n: "nav.startProject" }
+    ];
+    const expectedFooter = [
+      { href: "/trabajos", i18n: "nav.work" },
+      { href: "/aplicaciones", i18n: "nav.apps" },
+      { href: "/planes", i18n: "nav.pricing" },
+      { href: "/preguntas", i18n: "nav.faq" },
+      { href: "/privacidad", i18n: "footer.privacy" },
+      { href: "/terminos", i18n: "footer.terms" },
+      { href: "/cookies", i18n: "footer.cookies" }
+    ];
+
+    const headerMatch = html.match(/<header\b[^>]*class="[^"]*\bsite-header\b[^"]*"[^>]*>([\s\S]*?)<\/header>/i);
+    if (!headerMatch) {
+      fail("desktop header: missing .site-header");
+    } else {
+      const desktopNavMatch = headerMatch[1].match(/<nav\b[^>]*>([\s\S]*?)<\/nav>/i);
+      if (!desktopNavMatch) fail("desktop header: missing <nav>");
+      else validateNavLinks(fail, "desktop nav", parseAnchors(desktopNavMatch[1]), expectedPrimary, activeHref);
+
+      const ctaMatch = headerMatch[1].match(/<a\b([^>]*\bclass="[^"]*\bheader-cta\b[^"]*"[^>]*)>([\s\S]*?)<\/a>/i);
+      if (!ctaMatch) {
+        fail("desktop header: missing .header-cta");
+      } else {
+        validateNavLinks(fail, "header CTA", [{
+          href: getAttr(ctaMatch[1], "href"),
+          i18n: getAttr(ctaMatch[1], "data-i18n"),
+          ariaCurrent: getAttr(ctaMatch[1], "aria-current"),
+          text: stripTags(ctaMatch[2])
+        }], [{ href: "/onboarding.html", i18n: "nav.start" }], null);
+      }
+    }
+
+    const mobileNavMatch = html.match(/<nav\b[^>]*class="[^"]*\bmobile-nav\b[^"]*"[^>]*>([\s\S]*?)<\/nav>/i);
+    if (!mobileNavMatch) fail("mobile nav: missing .mobile-nav");
+    else validateNavLinks(fail, "mobile nav", parseAnchors(mobileNavMatch[1]), expectedMobile, activeHref);
+
+    const footerNavMatch = html.match(/<nav\b[^>]*class="[^"]*\bfooter-links\b[^"]*"[^>]*>([\s\S]*?)<\/nav>/i);
+    if (!footerNavMatch) {
+      fail("footer nav: missing .footer-links");
+    } else {
+      validateNavLinks(fail, "footer nav", parseAnchors(footerNavMatch[1]), expectedFooter, activeHref);
+      validateCookieButton(fail, "footer nav", footerNavMatch[1]);
+    }
+  } else if (page === "onboarding.html") {
+    const headerMatch = html.match(/<header\b[^>]*class="[^"]*\bsite-header\b[^"]*"[^>]*>([\s\S]*?)<\/header>/i);
+    if (!headerMatch) fail("onboarding header: missing .site-header");
+    else if (/<nav\b/i.test(headerMatch[1])) fail("onboarding header: must remain free of primary <nav>");
+    if (/\bclass="[^"]*\bmobile-nav\b/i.test(html)) fail("onboarding: must remain free of .mobile-nav");
+    const onboardingFooterMatch = html.match(/<footer\b[^>]*class="[^"]*\bonboarding-footer\b[^"]*"[^>]*>([\s\S]*?)<\/footer>/i);
+    if (!onboardingFooterMatch) {
+      fail("onboarding footer: missing .onboarding-footer");
+    } else {
+      validateNavLinks(fail, "onboarding footer", parseAnchors(onboardingFooterMatch[1]), [
+        { href: "/privacidad", i18n: "footer.privacy" },
+        { href: "/terminos", i18n: "footer.terms" },
+        { href: "/cookies", i18n: "footer.cookies" }
+      ], null);
+      validateCookieButton(fail, "onboarding footer", onboardingFooterMatch[1]);
     }
   }
 }

@@ -4,7 +4,7 @@ const waikaCopy = {
   "nav.apps": { es: "Aplicaciones", en: "Applications" },
   "nav.pricing": { es: "Presupuesta tu web", en: "Build a quote" },
   "nav.method": { es: "Método", en: "Method" },
-  "nav.faq": { es: "Preguntas frecuentes", en: "FAQ" },
+  "nav.faq": { es: "Preguntas", en: "FAQ" },
   "nav.main": { es: "Navegación principal", en: "Main navigation" },
   "nav.mobile": { es: "Navegación móvil", en: "Mobile navigation" },
   "nav.footer": { es: "Información y enlaces", en: "Information and links" },
