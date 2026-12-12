@@ -119,9 +119,48 @@ if (!browserSources.get("onboarding.js").includes("function createSubmissionId()
 if (!onboardingPage.includes('id="briefing-quote"') || !browserSources.get("onboarding.js").includes("renderQuoteSelection()")) {
   errors.push("onboarding: quote-builder estimate must be visible and recalculated when the briefing opens");
 }
+
+const stylesSource = await readFile(join(publicRoot, "styles.css"), "utf8");
+const stripPreservingLines = (text) => text.replace(/[^\n]/g, " ");
+const stylesNoComments = stylesSource.replace(/\/\*[\s\S]*?\*\//g, stripPreservingLines);
+const stylesOutsideRoot = stylesNoComments.replace(/:root\s*\{[\s\S]*?\}/g, stripPreservingLines);
+const stylesLines = stylesOutsideRoot.split("\n");
+const rawColorPattern = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\s*\(/gi;
+for (let index = 0; index < stylesLines.length; index += 1) {
+  const matches = [...stylesLines[index].matchAll(rawColorPattern)].map((match) => match[0]);
+  if (matches.length) {
+    errors.push(`styles.css:${index + 1}: hardcoded color literal outside :root (${matches.join(", ")})`);
+  }
+}
+
+const requiredRadii = [
+  [".portfolio-card", "--radius-surface"],
+  [".offer-guarantee", "--radius-surface"],
+  [".google-rating", "--radius-surface"],
+  [".review-card", "--radius-surface"],
+  [".work-card", "--radius-surface"],
+  [".app-visual", "--radius-surface"],
+  [".briefing-form", "--radius-surface"],
+  [".briefing-quote", "--radius-surface"],
+  [".manifesto-card", "--radius-surface"],
+  [".rail-card", "--radius-surface"],
+  [".portfolio-cta", "--radius-surface"],
+  [".hero-film figcaption", "--radius-control"],
+  [".portfolio-card-tag", "--radius-control"],
+  [".portfolio-card-no", "--radius-control"],
+  [".work-card figure", "--radius-control"]
+];
+const escapeSelector = (selector) => selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+for (const [selector, token] of requiredRadii) {
+  const selectorPattern = new RegExp(`(?:^|[,}\\n])\\s*${escapeSelector(selector)}\\s*(?:,[^{]*)?\\{[^}]*border-radius\\s*:\\s*var\\(${token}\\)`, "m");
+  if (!selectorPattern.test(stylesNoComments)) {
+    errors.push(`styles.css: ${selector} must declare border-radius: var(${token})`);
+  }
+}
+
 if (errors.length) {
   console.error(errors.map((error) => `- ${error}`).join("\n"));
   process.exitCode = 1;
 } else {
-  console.log(`Site verification passed: ${pages.length} pages, local references, translation keys, canonical metadata and launch indexing.`);
+  console.log(`Site verification passed: ${pages.length} pages, local references, translation keys, canonical metadata, CSS tokens, surface radii and launch indexing.`);
 }
