@@ -1,0 +1,108 @@
+{
+  "titulo": {
+    "es": "Aviso de privacidad.",
+    "en": "Privacy notice."
+  },
+  "introduccion": {
+    "es": "Qué datos recibimos cuando contactas con Waika Studios y cómo los usamos para atender una solicitud de proyecto.",
+    "en": "What data we receive when you contact Waika Studios and how we use it to respond to a project enquiry."
+  },
+  "aviso": {
+    "es": "Antes del lanzamiento público hay que confirmar la identidad legal registrada de Waika Studios, domicilio de contacto, plazo de conservación y condiciones contractuales definitivas.",
+    "en": "Before public launch, confirm Waika Studios' registered legal identity, contact address, retention period and final contractual terms."
+  },
+  "secciones": [
+    {
+      "titulo": {
+        "es": "Responsable",
+        "en": "Data controller"
+      },
+      "parrafos": [
+        {
+          "es": "Waika Studios. Contacto de privacidad: waikastudios@gmail.com. La razón social y dirección postal del responsable se incorporarán antes de publicar el sitio en el dominio definitivo.",
+          "en": "Waika Studios. Privacy contact: waikastudios@gmail.com. The controller's legal name and postal address will be added before the site is published on its final domain."
+        }
+      ]
+    },
+    {
+      "titulo": {
+        "es": "Qué datos tratamos y para qué",
+        "en": "What we process and why"
+      },
+      "parrafos": [
+        {
+          "es": "El briefing puede incluir nombre, correo de contacto y la información que facilites sobre tu negocio, objetivos, materiales, referencias y fechas. Se usa para responder a tu solicitud, entender el alcance y preparar los siguientes pasos o una propuesta.",
+          "en": "Your project brief may include your name, contact email and the information you provide about your business, goals, materials, references and dates. We use it to respond, understand the scope and prepare next steps or a proposal."
+        }
+      ]
+    },
+    {
+      "titulo": {
+        "es": "Base jurídica",
+        "en": "Legal basis"
+      },
+      "parrafos": [
+        {
+          "es": "La información se trata para atender las medidas precontractuales que solicitas al enviar el briefing. Si más adelante se propone otro uso, se explicará por separado y se pedirá la base jurídica que corresponda.",
+          "en": "We process the information to take the pre-contractual steps you request by submitting the brief. If another use is proposed later, we will explain it separately and identify the applicable legal basis."
+        }
+      ]
+    },
+    {
+      "titulo": {
+        "es": "Proveedores y flujo de trabajo",
+        "en": "Providers and workflow"
+      },
+      "parrafos": [
+        {
+          "es": "Waika registra tu nombre, correo, proyecto, servicio y fecha de consentimiento en su CRM alojado en Hostinger para atender tu solicitud. Make recibe el formulario para gestionar el seguimiento y los correos. Puede generar un documento en Google Drive y preparar un resumen con Anthropic. Las consultas al asistente también se envían a Anthropic. No incluyas contraseñas, datos de pago ni información personal sensible.",
+          "en": "Waika stores your name, email, project, service and consent date in its CRM hosted by Hostinger to respond to your request. Make receives the brief for follow-up and email. It may create a document in Google Drive and prepare a summary with Anthropic. Questions to the assistant are also sent to Anthropic. Do not include passwords, payment details or sensitive personal information."
+        },
+        {
+          "es": "Si solicitas un proyecto de IA, puedes abrir la agenda de Google Calendar después del envío. La agenda solo se carga si la abres. Google gestiona el nombre, el correo y la hora que indiques al reservar para enviar la invitación de Google Meet.",
+          "en": "After submitting an AI project you can open Google Calendar. The calendar loads only when you open it. Google uses the name, email and time you enter when booking to send the Google Meet invitation."
+        },
+        {
+          "es": "Antes del lanzamiento deben verificarse los proveedores y subencargados concretos, ubicación del tratamiento y garantías aplicables a transferencias internacionales. La herramienta de chat puede permanecer desactivada hasta completar esa revisión.",
+          "en": "Before public launch, the specific providers and subprocessors, processing locations and safeguards for international transfers must be verified. The chat tool may remain disabled until this review is complete."
+        }
+      ]
+    },
+    {
+      "titulo": {
+        "es": "Conservación",
+        "en": "Retention"
+      },
+      "parrafos": [
+        {
+          "es": "El borrador del briefing se guarda en el navegador con una caducidad de 48 horas y puedes borrarlo manualmente. Si el navegador permanece abierto, se elimina al vencer ese plazo; si se cierra antes, la caducidad se limpia cuando el formulario vuelve a cargarse. El periodo definitivo de conservación de las solicitudes recibidas por Waika debe fijarse en el calendario interno antes del lanzamiento.",
+          "en": "A draft brief is stored in your browser for up to 48 hours and you can delete it manually. If the browser remains open, it is removed when that period expires; if it is closed earlier, expiry is cleaned up when the form is loaded again. Waika must set the final retention period for received enquiries in its internal schedule before launch."
+        }
+      ]
+    },
+    {
+      "titulo": {
+        "es": "Tus derechos",
+        "en": "Your rights"
+      },
+      "parrafos": [
+        {
+          "es": "Puedes solicitar acceso, rectificación, supresión, oposición, limitación o portabilidad, cuando corresponda, escribiendo a waikastudios@gmail.com. También puedes presentar una reclamación ante la autoridad de protección de datos competente.",
+          "en": "You may request access, correction, deletion, objection, restriction or portability where applicable by writing to waikastudios@gmail.com. You may also lodge a complaint with the competent data protection authority."
+        }
+      ]
+    },
+    {
+      "titulo": {
+        "es": "Alcance de esta versión",
+        "en": "Scope of this version"
+      },
+      "parrafos": [
+        {
+          "es": "Este aviso describe el flujo previsto para el briefing y el asistente. La versión definitiva debe identificar al responsable con sus datos registrales y confirmar los detalles de proveedores, conservación y transferencias antes de abrir el formulario al público.",
+          "en": "This notice describes the planned workflow for the project brief and assistant. The final version must identify the controller with its registered details and confirm provider, retention and transfer information before the form is opened to the public."
+        }
+      ]
+    }
+  ]
+}

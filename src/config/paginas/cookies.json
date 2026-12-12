@@ -1,0 +1,64 @@
+{
+  "titulo": {
+    "es": "Cookies y preferencias.",
+    "en": "Cookies and preferences."
+  },
+  "introduccion": {
+    "es": "Elige qué opciones guardar. Las funciones opcionales no se activan por el mero hecho de visitar esta página.",
+    "en": "Choose which options to save. Optional features are not activated just because you visit this page."
+  },
+  "aviso": {
+    "es": "Antes del lanzamiento público hay que confirmar la identidad legal registrada de Waika Studios, domicilio de contacto, plazo de conservación y condiciones contractuales definitivas.",
+    "en": "Before public launch, confirm Waika Studios' registered legal identity, contact address, retention period and final contractual terms."
+  },
+  "secciones": [
+    {
+      "titulo": {
+        "es": "Estado actual del sitio",
+        "en": "Current site status"
+      },
+      "parrafos": [
+        {
+          "es": "Actualmente no se carga una herramienta de analítica ni de publicidad. La web usa almacenamiento local del navegador para recordar el idioma, las preferencias de cookies y, durante el briefing, tus respuestas en ese dispositivo.",
+          "en": "No analytics or advertising tool is currently loaded. The site uses browser storage to remember your language, cookie preferences and, while completing the brief, your answers on that device."
+        }
+      ]
+    },
+    {
+      "titulo": {
+        "es": "Almacenamiento local del briefing",
+        "en": "Local brief storage"
+      },
+      "parrafos": [
+        {
+          "es": "El borrador se guarda solo en el navegador donde lo escribes y caduca a las 48 horas. Puedes borrarlo desde la propia página del briefing. Al enviarlo, la copia local se elimina.",
+          "en": "The draft is saved only in the browser where you write it and expires after 48 hours. You can delete it from the project-brief page. The local copy is removed when the brief is sent."
+        }
+      ]
+    },
+    {
+      "titulo": {
+        "es": "Preferencias",
+        "en": "Preferences"
+      },
+      "parrafos": [
+        {
+          "es": "El control de preferencias permite aceptar o rechazar opciones de analítica y marketing. Como estas herramientas aún no están instaladas, no se carga ningún script opcional aunque aceptes. Si se incorporan en el futuro, la elección se aplicará antes de activarlas.",
+          "en": "The preference controls let you accept or reject analytics and marketing options. As these tools are not installed yet, no optional script loads even if you accept. If added in the future, your choice will be applied before they are activated."
+        }
+      ]
+    },
+    {
+      "titulo": {
+        "es": "Gestionar o retirar tu elección",
+        "en": "Manage or withdraw your choice"
+      },
+      "parrafos": [
+        {
+          "es": "Puedes volver a esta página o abrir el control de preferencias en el pie del sitio para modificar la decisión guardada en tu navegador.",
+          "en": "Return to this page or open the preference controls in the site footer to change the choice saved in your browser."
+        }
+      ]
+    }
+  ]
+}

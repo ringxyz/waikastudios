@@ -1,0 +1,11 @@
+{
+  "nombre": "Kalorai",
+  "tipo": "Producto digital · Bienestar",
+  "descripcion": "Analiza una comida desde una foto, registra calorías y macronutrientes y propone la siguiente comida según los objetivos de cada persona.",
+  "orden": 20,
+  "ingles": {
+    "nombre": "",
+    "tipo": "Digital product · Wellbeing",
+    "descripcion": "Analyze a meal from a photo, track calories and macros, and suggest a next meal based on personal goals."
+  }
+}

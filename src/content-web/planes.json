@@ -1,0 +1,194 @@
+{
+  "cabecera": {
+    "pricing_title": {
+      "es": "Tu web, a tu medida.",
+      "en": "Your website, your way."
+    },
+    "pricing_intro": {
+      "es": "Elige cuántas páginas necesitas y añade las funciones que te ayudarían. Verás cómo cambia una estimación inicial, sin compromiso.",
+      "en": "Choose the number of pages and features you need. See an initial estimate adjust as you go, with no obligation."
+    },
+    "quote_kicker": {
+      "es": "Tu web, a tu medida",
+      "en": "Built around your needs"
+    },
+    "quote_title": {
+      "es": "Empieza por lo esencial. Añade lo que te sirva.",
+      "en": "Start with the essentials. Add what helps."
+    },
+    "quote_pagesTitle": {
+      "es": "¿Cuántas páginas imaginas?",
+      "en": "How many pages do you need?"
+    },
+    "quote_pagesHint": {
+      "es": "1 página base · hasta 10 páginas",
+      "en": "1 base page · up to 10 pages"
+    },
+    "quote_pagesAria": {
+      "es": "Cantidad de páginas de la web",
+      "en": "Number of website pages"
+    },
+    "quote_pagesDescription": {
+      "es": "La primera página cuesta $250. Cada página adicional suma $75 a esta estimación.",
+      "en": "The first page is $250. Each additional page adds $75 to this estimate."
+    }
+  },
+  "funciones": {
+    "quote_addonsTitle": {
+      "es": "¿Qué funciones quieres incluir?",
+      "en": "Which features would you like?"
+    },
+    "quote_adminTitle": {
+      "es": "Contenido editable",
+      "en": "Editable content"
+    },
+    "quote_adminCopy": {
+      "es": "Panel para editar textos e imágenes acordados.",
+      "en": "A dashboard for editing agreed text and images."
+    },
+    "quote_formTitle": {
+      "es": "Formulario de contacto",
+      "en": "Contact form"
+    },
+    "quote_formCopy": {
+      "es": "Recibe consultas desde tu propia web.",
+      "en": "Receive enquiries from your website."
+    },
+    "quote_chatTitle": {
+      "es": "Chatbot con IA",
+      "en": "AI chatbot"
+    },
+    "quote_chatCopy": {
+      "es": "Asistente conectado a la información de tu negocio.",
+      "en": "An assistant grounded in your business information."
+    },
+    "quote_onboardingTitle": {
+      "es": "Onboarding paso a paso",
+      "en": "Step-by-step onboarding"
+    },
+    "quote_onboardingCopy": {
+      "es": "Formulario guiado para solicitudes más completas.",
+      "en": "A guided form for more complete enquiries."
+    },
+    "quote_signupTitle": {
+      "es": "Captación para newsletter",
+      "en": "Newsletter signup"
+    },
+    "quote_signupCopy": {
+      "es": "Un formulario para que se suscriban a tus novedades.",
+      "en": "A form for visitors to subscribe to your updates."
+    },
+    "quote_weeklyTitle": {
+      "es": "Boletín semanal automatizado",
+      "en": "Automated weekly newsletter"
+    },
+    "quote_weeklyCopy": {
+      "es": "Puesta en marcha para preparar y enviar contenido semanal.",
+      "en": "Setup to prepare and send weekly content."
+    },
+    "quote_addon_admin": {
+      "es": "Contenido editable",
+      "en": "Editable content"
+    },
+    "quote_addon_form": {
+      "es": "Formulario de contacto",
+      "en": "Contact form"
+    },
+    "quote_addon_chatbot": {
+      "es": "Chatbot con IA",
+      "en": "AI chatbot"
+    },
+    "quote_addon_onboarding": {
+      "es": "Onboarding paso a paso",
+      "en": "Step-by-step onboarding"
+    },
+    "quote_addon_signup": {
+      "es": "Captación para newsletter",
+      "en": "Newsletter signup"
+    },
+    "quote_addon_weekly": {
+      "es": "Boletín semanal · puesta en marcha",
+      "en": "Weekly newsletter · setup"
+    }
+  },
+  "resumen": {
+    "quote_summaryKicker": {
+      "es": "Estimación inicial",
+      "en": "Initial estimate"
+    },
+    "quote_summaryTitle": {
+      "es": "Tu web",
+      "en": "Your website"
+    },
+    "quote_summaryCaption": {
+      "es": "Presupuesto orientativo · {currency}",
+      "en": "Indicative estimate · {currency}"
+    },
+    "quote_currencyPolicy": {
+      "es": "Precios base en USD; estimación en EUR a 1 USD ≈ 0,92 EUR. El importe final y la divisa se confirman por escrito.",
+      "en": "Base prices in USD; EUR estimate at 1 USD ≈ 0.92 EUR. Final amount and currency are confirmed in writing."
+    },
+    "quote_guarantee": {
+      "es": "La garantía del 50% corresponde a la landing base de $250 en 24-48 horas laborables, si se cumplen las condiciones. No cubre extras.",
+      "en": "The 50% guarantee applies to the $250 base landing page within 24-48 business hours, subject to the terms. Extras are not covered."
+    },
+    "quote_noGuarantee": {
+      "es": "La garantía de 24-48 horas y devolución del 50% se ofrece solo para una landing page; no aplica a webs multipágina.",
+      "en": "The 24-48 hour, 50% refund guarantee is for a landing page only; it does not apply to multi-page websites."
+    },
+    "quote_continue": {
+      "es": "Continuar con el briefing",
+      "en": "Continue to the project brief"
+    },
+    "quote_disclaimer": {
+      "es": "Importes estimativos, no vinculantes. Dominio y hosting incluidos el primer año en la landing base. Renovaciones, IVA y costes de servicios externos se confirman aparte.",
+      "en": "Indicative, non-binding estimates. One year of domain and hosting is included in the base landing page. Renewals, VAT and third-party service costs are confirmed separately."
+    },
+    "quote_note": {
+      "es": "El panel, el chatbot, el boletín y otras integraciones pueden implicar costes de licencias, consumo o mantenimiento que no están incluidos en este cálculo.",
+      "en": "The admin panel, chatbot, newsletter and other integrations may have licensing, usage or maintenance costs not included in this estimate."
+    }
+  },
+  "adicionales": {
+    "quote_otherTitle": {
+      "es": "¿Buscas algo distinto?",
+      "en": "Looking for something else?"
+    },
+    "pricing_socialTitle": {
+      "es": "Gestión de redes sociales",
+      "en": "Social media management"
+    },
+    "pricing_socialDescription": {
+      "es": "Plan de gestión desde el alcance acordado. La frecuencia y las piezas se detallan en la propuesta.",
+      "en": "A management plan based on an agreed scope. Posting frequency and assets are defined in the proposal."
+    },
+    "pricing_moreTitle": {
+      "es": "Aplicaciones y trabajo a medida",
+      "en": "Custom apps and software"
+    },
+    "pricing_moreDescription": {
+      "es": "Analizamos primero el proceso y el alcance. La asesoría se puede contratar por hora; la tarifa se confirma antes de reservar.",
+      "en": "We first assess the workflow and scope. Consulting is available by the hour; the rate is confirmed before booking."
+    },
+    "pricing_morePrice": {
+      "es": "Bajo estudio",
+      "en": "Scoping first"
+    },
+    "pricing_guaranteeTitle": {
+      "es": "Primera versión de la landing en 24-48 horas laborables.",
+      "en": "First landing-page version in 24-48 business hours."
+    },
+    "pricing_guaranteeCopy": {
+      "es": "La garantía del 50% se limita a la landing page. El plazo empieza cuando el pago, el briefing y los materiales necesarios están completos; no cubre extras ni rondas posteriores de cambios.",
+      "en": "The 50% guarantee applies only to the landing page. The clock starts when payment, the briefing and required materials are complete; extras and later revision rounds are not covered."
+    },
+    "pricing_guaranteeSmall": {
+      "es": "El plazo se refiere a la primera versión, no a la publicación final. El presupuesto y las condiciones se confirman por escrito.",
+      "en": "The deadline applies to the first version, not final publication. The estimate and terms are confirmed in writing."
+    },
+    "pricing_ctaTitle": {
+      "es": "Cuéntanos qué necesitas construir.",
+      "en": "Tell us what you need to build."
+    }
+  }
+}

@@ -1,0 +1,160 @@
+.waika-celda-acciones[data-key] {
+  padding-inline: 2px;
+}
+.waika-celda-seleccion[data-key] {
+  display: flex;
+  align-items: center;
+  padding-inline-start: 2px;
+}
+.waika-celda-seleccion > span[id] {
+  min-width: 0;
+}
+.waika-casilla {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 30px;
+  height: 36px;
+  cursor: pointer;
+}
+.waika-casilla input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--kui-color-foreground-accent);
+  cursor: inherit;
+}
+[data-waika-marcada] [role="rowheader"] {
+  background-color: var(--kui-color-alias-background-selected);
+}
+.waika-barra-seleccion {
+  display: flex;
+  flex-wrap: wrap;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  margin: 6px clamp(8px, 2vw, 24px) 2px;
+  padding: 8px;
+  border: 1px solid var(--kui-color-border-accent);
+  border-radius: 8px;
+  color: var(--kui-color-foreground-neutral);
+  background: var(--kui-color-alias-background-selected);
+  font-size: .875rem;
+}
+.waika-barra-seleccion [role="status"] {
+  margin-inline: 4px 8px;
+  font-weight: 600;
+}
+.waika-barra-seleccion button {
+  padding: 5px 10px;
+  min-height: 32px;
+  border: 1px solid var(--kui-color-border-muted);
+  border-radius: 6px;
+  color: inherit;
+  background: var(--kui-color-background-surface);
+  font: inherit;
+  cursor: pointer;
+}
+.waika-barra-seleccion button[value="eliminar"] {
+  color: var(--kui-color-foreground-critical);
+}
+.waika-barra-seleccion button[value="limpiar"] {
+  margin-inline-start: auto;
+  border-color: transparent;
+  background: transparent;
+}
+.waika-barra-seleccion button:disabled {
+  opacity: .5;
+  cursor: default;
+}
+.waika-barra-seleccion button:enabled:hover {
+  background: var(--kui-color-alias-background-hovered);
+}
+.waika-celda-acciones > span[id] {
+  display: none;
+}
+.waika-acciones {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.waika-acciones button {
+  appearance: none;
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  color: var(--kui-color-foreground-neutral);
+  background: transparent;
+  cursor: pointer;
+}
+.waika-acciones svg {
+  width: 18px;
+  height: 18px;
+}
+.waika-acciones button:hover {
+  background: var(--kui-color-alias-background-hovered);
+}
+.waika-acciones button[data-icono="oculto"] {
+  background: var(--kui-color-background-surface-secondary);
+}
+.waika-acciones button[data-icono="papelera"]:hover {
+  color: var(--kui-color-foreground-critical);
+  background: var(--kui-color-background-critical);
+}
+.waika-acciones button:focus-visible {
+  outline: 2px solid var(--kui-color-alias-focus-ring);
+  outline-offset: -2px;
+}
+.waika-acciones button:disabled {
+  opacity: .45;
+  cursor: progress;
+}
+.waika-confirmar-eliminacion {
+  box-sizing: border-box;
+  width: min(390px, calc(100% - 32px));
+  padding: 24px;
+  border: 1px solid var(--kui-color-border-muted);
+  border-radius: 12px;
+  color: var(--kui-color-foreground-neutral-emphasis);
+  background: var(--kui-color-background-surface);
+  font: inherit;
+}
+.waika-confirmar-eliminacion::backdrop {
+  background: rgb(0 0 0 / 45%);
+}
+.waika-confirmar-eliminacion h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+.waika-confirmar-eliminacion p {
+  margin: .75rem 0 1.25rem;
+  line-height: 1.5;
+}
+.waika-confirmar-eliminacion ul {
+  max-height: 30vh;
+  overflow: auto;
+  margin: 0 0 1.25rem;
+  padding-inline-start: 1.4rem;
+  overflow-wrap: anywhere;
+}
+.waika-confirmar-eliminacion form > div {
+  display: flex;
+  justify-content: flex-end;
+  gap: .5rem;
+}
+.waika-confirmar-eliminacion button {
+  padding: .5rem .85rem;
+  border: 1px solid var(--kui-color-border-muted);
+  border-radius: 6px;
+  color: inherit;
+  background: var(--kui-color-background-surface-secondary);
+  font: inherit;
+  cursor: pointer;
+}
+.waika-confirmar-eliminacion button[value="eliminar"] {
+  color: var(--kui-color-foreground-critical);
+  background: var(--kui-color-background-critical);
+}
