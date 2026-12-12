@@ -1,3 +1,4 @@
+import './scripts/preparar-satoshi.mjs';
 import { createHash } from 'node:crypto';
 import { cp, readFile, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';

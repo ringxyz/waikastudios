@@ -30,16 +30,16 @@ body:has(.escaparate) .site-header:not(.is-scrolled) {
 }
 .escaparate .live-dot { width: .68rem; height: .68rem; flex-shrink: 0; box-shadow: 0 0 0 4px color-mix(in srgb, var(--acid) 21%, transparent); }
 .escaparate h1 {
-  font-size: calc(clamp(3.2rem, 6.37vw, 6.95rem) * var(--escala-h1));
+  font-size: calc(clamp(2.85rem, 5.5vw, 5.7rem) * var(--escala-h1));
   max-width: none;
   line-height: 1.03;
-  letter-spacing: -.066em;
+  letter-spacing: -.046em;
   margin: clamp(1.35rem, 2.45vw, 2.5rem) 0 1.65rem;
   overflow-wrap: anywhere;
 }
 .escaparate h1 > * { display: block; }
-.escaparate h1 em { font-size: 1.01em; letter-spacing: -.048em; color: var(--secundario-en-claro); }
-html:lang(en) .escaparate h1 { font-size: calc(clamp(2.4rem, 5vw, 5.5rem) * var(--escala-h1)); }
+.escaparate h1 em { font-size: 1em; letter-spacing: -.043em; color: var(--secundario-en-claro); }
+html:lang(en) .escaparate h1 { font-size: calc(clamp(2.3rem, 4.6vw, 4.75rem) * var(--escala-h1)); }
 .escaparate-descripcion {
   max-width: 39ch;
   font-size: clamp(1rem, 1.32vw, 1.35rem);
@@ -143,7 +143,7 @@ html:lang(en) .escaparate h1 { font-size: calc(clamp(2.4rem, 5vw, 5.5rem) * var(
   display: grid; place-items: center; flex: none;
   background: transparent; color: var(--ink); border: 1px solid #93998e;
   width: 46px; height: 46px; border-radius: 50%; padding: 0;
-  cursor: pointer; font: 400 1.55rem/1 Arial,sans-serif;
+  cursor: pointer; font: 400 1.55rem/1 var(--sans);
   transition: background-color .18s ease-out, border-color .18s ease-out, transform .15s ease-out;
 }
 .muestra-controles button span { transform: translateY(-.06em); }
@@ -175,8 +175,8 @@ html:lang(en) .escaparate h1 { font-size: calc(clamp(2.4rem, 5vw, 5.5rem) * var(
     min-height: auto;
   }
   .escaparate .eyebrow { font-size: .62rem; }
-  .escaparate h1 { margin: 1.1rem 0 1rem; font-size: calc(clamp(2.75rem, 13.15vw, 5rem) * var(--escala-h1)); }
-  html:lang(en) .escaparate h1 { font-size: calc(clamp(2.1rem, 10.7vw, 4.1rem) * var(--escala-h1)); }
+  .escaparate h1 { margin: 1.1rem 0 1rem; font-size: calc(clamp(2.75rem, 11.5vw, 4.15rem) * var(--escala-h1)); }
+  html:lang(en) .escaparate h1 { font-size: calc(clamp(2.1rem, 9.9vw, 3.85rem) * var(--escala-h1)); }
   .escaparate-descripcion { line-height: 1.45; font-size: clamp(.95rem, 3.8vw, 1.15rem); }
   .escaparate-acciones { margin-top: 1.2rem; }
   .escaparate .hero-work-link { font-size: .68rem; }
@@ -203,7 +203,7 @@ html:lang(en) .escaparate h1 { font-size: calc(clamp(2.4rem, 5vw, 5.5rem) * var(
   grid-template-columns: minmax(0, 1fr);
   text-align: center;
   padding-block: clamp(8.5rem, 17svh, 13rem) clamp(2.6rem, 6svh, 6rem);
-  min-height: min(94svh, 1080px);
+  min-height: min(88svh, 880px);
   max-width: 100%;
 }
 .titular-animado .eyebrow {
@@ -220,15 +220,16 @@ html:lang(en) .escaparate h1 { font-size: calc(clamp(2.4rem, 5vw, 5.5rem) * var(
 .titular-animado .live-dot { height: .5rem; width: .5rem; }
 .titular-animado h1, html:lang(en) .titular-animado h1 {
   margin: clamp(1.5rem, 3.8svh, 3rem) auto clamp(1.35rem, 3.1svh, 2.5rem);
-  font-size: calc(min(9.6vw, 14svh, 10.2rem) * var(--escala-h1));
+  font-size: calc(clamp(3.75rem, min(7.8vw, 11.6svh), 6.5rem) * var(--escala-h1));
   line-height: 1.01;
-  letter-spacing: -.075em;
+  letter-spacing: -.055em;
 }
 .titular-animado .palabras {
   display: grid;
   padding-block: .015em .11em;
-  letter-spacing: -.055em;
+  letter-spacing: -.048em;
   font-size: .94em;
+  font-weight: 620;
   line-height: 1.14;
 }
 .palabra {
@@ -254,7 +255,7 @@ html:lang(en) .escaparate h1 { font-size: calc(clamp(2.4rem, 5vw, 5.5rem) * var(
 .titular-animado .escaparate-descripcion {
   margin: auto;
   max-width: 53ch;
-  font-size: clamp(1.05rem,1.35vw,1.4rem);
+  font-size: clamp(1.05rem,1.32vw,1.25rem);
   text-wrap: balance;
   line-height: 1.52;
 }
@@ -313,9 +314,9 @@ html:lang(en) .escaparate h1 { font-size: calc(clamp(2.4rem, 5vw, 5.5rem) * var(
 }
 @media (max-width:780px) {
   .titular-animado .escaparate-interior { padding: clamp(7.5rem,17svh,10rem) 4.5% 2rem; min-height: min(89svh,780px); }
-  .titular-animado h1, html:lang(en) .titular-animado h1 { font-size: calc(15vw * var(--escala-h1)); margin-block: 1.8rem 1.45rem; }
-  .titular-animado .palabras { font-size: .772em; line-height: 1.23; }
-  .titular-animado .escaparate-descripcion { max-width: 38ch; font-size: clamp(.98rem, 3.6vw, 1.16rem); }
+  .titular-animado h1, html:lang(en) .titular-animado h1 { font-size: calc(clamp(2.65rem, 12.8vw, 4.65rem) * var(--escala-h1)); margin-block: 1.8rem 1.45rem; }
+  .titular-animado .palabras { font-size: .79em; line-height: 1.23; }
+  .titular-animado .escaparate-descripcion { max-width: 38ch; font-size: clamp(1rem, 3.6vw, 1.12rem); }
   .titular-animado .escaparate-acciones { gap: .58rem; }
   .titular-animado .escaparate-acciones a { font-size: .68rem; padding-inline: .95rem; }
   .titular-animado .eyebrow { font-size: .594rem; letter-spacing: .05em; }
@@ -339,7 +340,7 @@ html:lang(en) .escaparate h1 { font-size: calc(clamp(2.4rem, 5vw, 5.5rem) * var(
 }
 @media (min-width: 861px) {
   .cookie-banner-visible .escaparate-interior {
-    min-height: min(94svh - var(--cookie-banner-height, 0px), 980px);
+    min-height: min(95svh - var(--cookie-banner-height, 0px), 840px);
     padding-block: clamp(6.5rem,13.3svh,12rem) 1.25rem;
   }
 }
