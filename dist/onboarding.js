@@ -4,8 +4,34 @@ const modeSwitch = document.querySelector(".briefing-mode-switch");
 const modeTabs = [...document.querySelectorAll(".briefing-mode-tab")];
 const quickStep = document.querySelector("#quick-step");
 const fullPanel = document.querySelector("#full-steps-panel");
-const steps = [...document.querySelectorAll(".briefing-full-step")];
+const allFullSteps = [...document.querySelectorAll(".briefing-full-step")];
+let steps = [];
 const stepTabs = [...document.querySelectorAll(".briefing-step-tab")];
+const service = () => form.elements.namedItem("service")?.value || "";
+const booking = form.querySelector(".ai-booking");
+const openAgenda = document.querySelector("#show-agenda");
+const followUp = document.querySelector("#follow-up");
+
+function selectRoute() {
+  const route = service() || "web";
+  steps = allFullSteps.filter((step) => {
+    const key = step.dataset.route;
+    step.disabled = Boolean(key && key !== route);
+    step.hidden = step.disabled;
+    step.classList.remove("is-active");
+    return !step.disabled;
+  });
+  form.querySelectorAll("[data-only-ai], [data-unless-ai], [data-only-web]").forEach((block) => {
+    const visible = block.hasAttribute("data-only-ai")
+      ? route === "ai"
+      : block.hasAttribute("data-only-web")
+        ? route === "web"
+        : route !== "ai";
+    block.hidden = !visible;
+    block.querySelectorAll("input, textarea").forEach((field) => { field.disabled = !visible; });
+  });
+  renderQuoteSelection();
+}
 const backButton = document.querySelector("#back-button");
 const nextButton = document.querySelector("#next-button");
 const progressBar = document.querySelector("#progress-bar");
@@ -47,7 +73,8 @@ function createSubmissionId() {
   const values = window.crypto?.getRandomValues
     ? window.crypto.getRandomValues(new Uint32Array(4))
     : [Date.now(), Math.floor(Math.random() * 0xffffffff), Math.floor(Math.random() * 0xffffffff), Math.floor(Math.random() * 0xffffffff)];
-  return [...values].map((value) => Number(value).toString(16).padStart(8, "0")).join("-");
+  const hex = [...values].map(value => value.toString(16).padStart(8, "0")).join("");
+  return hex.replace(/(.{8})(.{4})(.{4})(.{4})(.{12})/, "$1-$2-$3-$4-$5");
 }
 
 function t(key, spanish, english) {
@@ -107,7 +134,7 @@ function normalizeQuoteSelection(selection) {
 
 function renderQuoteSelection() {
   if (!quoteCard) return;
-  quoteCard.hidden = !quoteSelection;
+  quoteCard.hidden = !quoteSelection || service() !== "web";
   if (!quoteSelection) return;
 
   const en = document.documentElement.lang === "en";
@@ -150,9 +177,8 @@ async function getFormChallenge() {
 function readData() {
   const data = {};
   new FormData(form).forEach((value, key) => {
-    if (key === "needs") {
-      data.needs = data.needs || [];
-      data.needs.push(value);
+    if (key === "needs" || key === "channels") {
+      (data[key] ??= []).push(value);
     } else if (key !== "consent" && key !== "quickConsent") {
       data[key] = value;
     }
@@ -208,20 +234,11 @@ function restoreDraft() {
   quoteSelection = normalizeQuoteSelection(saved.quoteSelection);
   renderQuoteSelection();
   if (saved.mode === "quick" || saved.mode === "full") activeMode = saved.mode;
-  if (Number.isInteger(saved.currentStep)) {
-    currentStep = Math.max(0, Math.min(steps.length - 1, saved.currentStep));
-  }
-  if (Number.isInteger(saved.maxVisitedStep)) {
-    maxVisitedStep = Math.max(currentStep, Math.min(steps.length - 1, saved.maxVisitedStep));
-  } else {
-    maxVisitedStep = currentStep;
-  }
   Object.entries(saved.data).forEach(([key, value]) => {
-    if (key === "needs" && Array.isArray(value)) {
-      value.forEach((item) => {
-        const input = form.querySelector(`[name="needs"][value="${item}"]`);
-        if (input) input.checked = true;
-      });
+    if (key === "needs" || key === "channels") {
+      if (Array.isArray(value)) {
+        form.querySelectorAll(`[name="${key}"]`).forEach((input) => { input.checked = value.includes(input.value); });
+      }
     } else if (key === "consent" || key === "quickConsent") {
       const box = fieldByName(key);
       if (box) box.checked = Boolean(value);
@@ -230,6 +247,15 @@ function restoreDraft() {
       if (field && "value" in field) field.value = value;
     }
   });
+  selectRoute();
+  if (Number.isInteger(saved.currentStep)) {
+    currentStep = Math.max(0, Math.min(steps.length - 1, saved.currentStep));
+  }
+  if (Number.isInteger(saved.maxVisitedStep)) {
+    maxVisitedStep = Math.max(currentStep, Math.min(steps.length - 1, saved.maxVisitedStep));
+  } else {
+    maxVisitedStep = currentStep;
+  }
   if (activeMode === "quick") syncAllSharedFields("toFull");
   else syncAllSharedFields("toQuick");
 }
@@ -244,6 +270,9 @@ function importQuoteSelection() {
     quoteSelection = normalizeQuoteSelection(selection);
     if (!quoteSelection) return;
     activeMode = "full";
+    const serviceControl = form.elements.namedItem("service");
+    if (serviceControl) serviceControl.value = "web";
+    selectRoute();
     renderQuoteSelection();
     const { pages, addons } = quoteSelection;
     const estimate = 250 + ((pages - 1) * 75) + addons.reduce((sum, key) => sum + quotePrices[key], 0);
@@ -289,6 +318,8 @@ function errorCopyFor(key) {
     "onboarding.errEmailRequired": ["Introduce tu correo electrónico.", "Enter your email address."],
     "onboarding.errEmailInvalid": ["Introduce un correo electrónico válido (ejemplo: tu@email.com).", "Enter a valid email address (example: you@email.com)."],
     "onboarding.errGoal": ["Elige un objetivo principal para continuar.", "Choose a primary goal to continue."],
+    "onboarding.errService": ["Elige un servicio para continuar.", "Choose a service to continue."],
+    "onboarding.errChannels": ["Elige al menos una red social.", "Choose at least one social platform."],
     "onboarding.errConsent": ["Debes aceptar el aviso de privacidad para continuar.", "You must accept the privacy notice to continue."]
   };
   const [es, en] = fallbacks[key] || fallbacks["onboarding.errRequired"];
@@ -298,13 +329,13 @@ function errorCopyFor(key) {
 function clearFieldError(field) {
   if (!field) return;
   const errorId = `err-${field.name}`;
-  if (field.type === "radio") {
+  if (field.type === "radio" || field.name === "channels") {
     const group = field.closest(".field-group");
     const grid = group?.querySelector(".choice-grid");
     grid?.classList.remove("is-invalid");
-    group?.querySelectorAll(`input[name="${field.name}"]`).forEach((radio) => {
-      radio.removeAttribute("aria-invalid");
-      radio.removeAttribute("aria-describedby");
+    group?.querySelectorAll(`input[name="${field.name}"]`).forEach((input) => {
+      input.removeAttribute("aria-invalid");
+      input.removeAttribute("aria-describedby");
     });
     group?.querySelector(`#${errorId}`)?.remove();
     return;
@@ -331,13 +362,13 @@ function setFieldError(field, errorKey) {
   errorEl.dataset.errorKey = errorKey;
   errorEl.textContent = message;
 
-  if (field.type === "radio") {
+  if (field.type === "radio" || field.name === "channels") {
     const group = field.closest(".field-group");
     const grid = group?.querySelector(".choice-grid");
     grid?.classList.add("is-invalid");
-    group?.querySelectorAll(`input[name="${field.name}"]`).forEach((radio) => {
-      radio.setAttribute("aria-invalid", "true");
-      radio.setAttribute("aria-describedby", errorId);
+    group?.querySelectorAll(`input[name="${field.name}"]`).forEach((input) => {
+      input.setAttribute("aria-invalid", "true");
+      input.setAttribute("aria-describedby", errorId);
     });
     if (grid && !errorEl.parentElement) grid.insertAdjacentElement("afterend", errorEl);
     return;
@@ -362,11 +393,22 @@ function clearStepErrors(container) {
 }
 
 function validateSingleField(field) {
-  if (!field || !field.required) return true;
+  if (!field || field.disabled) return true;
+  if (field.name === "channels") {
+    const anyChecked = Boolean(form.querySelector('input[name="channels"]:checked'));
+    if (!anyChecked) {
+      setFieldError(field, "onboarding.errChannels");
+      return false;
+    }
+    clearFieldError(field);
+    return true;
+  }
+  if (!field.required) return true;
   if (field.type === "radio") {
     const checked = form.querySelector(`input[name="${field.name}"]:checked`);
     if (!checked) {
-      setFieldError(field, "onboarding.errGoal");
+      const radioKey = field.name === "service" ? "onboarding.errService" : "onboarding.errGoal";
+      setFieldError(field, radioKey);
       return false;
     }
     clearFieldError(field);
@@ -419,14 +461,15 @@ function setNextButtonLabel(text) {
 function validateStep() {
   const container = activeMode === "quick" ? quickStep : steps[currentStep];
   if (!container) return true;
-  const fields = [...container.querySelectorAll("input, textarea")].filter((field) => field.required);
-  const seenRadioGroups = new Set();
+  const enabledFields = [...container.querySelectorAll("input:enabled, textarea:enabled")];
+  const fields = enabledFields.filter((field) => field.required || field.name === "channels");
+  const seenGroups = new Set();
   let firstInvalid = null;
 
   for (const field of fields) {
-    if (field.type === "radio") {
-      if (seenRadioGroups.has(field.name)) continue;
-      seenRadioGroups.add(field.name);
+    if (field.type === "radio" || field.name === "channels") {
+      if (seenGroups.has(field.name)) continue;
+      seenGroups.add(field.name);
     }
     const ok = validateSingleField(field);
     if (!ok && !firstInvalid) firstInvalid = field;
@@ -466,6 +509,7 @@ function updateStepTabs() {
 }
 
 function showStep(index, focusHeading = true) {
+  if (form.classList.contains("is-complete") || !steps.length) return;
   const clamped = Math.max(0, Math.min(steps.length - 1, index));
   currentStep = clamped;
   maxVisitedStep = Math.max(maxVisitedStep, clamped);
@@ -535,20 +579,85 @@ function showCompletion() {
   if (modeSwitch) modeSwitch.hidden = true;
   if (quickStep) { quickStep.classList.remove("is-active"); quickStep.hidden = true; }
   if (fullPanel) fullPanel.hidden = true;
-  steps.forEach((step) => { step.classList.remove("is-active"); step.hidden = true; });
+  allFullSteps.forEach((step) => { step.classList.remove("is-active"); step.hidden = true; });
   progress.hidden = true;
   actions.hidden = true;
   if (metaRow) metaRow.hidden = true;
+  if (clearDraftButton) clearDraftButton.hidden = true;
   form.classList.add("is-complete");
+  const isAiFull = activeMode === "full" && service() === "ai";
+  if (booking) booking.hidden = !isAiFull;
+  if (followUp) followUp.hidden = isAiFull;
+  status.dataset.i18n = activeMode === "quick" ? "onboarding.quickReceived" : "onboarding.received";
   status.textContent = activeMode === "quick"
     ? t("onboarding.quickReceived", "Gracias. Tu consulta se ha enviado correctamente. Te responderemos en menos de 24 horas laborables.", "Thank you. Your inquiry was sent successfully. We'll reply within 24 business hours.")
     : t("onboarding.received", "Gracias. Tu briefing se ha enviado correctamente. Revisaremos la información y nos pondremos en contacto contigo lo antes posible.", "Thank you. Your briefing was sent successfully. We'll review it and get back to you as soon as we can.");
   status.className = "form-status ok briefing-success";
   status.setAttribute("tabindex", "-1");
-  status.focus();
+  status.focus({ preventScroll: true });
+  form.scrollIntoView({ block: "start" });
+}
+
+openAgenda?.addEventListener("click", () => {
+  if (!booking || booking.hidden || !form.classList.contains("is-complete")) return;
+  const agenda = document.querySelector("#agenda");
+  if (!agenda.firstElementChild) {
+    const frame = document.createElement("iframe");
+    frame.title = "Google Calendar · Waika Studios";
+    frame.referrerPolicy = "no-referrer";
+    frame.src = "https://calendar.google.com/calendar/appointments/schedules/AcZssZ2hDu4TZQU8_whnSnlRZNhz7TAEDz2wJwAcU-m8Tq947hxdECViwrm17xxNYvA1Riat2t1CUg16?gv=true";
+    agenda.append(frame);
+  }
+  agenda.hidden = !agenda.hidden;
+  openAgenda.setAttribute("aria-expanded", String(!agenda.hidden));
+  if (!agenda.hidden) agenda.scrollIntoView({ block: "nearest" });
+});
+
+function answersFor(data) {
+  if (data.service === "social") return {
+    Audiencia: (data.audience || "").trim(),
+    Objetivo: "Redes sociales",
+    Resultado_esperado: (data.socialGoal || "").trim(),
+    Necesidades: "contenido",
+    Imprescindible: (data.contentType || "").trim(),
+    Secciones: (data.channels || []).join(", "),
+    Materiales: (data.resources || "").trim(),
+    Referencias: (data.profiles || "").trim(),
+    Notas_visuales: (data.frequency || "").trim(),
+    Redes: (data.channels || []).join(", "),
+    Perfiles: (data.profiles || "").trim(),
+    Frecuencia: (data.frequency || "").trim(),
+    Formatos: (data.contentType || "").trim()
+  };
+  if (data.service === "ai") return {
+    Audiencia: (data.aiUsers || "").trim(),
+    Objetivo: data.useCase || "",
+    Resultado_esperado: (data.result || "").trim(),
+    Necesidades: "ia",
+    Imprescindible: (data.task || "").trim(),
+    Secciones: data.useCase || "",
+    Materiales: (data.tools || "").trim(),
+    Notas_visuales: (data.volume || "").trim(),
+    Tarea: (data.task || "").trim(),
+    Herramientas: (data.tools || "").trim(),
+    Volumen: (data.volume || "").trim()
+  };
+  return {
+    Audiencia: (data.audience || "").trim(),
+    Objetivo: data.goal || "",
+    Resultado_esperado: (data.success || "").trim(),
+    Necesidades: (data.needs || []).join(", ") || "No indicadas",
+    Imprescindible: (data.mustHave || "").trim(),
+    Secciones: (data.sections || "").trim(),
+    Materiales: (data.materials || "").trim(),
+    Referencias: (data.referenceUrls || "").trim() || "No indicadas",
+    Notas_visuales: (data.referenceNotes || "").trim() || "No indicadas"
+  };
 }
 
 async function submitBriefing() {
+  if (nextButton.disabled) return;
+  nextButton.disabled = backButton.disabled = clearDraftButton.disabled = true;
   const data = readData();
   let challenge;
   try {
@@ -556,14 +665,16 @@ async function submitBriefing() {
     const remainingWait = challenge.issuedAt + challenge.minWaitMs - Date.now();
     if (remainingWait > 0) await new Promise((resolve) => window.setTimeout(resolve, remainingWait + 100));
   } catch {
+    nextButton.disabled = backButton.disabled = clearDraftButton.disabled = false;
     status.textContent = t("onboarding.invalid", "No pudimos validar el formulario. Recarga la página e inténtalo de nuevo.", "We couldn't validate the form. Reload the page and try again.");
     status.className = "form-status error";
     return;
   }
-
+  const lang = document.documentElement.lang === "en" ? "en" : "es";
   const payload = activeMode === "quick"
     ? {
         mode: "quick",
+        Idioma: lang,
         website: data.website || "",
         formChallenge: challenge.token,
         submissionId,
@@ -572,7 +683,7 @@ async function submitBriefing() {
         Proyecto: (data.quickProject || "").trim().replace(/[\r\n]+/g, " ").slice(0, 180),
         Negocio: (data.quickProject || "").trim(),
         Consentimiento: data.quickConsent ? "Sí" : "No",
-        Origen: window.location.href
+        Origen: window.location.origin + window.location.pathname
       }
     : {
         mode: "full",
@@ -583,18 +694,12 @@ async function submitBriefing() {
         email: (data.email || "").trim(),
         Proyecto: (data.project || "").trim(),
         Negocio: (data.business || "").trim(),
-        Audiencia: (data.audience || "").trim(),
-        Objetivo: data.goal || "",
-        Resultado_esperado: (data.success || "").trim(),
-        Necesidades: (data.needs || []).join(", ") || "No indicadas",
-        Imprescindible: (data.mustHave || "").trim(),
-        Secciones: (data.sections || "").trim(),
-        Materiales: (data.materials || "").trim(),
-        Referencias: (data.referenceUrls || "").trim() || "No indicadas",
-        Notas_visuales: (data.referenceNotes || "").trim() || "No indicadas",
+        Servicio: data.service || "web",
+        Idioma: lang,
+        ...answersFor(data),
         Timing: (data.timing || "").trim() || "No indicado",
         Consentimiento: data.consent ? "Sí" : "No",
-        Origen: window.location.href
+        Origen: window.location.origin + window.location.pathname
       };
 
   nextButton.disabled = true;
@@ -618,7 +723,7 @@ async function submitBriefing() {
     showCompletion();
   } catch (error) {
     formChallenge = null;
-    nextButton.disabled = false;
+    nextButton.disabled = clearDraftButton.disabled = false;
     backButton.disabled = false;
     updatePrimaryActionLabel();
     status.textContent = error?.message || t("onboarding.error", "No pudimos enviarlo. Revisa la conexión e inténtalo de nuevo; tus respuestas siguen guardadas.", "We couldn't send it. Check your connection and try again; your answers are still saved.");
@@ -648,7 +753,6 @@ form.addEventListener("submit", (event) => {
   event.preventDefault();
   handleAdvanceOrSubmit();
 });
-
 form.addEventListener("keydown", (event) => {
   if (event.key !== "Enter") return;
   const target = event.target;
@@ -684,6 +788,10 @@ backButton.addEventListener("click", () => {
 form.addEventListener("input", (event) => {
   const target = event.target;
   if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) {
+    if (target.name === "service") {
+      selectRoute();
+      showStep(currentStep, false);
+    }
     syncSharedField(target.name);
     if (target.getAttribute("aria-invalid") === "true") validateSingleField(target);
   }
@@ -694,6 +802,10 @@ form.addEventListener("input", (event) => {
 form.addEventListener("change", (event) => {
   const target = event.target;
   if (target instanceof HTMLInputElement) {
+    if (target.name === "service") {
+      selectRoute();
+      showStep(currentStep, false);
+    }
     syncSharedField(target.name);
     if (target.getAttribute("aria-invalid") === "true" || target.type === "radio" || target.type === "checkbox") {
       clearFieldError(target);
@@ -702,7 +814,6 @@ form.addEventListener("change", (event) => {
   resetClearConfirmation();
   saveDraft();
 });
-
 clearDraftButton?.addEventListener("click", () => {
   if (!clearConfirmPending) {
     clearConfirmPending = true;
@@ -720,6 +831,7 @@ clearDraftButton?.addEventListener("click", () => {
   renderQuoteSelection();
   clearStepErrors(form);
   form.reset();
+  selectRoute();
   submissionId = createSubmissionId();
   formChallenge = null;
   currentStep = 0;
@@ -748,6 +860,7 @@ document.addEventListener("waika:currency-change", () => {
 });
 
 restoreDraft();
+selectRoute();
 importQuoteSelection();
 setMode(activeMode, { focus: false, persist: false });
 getFormChallenge().catch(() => {});
