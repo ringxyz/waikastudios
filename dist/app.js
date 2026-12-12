@@ -99,9 +99,15 @@ function initCoverflow() {
   const current = carousel?.querySelector("[data-coverflow-current]");
   if (!carousel || !viewport || cards.length === 0) return;
 
-  const state = { pos: 0, target: 0, width: 0, frame: null, drag: null, suppressClick: false, selected: 0 };
+  const state = { pos: 0, target: 0, width: 0, frame: null, drag: null, suppressClick: false, selected: 0, wheelSnapTimer: null };
   const count = cards.length;
   const indexAt = (value) => ((Math.round(value) % count) + count) % count;
+  const clearWheelSnap = () => {
+    if (state.wheelSnapTimer !== null) {
+      window.clearTimeout(state.wheelSnapTimer);
+      state.wheelSnapTimer = null;
+    }
+  };
 
   const paint = () => {
     if (!state.width) return;
@@ -158,10 +164,14 @@ function initCoverflow() {
     const target = index + Math.round((state.target - index) / count) * count;
     settle(target);
   };
-  const nudge = (amount) => settle(Math.round(state.target) + amount);
+  const nudge = (amount) => {
+    clearWheelSnap();
+    settle(Math.round(state.target) + amount);
+  };
 
   viewport.addEventListener("pointerdown", (event) => {
     if (event.button !== 0) return;
+    clearWheelSnap();
     if (state.frame !== null) cancelAnimationFrame(state.frame);
     state.frame = null;
     viewport.setPointerCapture(event.pointerId);
@@ -190,9 +200,14 @@ function initCoverflow() {
     if (event.key === "ArrowRight") { event.preventDefault(); nudge(1); }
   });
   viewport.addEventListener("wheel", (event) => {
-    if (Math.abs(event.deltaY) < 1 && Math.abs(event.deltaX) < 1) return;
-    const distance = (event.deltaX || event.deltaY) / Math.max(state.width * .7, 1);
+    if (Math.abs(event.deltaX) <= Math.abs(event.deltaY) || Math.abs(event.deltaX) < 4) return;
+    const distance = event.deltaX / Math.max(state.width * .7, 1);
     settle(state.target + distance * .9);
+    clearWheelSnap();
+    state.wheelSnapTimer = window.setTimeout(() => {
+      state.wheelSnapTimer = null;
+      settle(Math.round(state.target));
+    }, 120);
   }, { passive: true });
   cards.forEach((card, index) => card.addEventListener("click", (event) => {
     if (state.suppressClick) { event.preventDefault(); return; }
@@ -293,16 +308,6 @@ initCoverflow();
 initMarquee();
 initHeroSequence();
 
-document.querySelectorAll("[data-skip-intro]").forEach((link) => link.addEventListener("click", (event) => {
-  const destination = document.querySelector(link.getAttribute("href"));
-  if (!destination) return;
-  event.preventDefault();
-  history.pushState(null, "", link.getAttribute("href"));
-  window.scrollTo({ top: destination.getBoundingClientRect().top + window.scrollY, behavior: "auto" });
-  closeMobileNav();
-  onScroll();
-}));
-
 function updateHorizontalRail() {
   if (!horizontal || !rail) return;
   if (prefersReducedMotion || window.innerWidth <= 1180 || window.innerHeight <= 920) {
@@ -340,22 +345,13 @@ function updateNativeRailProgress() {
 function updateHeroScrub() {
   if (prefersReducedMotion) return;
   const headline = document.querySelector("[data-scrub='headline']");
-  const heroGrid = document.querySelector(".hero-grid");
   if (!hero) return;
   const rect = hero.getBoundingClientRect();
-  const travel = Math.max(hero.offsetHeight - window.innerHeight, 1);
-  const progress = clamp(-rect.top / travel, 0, 1);
+  const progress = clamp(-rect.top / Math.max(hero.offsetHeight, 1), 0, 1);
   const frameIndex = Math.round(progress * Math.max(heroFrameCount - 1, 0));
   if (frameIndex !== requestedHeroFrame) drawHeroFrame(frameIndex);
   if (headline) headline.style.transform = `translate3d(0, ${progress * -34}px, 0)`;
-  const copyOpacity = clamp(1 - progress / .46, 0, 1);
-  hero.style.setProperty("--hero-copy-opacity", copyOpacity.toFixed(3));
   hero.style.setProperty("--hero-cue-opacity", String(progress < .18 ? 1 : 0));
-  if (heroGrid) {
-    const hidden = progress > .48;
-    heroGrid.style.visibility = hidden ? "hidden" : "visible";
-    heroGrid.setAttribute("aria-hidden", String(hidden));
-  }
 }
 
 function updateSpotlight(event) {

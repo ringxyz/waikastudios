@@ -92,7 +92,7 @@ h3 { letter-spacing: -.015em; line-height: 1.08; }
 p { line-height: 1.55; }
 
 .hero {
-  min-height: 220dvh;
+  min-height: 100dvh;
   padding: 0;
   background: var(--paper-2);
 }
@@ -124,8 +124,6 @@ p { line-height: 1.55; }
 .cta-button-dark { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .cta-button-dark:hover { background: var(--paper); color: var(--ink); border-color: var(--paper); }
 .hero-work-link { min-height: 44px; display: inline-flex; align-items: center; border-bottom: 1px solid var(--ink); font: 700 11px var(--sans); text-transform: uppercase; letter-spacing: .04em; }
-.hero-skip-inline { min-height: 44px; padding: .55rem .75rem; background: rgba(245,246,240,.72); color: var(--ink); border: 1px solid rgba(13,16,14,.42); border-radius: var(--radius-pill); font: 700 11px var(--sans); text-transform: uppercase; letter-spacing: .02em; transition: background .2s ease, color .2s ease, border-color .2s ease; }
-.hero-skip-inline:hover, .hero-skip-inline:focus-visible { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .hero-film {
   position: absolute;
   inset: 0;
@@ -167,19 +165,6 @@ p { line-height: 1.55; }
   transition: opacity .24s linear;
 }
 .hero-film figcaption span:last-child { color: var(--acid-deep); font-variant-numeric: tabular-nums; }
-.hero-skip {
-  min-height: 42px;
-  display: inline-flex;
-  align-items: center;
-  padding: .55rem .8rem;
-  background: var(--acid-deep);
-  color: var(--paper);
-  border-radius: var(--radius-pill);
-  font-weight: 700;
-  letter-spacing: .02em;
-  transition: background .2s ease, color .2s ease;
-}
-.hero-skip:hover, .hero-skip:focus-visible { background: var(--ink); color: var(--paper); outline: 2px solid var(--paper); outline-offset: 3px; }
 .scroll-ruler {
   position: absolute;
   left: clamp(1rem, 4vw, 4rem);
@@ -772,14 +757,14 @@ footer a:focus-visible, footer button:focus-visible, .site-dock button:focus-vis
   .scene { min-height: auto; padding: 6rem 1.1rem; }
   h1 { font-size: clamp(3.5rem, 15vw, 5.2rem); margin-top: 5rem; }
   h2 { font-size: clamp(2.8rem, 12vw, 4.8rem); }
-  .hero { min-height: 210dvh; padding: 0; }
+  .hero { min-height: 100dvh; padding: 0; }
   .hero-sticky { height: 100dvh; }
   .hero-grid { top: auto; bottom: clamp(5rem, 10svh, 7rem); left: 1.1rem; width: calc(100% - 2.2rem); transform: none; }
   .hero h1 { margin-top: 1.5rem; margin-bottom: 1.1rem; font-size: clamp(3rem, 14vw, 4.35rem); }
   .hero-copy { margin-left: 0; }
   .hero-actions { margin-left: 0; }
   .hero-wash { background: linear-gradient(0deg, rgba(245,246,240,.98) 0%, rgba(245,246,240,.88) 42%, rgba(245,246,240,.24) 70%, rgba(245,246,240,.12) 100%); }
-  .hero-film figcaption { left: 1.1rem; right: 1.1rem; bottom: 5.2rem; justify-content: flex-start; gap: .7rem; }
+  .hero-film figcaption { left: 1.1rem; right: 1.1rem; bottom: 1.25rem; justify-content: flex-start; gap: .7rem; }
   .scroll-ruler { display: none; }
   .manifesto, .section-head, .service, .horizontal-intro, .offer, .about, .onboarding, footer { grid-template-columns: 1fr; }
   .portfolio-heading { grid-template-columns: 1fr; padding-top: 7rem; }
@@ -842,8 +827,7 @@ footer a:focus-visible, footer button:focus-visible, .site-dock button:focus-vis
   .portfolio-card-info strong { font-size: 1.35rem; }
   .portfolio-card-info small { max-width: 19ch; }
   .coverflow-controls { padding-inline: 1rem; }
-  .hero-film figcaption { bottom: 5.5rem; flex-wrap: wrap; }
-  .hero-skip-inline { width: 100%; justify-content: center; }
+  .hero-film figcaption { bottom: 1.25rem; flex-wrap: wrap; }
   .hero h1 { max-width: 13ch; font-size: clamp(2.75rem, 11.5vw, 4rem); }
 }
 
@@ -1087,7 +1071,6 @@ footer a:focus-visible, footer button:focus-visible, .site-dock button:focus-vis
   .hero-copy { max-width: 34ch; font-size: .98rem; line-height: 1.45; }
   .hero-actions { margin-top: 1.15rem; }
   .hero-film figcaption { left: .75rem; right: .75rem; bottom: 1rem; flex-wrap: nowrap; justify-content: space-between; gap: .35rem; padding: .35rem .4rem; font-size: 9px; letter-spacing: .04em; white-space: nowrap; }
-  .hero-film figcaption .hero-skip { min-height: 36px; margin-left: 0; padding: .35rem .45rem; font-size: 9px; letter-spacing: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

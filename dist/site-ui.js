@@ -51,7 +51,7 @@ const waikaCopy = {
   "portfolio.titleSecond": { es: "Enlaces reales.", en: "Live websites." },
   "portfolio.description": { es: "Proyectos desarrollados para clientes directos de Waikastudios y como colaborador web de Lymbicorp. Abre cualquier caso para verlo en funcionamiento.", en: "Projects built for Waika Studios clients and in collaboration with Lymbicorp. Open any project to see the live website." },
   "portfolio.explore": { es: "Explora los proyectos.", en: "Explore the projects." },
-  "portfolio.drag": { es: "Desliza o arrastra para recorrerlos. Abre cualquier tarjeta para visitar la web real.", en: "Scroll or drag to browse. Open any card to visit its live website." },
+  "portfolio.drag": { es: "Arrastra o usa las flechas para recorrerlos. Abre cualquier tarjeta para visitar la web real.", en: "Drag or use the arrow controls to browse. Open any card to visit its live website." },
   "portfolio.next": { es: "¿Quieres que el siguiente sea el tuyo?", en: "Shall we build yours next?" },
   "portfolio.nextCopy": { es: "Cuéntanos qué necesitas y saldrás del onboarding con un briefing claro para empezar.", en: "Tell us what you need and leave the briefing with a clear starting point." },
   "system.eyebrow": { es: "04 / Sistema de trabajo", en: "04 / How we work" },
@@ -986,9 +986,7 @@ function initDock() {
   const update = () => {
     dock?.classList.toggle("is-scrolled", window.scrollY > 300);
     if (dock && hero) {
-      const travel = Math.max(hero.offsetHeight - window.innerHeight, 1);
-      const progress = Math.min(1, Math.max(0, -hero.getBoundingClientRect().top / travel));
-      dock.classList.toggle("is-intro-visible", progress < .08);
+      dock.classList.toggle("is-intro-visible", hero.getBoundingClientRect().bottom > window.innerHeight * 0.5);
     }
     if (dock && footer) {
       const footerRect = footer.getBoundingClientRect();
