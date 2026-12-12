@@ -9,6 +9,11 @@ const BRIEFING_SERVICES = new Map([
   ["landing", "website"], ["corporativa", "website"], ["portfolio", "website"],
   ["herramienta", "apps"], ["contenido", "social"], ["ia", "ai"]
 ]);
+const ROUTES = {
+  web: { crm: "website", label: "Diseño web", fields: [] },
+  social: { crm: "social", label: "Redes sociales", fields: ["Redes", "Perfiles", "Frecuencia", "Formatos"] },
+  ai: { crm: "ai", label: "Inteligencia artificial", fields: ["Tarea", "Herramientas", "Volumen"] }
+};
 
 const MAX_BODY_BYTES = 64 * 1024;
 const CHALLENGE_MIN_AGE_MS = 2_500;
@@ -64,7 +69,8 @@ const CONTENT_SECURITY_POLICY = [
 
 function applySecurityHeaders(response, pathname = "", { noindex = false } = {}) {
   const secured = new Response(response.body, response);
-  secured.headers.set("Content-Security-Policy", CONTENT_SECURITY_POLICY);
+  const agenda = pathname === "/onboarding.html" || pathname === "/onboarding";
+  secured.headers.set("Content-Security-Policy", CONTENT_SECURITY_POLICY + (agenda ? "; frame-src https://calendar.google.com" : ""));
   secured.headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
   secured.headers.set("X-Content-Type-Options", "nosniff");
   secured.headers.set("X-Frame-Options", "DENY");
@@ -303,6 +309,45 @@ async function readJsonBody(request, maxBytes = MAX_BODY_BYTES) {
   return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
 }
 
+// Make can map the same four plain-text email fields for every service.
+function briefingEmails(fields) {
+  const en = fields.Idioma === "en";
+  const type = fields.Servicio || "web";
+  const service = ROUTES[type].label;
+  const answers = type === "ai" ? [
+    ["Usuarios", fields.Audiencia], ["Caso de uso", fields.Objetivo],
+    ["Tarea", fields.Tarea], ["Herramientas", fields.Herramientas], ["Volumen", fields.Volumen]
+  ] : type === "social" ? [
+    ["Público", fields.Audiencia], ["Redes", fields.Redes], ["Perfiles", fields.Perfiles],
+    ["Formatos y gestión", fields.Formatos], ["Frecuencia", fields.Frecuencia], ["Recursos", fields.Materiales]
+  ] : [
+    ["Público", fields.Audiencia], ["Objetivo", fields.Objetivo], ["Tipo de web", fields.Necesidades],
+    ["Imprescindible", fields.Imprescindible], ["Secciones", fields.Secciones], ["Materiales", fields.Materiales],
+    ["Referencias", fields.Referencias], ["Preferencias", fields.Notas_visuales]
+  ];
+  const summary = [
+    ["Servicio", service], ["Proyecto", fields.Proyecto], ["Contacto", fields.name],
+    ["Correo", fields.email], ["Negocio", fields.Negocio], ...answers,
+    ["Resultado esperado", fields.Resultado_esperado], ["Fechas", fields.Timing]
+  ].filter(([, value]) => value).map(([label, value]) => label + "\n" + value).join("\n\n");
+  const replies = {
+    web: ["Revisaremos las páginas, las funciones y los materiales que nos has indicado para proponerte los próximos pasos.", "We’ll review the pages, features and materials you described and get back to you with next steps."],
+    social: ["Revisaremos tus canales, los formatos y la frecuencia de publicación para proponerte un plan de contenidos.", "We’ll review your channels, formats and posting frequency to suggest a content plan."],
+    ai: ["Revisaremos la tarea y las herramientas que utilizas. Si aún no tienes cita, puedes reservar 30 minutos por Google Meet con el mismo correo de tu solicitud.", "We’ll review your workflow and tools. If you haven’t booked yet, choose a 30-minute Google Meet call using the email from your request."]
+  };
+  return {
+    Asunto_equipo: "Nueva solicitud · " + service + " · " + fields.Proyecto,
+    Resumen_equipo: summary,
+    Asunto_cliente: en ? "We received your request · Waika Studios" : "Recibimos tu solicitud · Waika Studios",
+    Respuesta_cliente: [
+      en ? "Thanks for getting in touch with Waika Studios." : "Gracias por contactar con Waika Studios.",
+      replies[type][en ? 1 : 0], fields.Agenda,
+      en ? "You can reply to this email to add any details." : "Si quieres añadir algo, responde a este correo.",
+      "Waika Studios"
+    ].filter(Boolean).join("\n\n")
+  };
+}
+
 async function sendBriefingToMake(env, fields, idempotencyKey, fixture) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 12_000);
@@ -315,6 +360,7 @@ async function sendBriefingToMake(env, fields, idempotencyKey, fixture) {
       },
       body: JSON.stringify({
         ...fields,
+        ...briefingEmails(fields),
         submissionId: idempotencyKey,
         submittedAt: new Date().toISOString()
       }),
@@ -364,7 +410,7 @@ async function sendBriefingToCrm(destination, token, fields, idempotencyKey) {
       name: fields.name.replace(/[\r\n\t]+/g, " "),
       email: fields.email,
       project: fields.Proyecto.replace(/\t+/g, " "),
-      service: service || "website"
+      service: ROUTES[fields.Servicio]?.crm || service || "website"
     }),
     redirect: "error",
     signal: AbortSignal.timeout(8_000)
@@ -405,6 +451,36 @@ async function handleBriefing(request, env) {
 
   const fields = {};
   for (const [key, maxLength] of Object.entries(FIELD_LIMITS)) fields[key] = clean(body[key], maxLength);
+  // Keep the original payload contract for forms already open during rollout.
+  if (body.Servicio !== undefined) {
+    const key = body.Servicio;
+    if (typeof key !== "string" || !Object.hasOwn(ROUTES, key)) {
+      return json({ success: false, message: apiMessage(request, "Elige un servicio.", "Choose a service.") }, 400);
+    }
+    const route = ROUTES[key];
+    fields.Servicio = key;
+    fields.Nombre_servicio = route.label;
+    fields.Idioma = body.Idioma === "en" ? "en" : "es";
+    for (const field of route.fields) fields[field] = clean(body[field], 1500);
+    if (key === "social") {
+      fields.Necesidades = "contenido";
+      fields.Secciones = fields.Redes;
+      fields.Imprescindible = fields.Formatos;
+      fields.Notas_visuales = fields.Frecuencia;
+      fields.Referencias = fields.Perfiles;
+    }
+    if (key === "ai") {
+      fields.Necesidades = "ia";
+      fields.Imprescindible = fields.Tarea;
+      fields.Materiales = fields.Herramientas;
+      fields.Secciones = fields.Objetivo;
+      fields.Notas_visuales = fields.Volumen;
+      fields.Agenda = "https://calendar.app.google/iwfnSFfiKWNZkeRf9";
+    }
+    if (!fields.Necesidades || !fields.Resultado_esperado || (key === "social" && !fields.Frecuencia)) {
+      return json({ success:false, message:apiMessage(request, "Revisa las respuestas de tu proyecto.", "Check your project details.") }, 400);
+    }
+  }
   const missing = REQUIRED_FIELDS.find((key) => !fields[key]);
   if (missing || !validEmail(fields.email) || fields.Consentimiento !== "Sí") {
     return json({ success: false, message: apiMessage(request, "Faltan datos obligatorios o el correo no es válido.", "Required information is missing or the email address is invalid.") }, 400);
