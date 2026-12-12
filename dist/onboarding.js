@@ -197,6 +197,15 @@ function importQuoteSelection() {
   }
 }
 
+function setNextButtonLabel(text) {
+  const label = document.createElement('span');
+  label.textContent = text;
+  const arrow = document.createElement('span');
+  arrow.setAttribute('aria-hidden', 'true');
+  arrow.textContent = '↗';
+  nextButton.replaceChildren(label, ' ', arrow);
+}
+
 function showStep(index, focusHeading = true) {
   currentStep = index;
   steps.forEach((step, stepIndex) => step.classList.toggle("is-active", stepIndex === index));
@@ -210,10 +219,13 @@ function showStep(index, focusHeading = true) {
   const action = index === steps.length - 1
     ? t("onboarding.send", "Enviar briefing", "Send briefing")
     : t("onboarding.continue", "Continuar", "Continue");
-  nextButton.innerHTML = `<span>${action}</span> <span aria-hidden="true">↗</span>`;
+  setNextButtonLabel(action);
   status.textContent = "";
   const heading = steps[index].querySelector("legend");
-  if (focusHeading) heading?.focus?.();
+  if (focusHeading && heading) {
+    heading.focus({ preventScroll: true });
+    heading.scrollIntoView({ block: "start" });
+  }
 }
 
 function validateStep() {
@@ -297,7 +309,7 @@ async function submitBriefing() {
     formChallenge = null;
     nextButton.disabled = false;
     backButton.disabled = false;
-    nextButton.innerHTML = `<span>${t("onboarding.send", "Enviar briefing", "Send briefing")}</span> <span aria-hidden="true">↗</span>`;
+    setNextButtonLabel(t("onboarding.send", "Enviar briefing", "Send briefing"));
     status.textContent = error?.message || t("onboarding.error", "No pudimos enviarlo. Revisa la conexión e inténtalo de nuevo; tus respuestas siguen guardadas.", "We couldn't send it. Check your connection and try again; your answers are still saved.");
     status.className = "form-status error";
   }

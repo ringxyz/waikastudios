@@ -1,0 +1,11 @@
+{
+  "nombre": "Difusión Latina FM",
+  "descripcion": "Radio y contenidos",
+  "descripcionEn": "Radio and content",
+  "imagen": "/media/proyectos/difusion-latina/imagen.webp",
+  "alt": "Vista previa del sitio de Difusión Latina FM",
+  "altEn": "Website preview of Difusión Latina FM",
+  "enlace": "https://difusionlatinafm.com/",
+  "credito": "directo",
+  "orden": 110
+}
