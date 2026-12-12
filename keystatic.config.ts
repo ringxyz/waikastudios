@@ -22,17 +22,14 @@ const espaciosEntreFichas = [
 ] as const;
 
 const fuentes = [
-  { label: 'Manrope', value: 'manrope' },
-  { label: 'Playfair Display', value: 'playfair' },
+  { label: 'Satoshi', value: 'satoshi' },
   { label: 'Arial', value: 'arial' },
   { label: 'Georgia', value: 'georgia' },
   { label: 'Fuente del dispositivo', value: 'sistema' },
 ] as const;
 
-const fuentesGenerales = [{ label: 'Diseño original', value: 'original' }, ...fuentes] as const;
-const fuentesDeEncabezado = [{ label: 'Usar la fuente de títulos', value: 'heredar' }, ...fuentes] as const;
 const escalasDeTitulo = [
-  { label: 'Original', value: 'original' },
+  { label: 'Equilibrado', value: 'original' },
   { label: 'Más compacto', value: 'compacto' },
   { label: 'Más grande', value: 'grande' },
 ] as const;
@@ -120,31 +117,17 @@ export default config({
       format: { data: 'json' },
       previewUrl: '/',
       schema: {
-        fuenteCuerpo: fields.select({
-          label: 'Letra de los párrafos y botones',
-          options: fuentesGenerales,
-          defaultValue: 'original',
-        }),
-        fuenteTitulos: fields.select({
-          label: 'Letra de los títulos',
-          options: fuentesGenerales,
-          defaultValue: 'original',
-        }),
-        fuenteH1: fields.select({
-          label: 'Letra del título de cada página (H1)',
-          options: fuentesDeEncabezado,
-          defaultValue: 'heredar',
+        fuente: fields.select({
+          label: 'Tipografía de toda la web',
+          description: 'Se aplica a títulos, párrafos, menús, formularios y botones.',
+          options: fuentes,
+          defaultValue: 'satoshi',
         }),
         tamanoH1: fields.select({
           label: 'Tamaño del título principal (H1)',
           description: 'El tamaño se adapta al ancho de la pantalla.',
           options: escalasDeTitulo,
           defaultValue: 'original',
-        }),
-        fuenteH2: fields.select({
-          label: 'Letra de los títulos de sección (H2)',
-          options: fuentesDeEncabezado,
-          defaultValue: 'heredar',
         }),
         tamanoH2: fields.select({
           label: 'Tamaño de los títulos de sección (H2)',

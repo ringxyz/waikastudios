@@ -1,9 +1,6 @@
 {
-  "fuenteCuerpo": "original",
-  "fuenteTitulos": "original",
-  "fuenteH1": "heredar",
+  "fuente": "satoshi",
   "tamanoH1": "original",
-  "fuenteH2": "heredar",
   "tamanoH2": "original",
   "colorPrincipal": "#9bd22d",
   "colorSecundario": "#527500"
