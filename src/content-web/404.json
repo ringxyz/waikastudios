@@ -1,0 +1,24 @@
+{
+  "mensaje": {
+    "notFound_label": {
+      "es": "404 · Enlace sin destino",
+      "en": "404 · No destination"
+    },
+    "notFound_title": {
+      "es": "Este camino no existe.",
+      "en": "This path does not exist."
+    },
+    "notFound_copy": {
+      "es": "La dirección puede haber cambiado. Volvamos a una página que sí te acerque a tu próximo proyecto.",
+      "en": "This address may have changed. Let's get you back to a page that can move your next project forward."
+    },
+    "notFound_home": {
+      "es": "Volver al inicio",
+      "en": "Back to the homepage"
+    },
+    "notFound_work": {
+      "es": "Ver proyectos",
+      "en": "Explore our work"
+    }
+  }
+}

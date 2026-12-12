@@ -1,0 +1,294 @@
+{
+  "titular": {
+    "headline_fixed": {
+      "es": "Diseñamos",
+      "en": "We design"
+    },
+    "headline_first": {
+      "es": "páginas web.",
+      "en": "websites."
+    },
+    "headline_second": {
+      "es": "aplicaciones.",
+      "en": "apps."
+    },
+    "headline_third": {
+      "es": "tiendas online.",
+      "en": "online stores."
+    },
+    "headline_fourth": {
+      "es": "soluciones con IA.",
+      "en": "AI tools."
+    },
+    "headline_intro": {
+      "es": "Un solo equipo para diseñar y desarrollar tu web o aplicación, desde la primera idea hasta el lanzamiento.",
+      "en": "One team to design and build your website or app, from the first idea to launch."
+    },
+    "headline_pause": {
+      "es": "Pausar titular",
+      "en": "Pause headline"
+    },
+    "headline_resume": {
+      "es": "Reanudar titular",
+      "en": "Resume headline"
+    }
+  },
+  "presentacion": {
+    "hero_eyebrow": {
+      "es": "Waika Studios · Estudio digital desde 2016",
+      "en": "Waika Studios · Digital studio since 2016"
+    },
+    "hero_titleOne": {
+      "es": "Webs y apps",
+      "en": "Websites & apps"
+    },
+    "hero_titleTwo": {
+      "es": "con carácter.",
+      "en": "with character."
+    },
+    "hero_copy": {
+      "es": "Diseñamos y desarrollamos webs y aplicaciones para que tus clientes puedan reservar, comprar o pedirte un presupuesto.",
+      "en": "We design and build websites and apps that let your customers book, buy or request a quote."
+    },
+    "cta_seeWork": {
+      "es": "Ver proyectos",
+      "en": "See our work"
+    },
+    "hero_previous": {
+      "es": "Proyecto anterior",
+      "en": "Previous project"
+    },
+    "hero_next": {
+      "es": "Proyecto siguiente",
+      "en": "Next project"
+    },
+    "hero_selection": {
+      "es": "Proyectos seleccionados",
+      "en": "Selected projects"
+    }
+  },
+  "cintas": {
+    "marquee_strategy": {
+      "es": "ESTRATEGIA",
+      "en": "STRATEGY"
+    },
+    "marquee_design": {
+      "es": "DISEÑO WEB",
+      "en": "WEB DESIGN"
+    },
+    "marquee_ai": {
+      "es": "IA APLICADA",
+      "en": "APPLIED AI"
+    },
+    "marquee_content": {
+      "es": "CONTENIDO",
+      "en": "CONTENT"
+    },
+    "marquee_convert": {
+      "es": "WEBS QUE CONVIERTEN",
+      "en": "WEBS THAT CONVERT"
+    },
+    "marquee_motion": {
+      "es": "MOVIMIENTO CON PROPÓSITO",
+      "en": "PURPOSEFUL MOTION"
+    },
+    "marquee_systems": {
+      "es": "SISTEMAS QUE CRECEN",
+      "en": "SYSTEMS THAT GROW"
+    },
+    "marquee_pause": {
+      "es": "Pausar movimiento",
+      "en": "Pause motion"
+    },
+    "marquee_resume": {
+      "es": "Reanudar movimiento",
+      "en": "Resume motion"
+    }
+  },
+  "servicios": {
+    "services_eyebrow": {
+      "es": "02 / Capacidades",
+      "en": "02 / Capabilities"
+    },
+    "services_title": {
+      "es": "Un sistema digital, no una lista de servicios.",
+      "en": "A digital system, not a list of services."
+    },
+    "service_webTitle": {
+      "es": "Webs con dirección",
+      "en": "Websites with direction"
+    },
+    "service_webCopy": {
+      "es": "Landings y sitios corporativos con narrativa, velocidad y contenido editable.",
+      "en": "Landing pages and corporate sites with a clear story, speed and editable content."
+    },
+    "service_aiTitle": {
+      "es": "Estrategia de IA",
+      "en": "AI strategy"
+    },
+    "service_aiCopy": {
+      "es": "Decisiones prácticas para incorporar IA donde reduce trabajo o mejora la venta.",
+      "en": "Practical ways to use AI where it reduces busywork or supports sales."
+    },
+    "service_toolsTitle": {
+      "es": "Herramientas a medida",
+      "en": "Custom tools"
+    },
+    "service_toolsCopy": {
+      "es": "Aplicaciones, formularios y automatizaciones que convierten información en acción.",
+      "en": "Apps, forms and automations that turn information into action."
+    },
+    "service_contentTitle": {
+      "es": "Contenido y redes",
+      "en": "Content and social"
+    },
+    "service_contentCopy": {
+      "es": "Piezas visuales, video, imagen y publicaciones con una voz reconocible.",
+      "en": "Visual assets, video, imagery and posts with a distinctive voice."
+    }
+  },
+  "portafolio": {
+    "portfolio_eyebrow": {
+      "es": "Portafolio web",
+      "en": "Web portfolio"
+    },
+    "portfolio_titleFirst": {
+      "es": "Trabajo real.",
+      "en": "Real work."
+    },
+    "portfolio_titleSecond": {
+      "es": "Enlaces reales.",
+      "en": "Live websites."
+    },
+    "portfolio_description": {
+      "es": "Proyectos desarrollados para clientes directos de Waikastudios y como colaborador web de Lymbicorp. Abre cualquier caso para verlo en funcionamiento.",
+      "en": "Projects built for Waika Studios clients and in collaboration with Lymbicorp. Open any project to see the live website."
+    },
+    "portfolio_count": {
+      "es": "{proyectos} proyectos · {colaboraciones} colaboraciones",
+      "en": "{proyectos} projects · {colaboraciones} collaborations"
+    },
+    "portfolio_explore": {
+      "es": "Explora los proyectos.",
+      "en": "Explore the projects."
+    },
+    "portfolio_drag": {
+      "es": "Desliza o arrastra para recorrerlos. Abre cualquier tarjeta para visitar la web real.",
+      "en": "Scroll or drag to browse. Open any card to visit its live website."
+    },
+    "portfolio_next": {
+      "es": "¿Quieres que el siguiente sea el tuyo?",
+      "en": "Shall we build yours next?"
+    },
+    "portfolio_nextCopy": {
+      "es": "Cuéntanos qué necesitas y saldrás del onboarding con un briefing claro para empezar.",
+      "en": "Tell us what you need and leave the briefing with a clear starting point."
+    },
+    "portfolio_all": {
+      "es": "Ver los {proyectos} proyectos web ↗",
+      "en": "See all {proyectos} websites ↗"
+    },
+    "work_carouselLabel": {
+      "es": "Proyectos web de Waika Studios",
+      "en": "Waika Studios web projects"
+    },
+    "work_skip": {
+      "es": "Proyecto anterior",
+      "en": "Previous project"
+    },
+    "work_next": {
+      "es": "Proyecto siguiente",
+      "en": "Next project"
+    },
+    "work_previousText": {
+      "es": "Anterior",
+      "en": "Previous"
+    },
+    "work_nextText": {
+      "es": "Siguiente",
+      "en": "Next"
+    }
+  },
+  "oferta": {
+    "offer_eyebrow": {
+      "es": "05 / Oferta inicial",
+      "en": "05 / Launch offer"
+    },
+    "offer_title": {
+      "es": "Primera versión de landing premium en 24-48 horas laborables.",
+      "en": "First premium landing-page version in 24-48 business hours."
+    },
+    "offer_copy": {
+      "es": "El plazo empieza cuando pago, onboarding y materiales obligatorios están completos.",
+      "en": "The clock starts once payment, the briefing and required materials are complete."
+    },
+    "offer_commitment": {
+      "es": "Compromiso Waika",
+      "en": "Waika commitment"
+    },
+    "offer_commitmentLabel": {
+      "es": "Garantía de plazo",
+      "en": "Delivery-time guarantee"
+    },
+    "offer_refund": {
+      "es": "Si la primera versión no está lista dentro de 24-48 horas laborables, te devolvemos el 50%.",
+      "en": "If the first version is not ready within 24-48 business hours, we refund 50%."
+    },
+    "offer_guaranteeFine": {
+      "es": "Aplica a la primera versión una vez completados pago, briefing y materiales; no a cambios posteriores ni a la fecha de publicación.",
+      "en": "Applies to the first version after payment, briefing and materials are complete; not to later revisions or publication date."
+    },
+    "home_proceso": {
+      "es": "Un proceso claro: briefing, diseño, construcción y revisión.",
+      "en": "A clear process: briefing, design, build and review."
+    }
+  },
+  "opiniones": {
+    "testimonials_title": {
+      "es": "El trabajo se nota en la experiencia.",
+      "en": "Good work is felt in the experience."
+    },
+    "testimonials_rating": {
+      "es": "8 reseñas en Google",
+      "en": "8 Google reviews"
+    },
+    "testimonials_ratingAria": {
+      "es": "Ver el perfil de Waika Studios y sus 8 reseñas en Google; valoración media 5 de 5.",
+      "en": "See Waika Studios' Google profile and all 8 reviews; average rating 5 out of 5."
+    },
+    "testimonials_group": {
+      "es": "Reseñas de clientes publicadas en Google",
+      "en": "Client reviews published on Google"
+    },
+    "testimonials_stars": {
+      "es": "5 de 5 estrellas",
+      "en": "5 out of 5 stars"
+    },
+    "testimonials_client": {
+      "es": "Cliente",
+      "en": "Client"
+    },
+    "testimonials_all": {
+      "es": "Ver perfil y reseñas en Google ↗",
+      "en": "See our Google profile and reviews ↗"
+    },
+    "testimonials_pause": {
+      "es": "Pausar movimiento",
+      "en": "Pause motion"
+    },
+    "testimonials_resume": {
+      "es": "Reanudar movimiento",
+      "en": "Resume motion"
+    },
+    "faq_all": {
+      "es": "Ver todas las preguntas",
+      "en": "Browse all questions"
+    }
+  },
+  "proyectosDestacados": [],
+  "proyectosCabecera": [
+    "oscar-dleon",
+    "tuplatto",
+    "claudia-rivas"
+  ]
+}

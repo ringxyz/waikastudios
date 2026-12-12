@@ -1,0 +1,11 @@
+{
+  "nombre": "KitchenPlan",
+  "tipo": "Producto digital · Cocina",
+  "descripcion": "Convierte croquis e imágenes en planos ajustables. Permite revisar medidas y módulos, guardar borradores y exportar documentación visual.",
+  "orden": 10,
+  "ingles": {
+    "nombre": "",
+    "tipo": "Digital product · Kitchen design",
+    "descripcion": "Turn sketches and images into editable plans. Review dimensions and units, save drafts and export visual documentation."
+  }
+}

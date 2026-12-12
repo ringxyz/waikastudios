@@ -2,6 +2,14 @@
 
 Este repositorio está preparado para importarse como aplicación Node.js.
 
+## Preparar los cambios guardados en Keystatic
+
+En la rama `waika/trabajos-local`, `npm run dev` abre la web local y su [panel de Keystatic](http://127.0.0.1:4321/keystatic). Para preparar una versión con el contenido, los estilos y los logos guardados, ejecuta `npm run preparar:publicacion` desde la carpeta del proyecto. El comando compila Astro, comprueba las diez páginas y reúne el servidor Node, el Worker y los archivos públicos en `.publicacion-local/`. Este paso sólo escribe en el ordenador.
+
+La carpeta generada es una aplicación Node independiente. En Windows puedes ensayarla ejecutando `npm start` dentro de esa carpeta con `$env:WAIKA_BIND_ADDRESS='127.0.0.1'` y un puerto local disponible en `$env:PORT`. La interfaz de Keystatic pertenece al entorno de edición.
+
+Para publicar por Git desde main, usa `npm run build` con las dependencias de desarrollo instaladas. Este paso local genera y comprueba la versión de Astro y actualiza las páginas, estilos y scripts generados en `dist`. Las plantillas se editan en `src/plantillas/`, Proyectos en `src/pages/trabajos.astro` y los contenidos en Keystatic. Conserva los archivos multimedia de dist. Revisa y guarda en Git los fuentes y la salida juntos. El servidor sirve dist sin necesitar el editor. Tras el despliegue comprueba en el dominio la versión del CSS y los proyectos visibles.
+
 Configuración de Hostinger:
 
 - Repositorio: `ringxyz/waikastudios`
@@ -46,5 +54,5 @@ El alta en Search Console/Bing y la verificación pública quedan pendientes has
 - **Privacidad/legal:** confirmar responsable legal y domicilio, proveedores/subencargados, transferencias y plazo de conservación del briefing; pedir revisión legal de los textos finales.
 - **Contenido SEO:** confirmar los datos de organización y activar el dominio canónico antes de indexar. La web en inglés comparte actualmente las mismas URLs y no constituye una versión SEO inglesa independiente.
 - **Muestras de aplicaciones:** `/aplicaciones` conserva marcadores de captura pendiente, por eso no está en el sitemap ni se indexa. Sustituirlos por capturas reales y revisadas para ocultar datos personales antes de habilitar su indexación.
-- **Tipografías externas:** las páginas solicitan fuentes a Google Fonts. Antes del lanzamiento, autoalojarlas o confirmar su tratamiento en el aviso de privacidad y su impacto en rendimiento.
+- La web sirve Satoshi desde su propio dominio. Astro y npm start preparan los WOFF2 y su licencia desde [Fontshare](https://www.fontshare.com/fonts/satoshi) al iniciar una copia nueva. Para trabajar sin red se puede definir SATOSHI_ZIP con la ruta al paquete oficial. La carpeta dist/fonts/satoshi se incluye en el paquete de alojamiento y queda fuera de Git.
 - **Verificación real:** esta lista describe preparación del repo; no prueba la respuesta del dominio, las cabeceras que entregue el CDN ni la propiedad en Search Console.

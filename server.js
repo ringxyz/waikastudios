@@ -22,8 +22,10 @@ const contentTypes = {
   ".css": "text/css; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
   ".json": "application/json; charset=utf-8",
+  ".webmanifest": "application/manifest+json; charset=utf-8",
   ".xml": "application/xml; charset=utf-8",
   ".txt": "text/plain; charset=utf-8",
+  ".woff2": "font/woff2",
   ".svg": "image/svg+xml",
   ".png": "image/png",
   ".jpg": "image/jpeg",
@@ -31,6 +33,20 @@ const contentTypes = {
   ".webp": "image/webp",
   ".ico": "image/x-icon"
 };
+
+function cachePolicyFor(path) {
+  const extension = extname(path).toLowerCase();
+  if (extension === ".html" || extension === ".xml" || extension === ".txt") {
+    return "no-cache, max-age=0, must-revalidate";
+  }
+  if ([".css", ".js"].includes(extension)) {
+    return "public, max-age=86400, stale-while-revalidate=604800";
+  }
+  if ([".png", ".jpg", ".jpeg", ".webp", ".avif", ".svg", ".ico", ".woff", ".woff2"].includes(extension)) {
+    return "public, max-age=604800, stale-while-revalidate=2592000";
+  }
+  return "public, max-age=3600";
+}
 
 function assetPath(urlPath) {
   let pathname;
@@ -50,7 +66,8 @@ async function assetResponse(request) {
     const body = await readFile(path);
     const headers = {
       "Content-Type": contentTypes[extname(path).toLowerCase()] || "application/octet-stream",
-      "Content-Length": String(body.byteLength)
+      "Content-Length": String(body.byteLength),
+      "Cache-Control": cachePolicyFor(path)
     };
     if (request.method === "HEAD") return new Response(null, { status: 200, headers });
     return new Response(body, { status: 200, headers });
@@ -125,6 +142,6 @@ const server = createServer(async (request, reply) => {
   }
 });
 
-server.listen(port, "0.0.0.0", () => {
+server.listen(port, process.env.WAIKA_BIND_ADDRESS || "0.0.0.0", () => {
   console.log("Waika Studios listening on port " + port);
 });
