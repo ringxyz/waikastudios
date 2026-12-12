@@ -1,3 +1,6 @@
+// Waika se visita en el navegador, sin avisos automáticos de instalación.
+window.addEventListener("beforeinstallprompt", (event) => event.preventDefault());
+
 const waikaCopy = {
   "nav.services": { es: "Servicios", en: "Services" },
   "nav.work": { es: "Proyectos", en: "Work" },
