@@ -10,7 +10,10 @@
   --texto-sobre-secundario: var(--paper);
   --principal-en-oscuro: var(--acid);
   --secundario-en-claro: var(--acid-deep);
+  --focus-ring: var(--acid-deep);
+  --focus-ring-dark: var(--acid);
   --line: rgba(16, 17, 15, .18);
+  --control-border: rgba(16, 17, 15, .52);
   --radius-control: 14px;
   --radius-surface: 18px;
   --radius-pill: 999px;
@@ -132,7 +135,7 @@ p { line-height: 1.55; }
 .cta-button { min-height: 56px; display: inline-flex; align-items: center; justify-content: center; padding: .85rem 1.35rem; border: 1px solid transparent; border-radius: var(--radius-pill); font: 800 13px var(--sans); text-transform: uppercase; letter-spacing: .03em; transition: transform .25s ease, background .25s ease, color .25s ease; }
 .cta-button:hover { transform: translateY(-3px); }
 .cta-button:active { transform: translateY(0); }
-.cta-button:focus-visible, .hero-work-link:focus-visible { outline: 3px solid var(--acid); outline-offset: 4px; }
+.cta-button:focus-visible, .hero-work-link:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 4px; }
 .cta-button-primary { background: var(--acid-deep); color: var(--texto-sobre-secundario); border-color: var(--acid-deep); }
 .cta-button-primary:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .cta-button-dark { background: var(--ink); color: var(--paper); border-color: var(--ink); }
@@ -532,7 +535,7 @@ p { line-height: 1.55; }
 .button-secondary:hover { background: rgba(255,255,255,.1); }
 .button-primary { min-width: 150px; background: var(--acid-deep); color: var(--texto-sobre-secundario); text-align: left; }
 .button-primary:hover { background: var(--paper); color: var(--ink); }
-.briefing-actions button:focus-visible, .header-quiet-link:focus-visible, .choice:has(input:focus-visible) { outline: 3px solid var(--acid); outline-offset: 3px; }
+.briefing-actions button:focus-visible, .header-quiet-link:focus-visible, .choice:has(input:focus-visible) { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
 .briefing-actions button:not([hidden]) { display: inline-flex; align-items: center; justify-content: center; gap: .65rem; }
 .briefing-actions button span:last-child { font-size: 1.15rem; }
 .briefing-save { margin: 1.4rem 0 0; color: rgba(255,255,255,.5); font: 12px var(--sans); line-height: 1.45; }
@@ -562,7 +565,7 @@ p { line-height: 1.55; }
 .quote-pages input[type="range"]:focus-visible { outline: 3px solid var(--acid-deep); outline-offset: 3px; }
 .quote-pages > p { max-width: 58ch; margin: .45rem 0 0; color: #4b5148; font-size: .92rem; line-height: 1.55; }
 .quote-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
-.quote-option { min-width: 0; min-height: 112px; display: grid; grid-template-columns: 20px minmax(0, 1fr); align-items: start; gap: .7rem; padding: 1rem; border: 1px solid rgba(16,17,15,.2); border-radius: var(--radius-control); background: rgba(255,255,255,.72); cursor: pointer; transition: border-color .18s ease, background .18s ease, transform .18s ease; }
+.quote-option { min-width: 0; min-height: 112px; display: grid; grid-template-columns: 20px minmax(0, 1fr); align-items: start; gap: .7rem; padding: 1rem; border: 1px solid var(--control-border); border-radius: var(--radius-control); background: rgba(255,255,255,.72); cursor: pointer; transition: border-color .18s ease, background .18s ease, transform .18s ease; }
 .quote-option:hover { transform: translateY(-2px); border-color: var(--acid-deep); }
 .quote-option:has(input:checked) { border-color: var(--acid-deep); background: var(--acid-soft); }
 .quote-option:has(input:focus-visible) { outline: 3px solid var(--acid-deep); outline-offset: 3px; }
@@ -619,7 +622,7 @@ p { line-height: 1.55; }
 .work-card-meta strong { font-size: clamp(1.35rem, 2.5vw, 2rem); line-height: 1.12; letter-spacing: -.015em; }
 .work-card-meta small { color: rgba(255,255,255,.72); font: 500 11px var(--sans); text-transform: uppercase; letter-spacing: .04em; }
 .work-card-meta b { grid-column: 1/-1; margin-top: .5rem; color: var(--principal-en-oscuro); font: 700 11px var(--sans); letter-spacing: .045em; text-transform: uppercase; }
-.work-card:focus-visible { outline: 3px solid var(--acid); outline-offset: 4px; }
+.work-card:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 4px; }
 .work-disclosure { display: inline-flex; gap: .4rem; align-items: center; margin-top: 1.4rem; padding: .45rem .6rem; background: var(--acid); color: var(--texto-sobre-principal); font: 500 11px var(--sans); letter-spacing: .04em; text-transform: uppercase; }
 .app-list { display: grid; gap: 0; padding-top: clamp(2rem, 5vw, 5rem); }
 .app-item { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1fr); align-items: center; gap: clamp(1.5rem, 5vw, 5rem); padding: clamp(2rem, 5vw, 4rem) 0; border-bottom: 1px solid var(--line); }
@@ -705,8 +708,8 @@ body.cookie-banner-visible.chat-open .chat-panel { bottom: calc(var(--cookie-ban
 .chat-message__action:hover { background: var(--ink); transform: translateY(-1px); color: var(--paper); }
 .chat-message__action:focus-visible { outline: 3px solid var(--acid-deep); outline-offset: 3px; }
 .chat-form { display: grid; grid-template-columns: 1fr auto; gap: .5rem; padding: .8rem; border-top: 1px solid var(--line); }
-.chat-form textarea { width: 100%; min-height: 48px; max-height: 110px; resize: vertical; padding: .7rem; border: 1px solid var(--line); border-radius: var(--radius-control); color: var(--ink); font: 500 .95rem var(--sans); }
-.chat-form textarea:focus { outline: 3px solid color-mix(in srgb, var(--acid-deep) 30%, transparent); border-color: var(--acid-deep); }
+.chat-form textarea { width: 100%; min-height: 48px; max-height: 110px; resize: vertical; padding: .7rem; border: 1px solid var(--control-border); border-radius: var(--radius-control); color: var(--ink); font: 500 .95rem var(--sans); }
+.chat-form textarea:focus { outline: 3px solid var(--focus-ring); outline-offset: 2px; border-color: var(--acid-deep); }
 .chat-form button { min-width: 72px; padding: .6rem .8rem; border: 0; border-radius: var(--radius-pill); background: var(--acid-deep); color: var(--texto-sobre-secundario); font-weight: 800; cursor: pointer; }
 .chat-form button:disabled { opacity: .6; cursor: wait; }
 .cookie-banner { position: fixed; left: 50%; bottom: max(1rem, env(safe-area-inset-bottom)); max-height: calc(100dvh - 2rem); overflow: auto; z-index: 80; width: min(920px, calc(100vw - 2rem)); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1rem 1.5rem; padding: .8rem 1rem; transform: translateX(-50%); border-radius: var(--radius-surface); background: var(--paper); border: 1px solid rgba(16,17,15,.4); box-shadow: 0 12px 40px rgba(16,17,15,.22); }
@@ -773,7 +776,7 @@ footer .footer-brand img[data-logo-oscuro] { filter: none; }
 footer .footer-brand { display: block; width: 180px; align-self: start; }
 footer p { max-width: 190px; margin: 0; line-height: 1.5; }
 footer span { justify-self: end; font: 11px var(--sans); text-transform: uppercase; letter-spacing: .05em; color: rgba(243, 239, 230, .65); }
-footer a:focus-visible, footer button:focus-visible, .site-dock button:focus-visible, .cookie-banner button:focus-visible, .chat-head button:focus-visible, .chat-form button:focus-visible, .cookie-dialog button:focus-visible { outline: 3px solid var(--acid); outline-offset: 3px; }
+footer a:focus-visible, footer button:focus-visible, .site-dock button:focus-visible, .cookie-banner button:focus-visible, .chat-head button:focus-visible, .chat-form button:focus-visible, .cookie-dialog button:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
 
 [data-scene]:not(.hero).is-visible, [data-stagger].is-visible { animation: entrada .52s cubic-bezier(.2,.8,.2,1) backwards; }
 [data-scene].is-visible, [data-stagger].is-visible { opacity: 1; transform: translateY(0); }
@@ -1128,8 +1131,24 @@ footer a:focus-visible, footer button:focus-visible, .site-dock button:focus-vis
 button,
 [role="button"],
 a { touch-action: manipulation; }
+footer,
+.onboarding-footer,
+.site-dock,
+.chat-head,
+.quote-summary,
+.briefing-form,
+.onboarding,
+.portfolio,
+.offer,
+.testimonials,
+.guarantee-panel {
+  --focus-ring: var(--focus-ring-dark);
+}
+.portfolio-cta {
+  --focus-ring: var(--ink);
+}
 :where(a, button, input, textarea, select, summary):focus-visible {
-  outline: 3px solid var(--acid);
+  outline: 3px solid var(--focus-ring);
   outline-offset: 3px;
 }
 @media (prefers-reduced-motion: reduce) {
