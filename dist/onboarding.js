@@ -11,6 +11,9 @@ const progress = document.querySelector(".briefing-progress");
 const actions = document.querySelector(".briefing-actions");
 const saveNote = document.querySelector(".briefing-save");
 const clearDraftButton = document.querySelector("#clear-draft");
+const clearDraftConfirm = document.querySelector("#clear-draft-confirm");
+const clearDraftCancel = document.querySelector("#clear-draft-cancel");
+const clearDraftAccept = document.querySelector("#clear-draft-accept");
 const quoteCard = document.querySelector("#briefing-quote");
 const quotePagesLabel = document.querySelector("#briefing-quote-pages");
 const quoteFeaturesLabel = document.querySelector("#briefing-quote-features");
@@ -20,6 +23,7 @@ const storageKey = "waika-briefing-draft-v1";
 const deliveryEndpoint = "/api/briefing";
 const challengeEndpoint = "/api/form-challenge";
 const draftLifetimeMs = 48 * 60 * 60 * 1000;
+const undoLifetimeMs = 20_000;
 const quotePrices = Object.freeze({ admin: 100, form: 45, chatbot: 180, onboarding: 90, signup: 55, weekly: 140 });
 const quoteAddonNames = Object.freeze({
   admin: "quote.addon.admin", form: "quote.addon.form", chatbot: "quote.addon.chatbot",
@@ -30,6 +34,8 @@ let formChallenge = null;
 let submissionId = createSubmissionId();
 let quoteSelection = null;
 let draftExpiryTimer;
+let undoSnapshot = null;
+let undoExpiryTimer;
 
 function createSubmissionId() {
   if (window.crypto?.randomUUID) return window.crypto.randomUUID();
@@ -103,6 +109,95 @@ function readData() {
   return data;
 }
 
+function hasDraftContent(data = readData()) {
+  if (quoteSelection) return true;
+  return Object.entries(data).some(([key, value]) => {
+    if (key === "website") return false;
+    if (Array.isArray(value)) return value.length > 0;
+    if (typeof value === "boolean") return value;
+    return String(value || "").trim().length > 0;
+  });
+}
+
+function syncClearDraftVisibility() {
+  if (!clearDraftButton) return;
+  const isComplete = form.classList.contains("is-complete");
+  const hasDraft = !isComplete && hasDraftContent();
+  if (!hasDraft && clearDraftConfirm) clearDraftConfirm.hidden = true;
+  const confirmOpen = Boolean(clearDraftConfirm && !clearDraftConfirm.hidden);
+  clearDraftButton.hidden = !hasDraft || confirmOpen;
+}
+
+function openClearConfirm() {
+  if (!clearDraftConfirm || form.classList.contains("is-complete") || !hasDraftContent()) return;
+  clearDraftConfirm.hidden = false;
+  if (clearDraftButton) clearDraftButton.hidden = true;
+  clearDraftCancel?.focus();
+  clearDraftConfirm.scrollIntoView?.({ block: "nearest" });
+}
+
+function closeClearConfirm(restoreFocus = false) {
+  if (!clearDraftConfirm || clearDraftConfirm.hidden) return;
+  clearDraftConfirm.hidden = true;
+  syncClearDraftVisibility();
+  if (restoreFocus && clearDraftButton && !clearDraftButton.hidden) clearDraftButton.focus();
+}
+
+function discardUndoSnapshot(clearStatus = false) {
+  window.clearTimeout(undoExpiryTimer);
+  undoSnapshot = null;
+  if (clearStatus && status?.classList.contains("clear-draft-status")) {
+    status.textContent = "";
+    status.className = "form-status";
+  }
+}
+
+function applyFormData(data) {
+  form.reset();
+  Object.entries(data || {}).forEach(([key, value]) => {
+    if (key === "needs" && Array.isArray(value)) {
+      form.querySelectorAll('[name="needs"]').forEach((input) => {
+        input.checked = value.includes(input.value);
+      });
+    } else if (key === "consent") {
+      const consent = form.elements.namedItem("consent");
+      if (consent) consent.checked = Boolean(value);
+    } else {
+      const field = form.elements.namedItem(key);
+      if (field && "value" in field) field.value = value;
+    }
+  });
+}
+
+function renderUndoStatus() {
+  if (!undoSnapshot || !status) return;
+  status.className = "form-status clear-draft-status";
+  status.replaceChildren();
+  const message = document.createElement("span");
+  message.textContent = t("onboarding.cleared", "Se borraron las respuestas guardadas.", "Saved answers cleared.");
+  const undoButton = document.createElement("button");
+  undoButton.type = "button";
+  undoButton.id = "undo-clear-draft";
+  undoButton.className = "clear-draft-undo";
+  undoButton.textContent = t("onboarding.clearUndo", "Deshacer", "Undo");
+  undoButton.addEventListener("click", restoreUndoSnapshot);
+  status.append(message, undoButton);
+}
+
+function restoreUndoSnapshot() {
+  if (!undoSnapshot) return;
+  const snapshot = undoSnapshot;
+  discardUndoSnapshot(false);
+  submissionId = snapshot.submissionId;
+  quoteSelection = normalizeQuoteSelection(snapshot.quoteSelection);
+  renderQuoteSelection();
+  applyFormData(snapshot.data);
+  saveDraft();
+  showStep(snapshot.currentStep);
+  status.className = "form-status";
+  status.textContent = t("onboarding.clearRestored", "Se restauraron tus respuestas.", "Your answers were restored.");
+}
+
 function scheduleDraftExpiry(expiresAt) {
   window.clearTimeout(draftExpiryTimer);
   const remaining = expiresAt - Date.now();
@@ -110,12 +205,14 @@ function scheduleDraftExpiry(expiresAt) {
     try { localStorage.removeItem(storageKey); } catch {}
     quoteSelection = null;
     renderQuoteSelection();
+    syncClearDraftVisibility();
     return;
   }
   draftExpiryTimer = window.setTimeout(() => {
     try { localStorage.removeItem(storageKey); } catch {}
     quoteSelection = null;
     renderQuoteSelection();
+    syncClearDraftVisibility();
   }, remaining);
 }
 
@@ -125,31 +222,27 @@ function saveDraft() {
     localStorage.setItem(storageKey, JSON.stringify({ version: 2, savedAt, submissionId, data: readData(), quoteSelection }));
     scheduleDraftExpiry(savedAt + draftLifetimeMs);
   } catch {}
+  syncClearDraftVisibility();
 }
 
 function restoreDraft() {
   let saved;
   try { saved = JSON.parse(localStorage.getItem(storageKey) || "null"); } catch {}
-  if (!saved) return;
+  if (!saved) {
+    syncClearDraftVisibility();
+    return;
+  }
   if (!saved.version || !saved.savedAt || Date.now() - saved.savedAt > draftLifetimeMs || !saved.data) {
     try { localStorage.removeItem(storageKey); } catch {}
+    syncClearDraftVisibility();
     return;
   }
   scheduleDraftExpiry(saved.savedAt + draftLifetimeMs);
   if (/^[0-9a-f-]{36}$/i.test(saved.submissionId || "")) submissionId = saved.submissionId;
   quoteSelection = normalizeQuoteSelection(saved.quoteSelection);
   renderQuoteSelection();
-  Object.entries(saved.data).forEach(([key, value]) => {
-    if (key === "needs") {
-      value.forEach((item) => { const input = form.querySelector(`[name="needs"][value="${item}"]`); if (input) input.checked = true; });
-    } else if (key === "consent") {
-      const consent = form.elements.namedItem("consent");
-      if (consent) consent.checked = value;
-    } else {
-      const field = form.elements.namedItem(key);
-      if (field && "value" in field) field.value = value;
-    }
-  });
+  applyFormData(saved.data);
+  syncClearDraftVisibility();
 }
 
 function importQuoteSelection() {
@@ -189,6 +282,7 @@ function importQuoteSelection() {
       field.value = `${existingText}${separator}${summary.slice(0, available)}`;
       saveDraft();
     }
+    syncClearDraftVisibility();
     url.searchParams.delete("quote");
     history.replaceState(null, "", `${url.pathname}${url.hash}`);
   } catch {
@@ -198,7 +292,12 @@ function importQuoteSelection() {
 }
 
 function showStep(index, focusHeading = true) {
+  const stepChanged = index !== currentStep;
   currentStep = index;
+  if (stepChanged) {
+    closeClearConfirm(false);
+    discardUndoSnapshot(false);
+  }
   steps.forEach((step, stepIndex) => step.classList.toggle("is-active", stepIndex === index));
   const percent = Math.round(((index + 1) / steps.length) * 100);
   const en = document.documentElement.lang === "en";
@@ -212,6 +311,7 @@ function showStep(index, focusHeading = true) {
     : t("onboarding.continue", "Continuar", "Continue");
   nextButton.innerHTML = `<span>${action}</span> <span aria-hidden="true">↗</span>`;
   status.textContent = "";
+  status.className = "form-status";
   const heading = steps[index].querySelector("legend");
   if (focusHeading) heading?.focus?.();
 }
@@ -232,10 +332,13 @@ function validateStep() {
 }
 
 function showCompletion() {
+  discardUndoSnapshot(false);
   steps.forEach((step) => { step.classList.remove("is-active"); step.hidden = true; });
   progress.hidden = true;
   actions.hidden = true;
   saveNote.hidden = true;
+  if (clearDraftButton) clearDraftButton.hidden = true;
+  if (clearDraftConfirm) clearDraftConfirm.hidden = true;
   form.classList.add("is-complete");
   status.textContent = t("onboarding.received", "Gracias. Tu briefing se ha enviado correctamente. Revisaremos la información y nos pondremos en contacto contigo lo antes posible.", "Thank you. Your briefing was sent successfully. We'll review it and get back to you as soon as we can.");
   status.className = "form-status ok briefing-success";
@@ -310,8 +413,20 @@ nextButton.addEventListener("click", () => {
   else showStep(currentStep + 1);
 });
 backButton.addEventListener("click", () => showStep(Math.max(0, currentStep - 1)));
-form.addEventListener("input", saveDraft);
-clearDraftButton?.addEventListener("click", () => {
+form.addEventListener("input", () => {
+  discardUndoSnapshot(true);
+  saveDraft();
+});
+clearDraftButton?.addEventListener("click", openClearConfirm);
+clearDraftCancel?.addEventListener("click", () => closeClearConfirm(true));
+clearDraftAccept?.addEventListener("click", () => {
+  const snapshot = {
+    data: readData(),
+    quoteSelection: quoteSelection ? { pages: quoteSelection.pages, addons: [...quoteSelection.addons] } : null,
+    currentStep,
+    submissionId
+  };
+  if (clearDraftConfirm) clearDraftConfirm.hidden = true;
   window.clearTimeout(draftExpiryTimer);
   try { localStorage.removeItem(storageKey); } catch {}
   quoteSelection = null;
@@ -320,11 +435,22 @@ clearDraftButton?.addEventListener("click", () => {
   submissionId = createSubmissionId();
   formChallenge = null;
   showStep(0);
-  status.textContent = document.documentElement.lang === "en" ? "Saved answers cleared." : "Se borraron las respuestas guardadas.";
+  syncClearDraftVisibility();
+  undoSnapshot = snapshot;
+  window.clearTimeout(undoExpiryTimer);
+  undoExpiryTimer = window.setTimeout(() => discardUndoSnapshot(true), undoLifetimeMs);
+  renderUndoStatus();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && clearDraftConfirm && !clearDraftConfirm.hidden) {
+    event.preventDefault();
+    closeClearConfirm(true);
+  }
 });
 document.addEventListener("waika:locale-change", () => {
   renderQuoteSelection();
   showStep(currentStep, false);
+  if (undoSnapshot) renderUndoStatus();
 });
 document.addEventListener("waika:currency-change", () => {
   renderQuoteSelection();
