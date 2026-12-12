@@ -46,7 +46,7 @@ const waikaCopy = {
   "service.contentTitle": { es: "Contenido y redes", en: "Content and social" },
   "service.contentCopy": { es: "Piezas visuales, video, imagen y publicaciones con una voz reconocible.", en: "Visual assets, video, imagery and posts with a distinctive voice." },
   "portfolio.eyebrow": { es: "Portafolio web", en: "Web portfolio" },
-  "portfolio.count": { es: "14 proyectos · 2 colaboraciones", en: "14 projects · 2 collaborations" },
+  "portfolio.count": { es: "14 proyectos · 7 colaboraciones", en: "14 projects · 7 collaborations" },
   "portfolio.titleFirst": { es: "Trabajo real.", en: "Real work." },
   "portfolio.titleSecond": { es: "Enlaces reales.", en: "Live websites." },
   "portfolio.description": { es: "Proyectos desarrollados para clientes directos de Waikastudios y como colaborador web de Lymbicorp. Abre cualquier caso para verlo en funcionamiento.", en: "Projects built for Waika Studios clients and in collaboration with Lymbicorp. Open any project to see the live website." },
@@ -194,6 +194,7 @@ const waikaCopy = {
   "apps.type.construction": { es: "Herramienta interna · Construcción", en: "Internal tool · Construction" },
   "apps.cta": { es: "¿Qué herramienta le ahorraría tiempo a tu equipo?", en: "What tool would save your team time?" },
   "apps.screenshotPending": { es: "Captura de demostración pendiente", en: "Demo screenshot pending" },
+  "apps.open": { es: "Abrir aplicación", en: "Open app" },
   "apps.kitchen": { es: "Planos técnicos de cocina", en: "Kitchen planning" },
   "apps.kitchenCopy": { es: "Convierte croquis e imágenes en planos ajustables. Permite revisar medidas y módulos, guardar borradores y exportar documentación visual.", en: "Turn sketches and images into editable plans. Review dimensions and units, save drafts and export visual documentation." },
   "apps.kalorai": { es: "Análisis de comidas con IA", en: "AI-assisted meal tracking" },
@@ -204,7 +205,7 @@ const waikaCopy = {
   "apps.crmCopy": { es: "Un sistema de gestión de clientes, oportunidades, agenda y seguimiento, diseñado alrededor del proceso de un equipo de reformas.", en: "A customer, opportunity, calendar and follow-up system shaped around a home renovation team's workflow." },
   "apps.budget": { es: "Presupuestos de obra", en: "Renovation estimates" },
   "apps.budgetCopy": { es: "Herramienta para preparar y revisar presupuestos con partidas, costes y control de cambios adaptados al trabajo de reformas.", en: "A tool for preparing and reviewing renovation estimates, line items, costs and changes." },
-  "apps.disclaimer": { es: "Estas piezas se presentan como muestras visuales. No son demos funcionales y no muestran información personal o de clientes.", en: "These projects are visual showcases only. They are not functional demos and do not display client or personal information." },
+  "apps.disclaimer": { es: "Estas fichas presentan muestras visuales sin datos personales ni de clientes. Cuando hay un enlace disponible, aparece junto a la aplicación.", en: "These visual showcases contain no personal or client data. Where available, a link appears alongside the application." },
   "faq.title": { es: "Preguntas claras. Decisiones mejores.", en: "Clear answers. Better decisions." },
   "faq.eyebrow": { es: "08 / Preguntas frecuentes", en: "08 / Frequently asked questions" },
   "faq.intro": { es: "Lo que conviene saber antes de iniciar una web, solicitar una propuesta o completar el briefing.", en: "What to know before starting a website, requesting a proposal or completing the project briefing." },
@@ -256,10 +257,10 @@ const waikaCopy = {
   "chat.send": { es: "Enviar", en: "Send" },
   "chat.busy": { es: "Pensando…", en: "Thinking…" },
   "chat.thinking": { es: "Pensando…", en: "Thinking…" },
+  "chat.retry": { es: "Reintentar", en: "Retry" },
   "chat.error": { es: "Ahora no puedo responder. Puedes continuar por el briefing.", en: "I can't reply right now. You can continue through the project briefing." },
   "chat.opening": { es: "Hola. ¿Qué te gustaría saber sobre Waika?", en: "Hi. What would you like to know about Waika?" },
   "chat.briefingAction": { es: "Completar el briefing ↗", en: "Complete the project brief ↗" },
-  "chat.retry": { es: "Reintentar", en: "Retry" },
   "cookie.title": { es: "Tu privacidad, primero.", en: "Your privacy comes first." },
   "cookie.message": { es: "Este sitio solo usa almacenamiento necesario para recordar tus preferencias. No activamos analítica ni publicidad sin permiso.", en: "This site only uses essential storage to remember your preferences. Analytics and advertising stay off unless you opt in." },
   "cookie.accept": { es: "Aceptar opcionales", en: "Accept optional" },
@@ -307,16 +308,21 @@ const waikaCopy = {
   ,"onboarding.timingPlaceholder": { es: "Lanzamiento, campaña, evento, urgencia o ninguna fecha concreta...", en: "Launch, campaign, event, urgency or no specific date…" }
 };
 
+Object.assign(waikaCopy, {"hero.eyebrow":{"es":"Estudio digital · trabajo internacional · desde 2016","en":"Digital studio · working internationally · since 2016"},"hero.titleOne":{"es":"Que te encuentren.","en":"Be found."},"hero.titleTwo":{"es":"Que te recuerden.","en":"Be remembered."},"hero.copy":{"es":"Diseñamos webs, contenido y herramientas con IA para negocios que necesitan una presencia digital con criterio, movimiento y dirección.","en":"We design websites, content and AI-powered tools for businesses that need a digital presence with clarity, movement and direction."},"hero.scroll":{"es":"Desliza para explorar","en":"Scroll to explore"},"hero.skip":{"es":"Continuar sin intro","en":"Continue without intro"},"hero.sequenceAlt":{"es":"Recorrido por un bosque blanco que termina frente a un portátil con el mensaje Aunque nos estén olvidando, somos vitales.","en":"A journey through a pale forest ending at a laptop displaying: Though they may forget us, we are vital."},"cta.seeWork":{"es":"Ver proyectos","en":"See our work"},"marquee.strategy":{"es":"ESTRATEGIA","en":"STRATEGY"},"marquee.design":{"es":"DISEÑO WEB","en":"WEB DESIGN"},"marquee.ai":{"es":"IA APLICADA","en":"APPLIED AI"},"marquee.content":{"es":"CONTENIDO","en":"CONTENT"},"marquee.convert":{"es":"WEBS QUE CONVIERTEN","en":"WEBS THAT CONVERT"},"marquee.motion":{"es":"MOVIMIENTO CON PROPÓSITO","en":"PURPOSEFUL MOTION"},"marquee.systems":{"es":"SISTEMAS QUE CRECEN","en":"SYSTEMS THAT GROW"},"marquee.pause":{"es":"Pausar movimiento","en":"Pause motion"},"marquee.resume":{"es":"Reanudar movimiento","en":"Resume motion"},"services.eyebrow":{"es":"02 / Capacidades","en":"02 / Capabilities"},"services.title":{"es":"Un sistema digital, no una lista de servicios.","en":"A digital system, not a list of services."},"service.webTitle":{"es":"Webs con dirección","en":"Websites with direction"},"service.webCopy":{"es":"Landings y sitios corporativos con narrativa, velocidad y contenido editable.","en":"Landing pages and corporate sites with a clear story, speed and editable content."},"service.aiTitle":{"es":"Estrategia de IA","en":"AI strategy"},"service.aiCopy":{"es":"Decisiones prácticas para incorporar IA donde reduce trabajo o mejora la venta.","en":"Practical ways to use AI where it reduces busywork or supports sales."},"service.toolsTitle":{"es":"Herramientas a medida","en":"Custom tools"},"service.toolsCopy":{"es":"Aplicaciones, formularios y automatizaciones que convierten información en acción.","en":"Apps, forms and automations that turn information into action."},"service.contentTitle":{"es":"Contenido y redes","en":"Content and social"},"service.contentCopy":{"es":"Piezas visuales, video, imagen y publicaciones con una voz reconocible.","en":"Visual assets, video, imagery and posts with a distinctive voice."},"portfolio.eyebrow":{"es":"Portafolio web","en":"Web portfolio"},"portfolio.titleFirst":{"es":"Trabajo real.","en":"Real work."},"portfolio.titleSecond":{"es":"Enlaces reales.","en":"Live websites."},"portfolio.description":{"es":"Proyectos desarrollados para clientes directos de Waikastudios y como colaborador web de Lymbicorp. Abre cualquier caso para verlo en funcionamiento.","en":"Projects built for Waika Studios clients and in collaboration with Lymbicorp. Open any project to see the live website."},"portfolio.count":{"es":"{proyectos} proyectos · {colaboraciones} colaboraciones","en":"{proyectos} projects · {colaboraciones} collaborations"},"portfolio.explore":{"es":"Explora los proyectos.","en":"Explore the projects."},"portfolio.drag":{"es":"Desliza o arrastra para recorrerlos. Abre cualquier tarjeta para visitar la web real.","en":"Scroll or drag to browse. Open any card to visit its live website."},"portfolio.next":{"es":"¿Quieres que el siguiente sea el tuyo?","en":"Shall we build yours next?"},"portfolio.nextCopy":{"es":"Cuéntanos qué necesitas y saldrás del onboarding con un briefing claro para empezar.","en":"Tell us what you need and leave the briefing with a clear starting point."},"portfolio.all":{"es":"Ver los {proyectos} proyectos web ↗","en":"See all {proyectos} websites ↗"},"work.carouselLabel":{"es":"Proyectos web de Waika Studios","en":"Waika Studios web projects"},"work.skip":{"es":"Proyecto anterior","en":"Previous project"},"work.next":{"es":"Proyecto siguiente","en":"Next project"},"work.previousText":{"es":"Anterior","en":"Previous"},"work.nextText":{"es":"Siguiente","en":"Next"},"offer.eyebrow":{"es":"05 / Oferta inicial","en":"05 / Launch offer"},"offer.title":{"es":"Primera versión de landing premium en 24-48 horas laborables.","en":"First premium landing-page version in 24-48 business hours."},"offer.copy":{"es":"El plazo empieza cuando pago, onboarding y materiales obligatorios están completos.","en":"The clock starts once payment, the briefing and required materials are complete."},"offer.commitment":{"es":"Compromiso Waika","en":"Waika commitment"},"offer.commitmentLabel":{"es":"Garantía de plazo","en":"Delivery-time guarantee"},"offer.refund":{"es":"Si la primera versión no está lista dentro de 24-48 horas laborables, te devolvemos el 50%.","en":"If the first version is not ready within 24-48 business hours, we refund 50%."},"offer.guaranteeFine":{"es":"Aplica a la primera versión una vez completados pago, briefing y materiales; no a cambios posteriores ni a la fecha de publicación.","en":"Applies to the first version after payment, briefing and materials are complete; not to later revisions or publication date."},"home.proceso":{"es":"Un proceso claro: briefing, diseño, construcción y revisión.","en":"A clear process: briefing, design, build and review."},"testimonials.title":{"es":"El trabajo se nota en la experiencia.","en":"Good work is felt in the experience."},"testimonials.rating":{"es":"8 reseñas en Google","en":"8 Google reviews"},"testimonials.ratingAria":{"es":"Ver el perfil de Waika Studios y sus 8 reseñas en Google; valoración media 5 de 5.","en":"See Waika Studios' Google profile and all 8 reviews; average rating 5 out of 5."},"testimonials.group":{"es":"Reseñas de clientes publicadas en Google","en":"Client reviews published on Google"},"testimonials.stars":{"es":"5 de 5 estrellas","en":"5 out of 5 stars"},"testimonials.client":{"es":"Cliente","en":"Client"},"testimonials.all":{"es":"Ver perfil y reseñas en Google ↗","en":"See our Google profile and reviews ↗"},"testimonials.pause":{"es":"Pausar movimiento","en":"Pause motion"},"testimonials.resume":{"es":"Reanudar movimiento","en":"Resume motion"},"faq.all":{"es":"Ver todas las preguntas","en":"Browse all questions"},"pricing.title":{"es":"Tu web, a tu medida.","en":"Your website, your way."},"pricing.intro":{"es":"Elige cuántas páginas necesitas y añade las funciones que te ayudarían. Verás cómo cambia una estimación inicial, sin compromiso.","en":"Choose the number of pages and features you need. See an initial estimate adjust as you go, with no obligation."},"quote.kicker":{"es":"Tu web, a tu medida","en":"Built around your needs"},"quote.title":{"es":"Empieza por lo esencial. Añade lo que te sirva.","en":"Start with the essentials. Add what helps."},"quote.pagesTitle":{"es":"¿Cuántas páginas imaginas?","en":"How many pages do you need?"},"quote.pagesHint":{"es":"1 página base · hasta 10 páginas","en":"1 base page · up to 10 pages"},"quote.pagesAria":{"es":"Cantidad de páginas de la web","en":"Number of website pages"},"quote.pagesDescription":{"es":"La primera página cuesta $250. Cada página adicional suma $75 a esta estimación.","en":"The first page is $250. Each additional page adds $75 to this estimate."},"quote.addonsTitle":{"es":"¿Qué funciones quieres incluir?","en":"Which features would you like?"},"quote.adminTitle":{"es":"Contenido editable","en":"Editable content"},"quote.adminCopy":{"es":"Panel para editar textos e imágenes acordados.","en":"A dashboard for editing agreed text and images."},"quote.formTitle":{"es":"Formulario de contacto","en":"Contact form"},"quote.formCopy":{"es":"Recibe consultas desde tu propia web.","en":"Receive enquiries from your website."},"quote.chatTitle":{"es":"Chatbot con IA","en":"AI chatbot"},"quote.chatCopy":{"es":"Asistente conectado a la información de tu negocio.","en":"An assistant grounded in your business information."},"quote.onboardingTitle":{"es":"Onboarding paso a paso","en":"Step-by-step onboarding"},"quote.onboardingCopy":{"es":"Formulario guiado para solicitudes más completas.","en":"A guided form for more complete enquiries."},"quote.signupTitle":{"es":"Captación para newsletter","en":"Newsletter signup"},"quote.signupCopy":{"es":"Un formulario para que se suscriban a tus novedades.","en":"A form for visitors to subscribe to your updates."},"quote.weeklyTitle":{"es":"Boletín semanal automatizado","en":"Automated weekly newsletter"},"quote.weeklyCopy":{"es":"Puesta en marcha para preparar y enviar contenido semanal.","en":"Setup to prepare and send weekly content."},"quote.addon.admin":{"es":"Contenido editable","en":"Editable content"},"quote.addon.form":{"es":"Formulario de contacto","en":"Contact form"},"quote.addon.chatbot":{"es":"Chatbot con IA","en":"AI chatbot"},"quote.addon.onboarding":{"es":"Onboarding paso a paso","en":"Step-by-step onboarding"},"quote.addon.signup":{"es":"Captación para newsletter","en":"Newsletter signup"},"quote.addon.weekly":{"es":"Boletín semanal · puesta en marcha","en":"Weekly newsletter · setup"},"quote.summaryKicker":{"es":"Estimación inicial","en":"Initial estimate"},"quote.summaryTitle":{"es":"Tu web","en":"Your website"},"quote.summaryCaption":{"es":"Presupuesto orientativo · USD","en":"Indicative estimate · USD"},"quote.guarantee":{"es":"La garantía del 50% corresponde a la landing base de $250 en 24-48 horas laborables, si se cumplen las condiciones. No cubre extras.","en":"The 50% guarantee applies to the $250 base landing page within 24-48 business hours, subject to the terms. Extras are not covered."},"quote.noGuarantee":{"es":"La garantía de 24-48 horas y devolución del 50% se ofrece solo para una landing page; no aplica a webs multipágina.","en":"The 24-48 hour, 50% refund guarantee is for a landing page only; it does not apply to multi-page websites."},"quote.continue":{"es":"Continuar con el briefing","en":"Continue to the project brief"},"quote.disclaimer":{"es":"Importes estimativos, no vinculantes. Dominio y hosting incluidos el primer año en la landing base. Renovaciones, IVA y costes de servicios externos se confirman aparte.","en":"Indicative, non-binding estimates. One year of domain and hosting is included in the base landing page. Renewals, VAT and third-party service costs are confirmed separately."},"quote.note":{"es":"El panel, el chatbot, el boletín y otras integraciones pueden implicar costes de licencias, consumo o mantenimiento que no están incluidos en este cálculo.","en":"The admin panel, chatbot, newsletter and other integrations may have licensing, usage or maintenance costs not included in this estimate."},"quote.otherTitle":{"es":"¿Buscas algo distinto?","en":"Looking for something else?"},"pricing.socialTitle":{"es":"Gestión de redes sociales","en":"Social media management"},"pricing.socialDescription":{"es":"Plan de gestión desde el alcance acordado. La frecuencia y las piezas se detallan en la propuesta.","en":"A management plan based on an agreed scope. Posting frequency and assets are defined in the proposal."},"pricing.moreTitle":{"es":"Aplicaciones y trabajo a medida","en":"Custom apps and software"},"pricing.moreDescription":{"es":"Analizamos primero el proceso y el alcance. La asesoría se puede contratar por hora; la tarifa se confirma antes de reservar.","en":"We first assess the workflow and scope. Consulting is available by the hour; the rate is confirmed before booking."},"pricing.morePrice":{"es":"Bajo estudio","en":"Scoping first"},"pricing.guaranteeTitle":{"es":"Primera versión de la landing en 24-48 horas laborables.","en":"First landing-page version in 24-48 business hours."},"pricing.guaranteeCopy":{"es":"La garantía del 50% se limita a la landing page. El plazo empieza cuando el pago, el briefing y los materiales necesarios están completos; no cubre extras ni rondas posteriores de cambios.","en":"The 50% guarantee applies only to the landing page. The clock starts when payment, the briefing and required materials are complete; extras and later revision rounds are not covered."},"pricing.guaranteeSmall":{"es":"El plazo se refiere a la primera versión, no a la publicación final. El presupuesto y las condiciones se confirman por escrito.","en":"The deadline applies to the first version, not final publication. The estimate and terms are confirmed in writing."},"pricing.ctaTitle":{"es":"Cuéntanos qué necesitas construir.","en":"Tell us what you need to build."},"apps.title":{"es":"Software para resolver trabajo real.","en":"Software built to solve real work."},"apps.intro":{"es":"Aplicaciones, sistemas y herramientas que muestran cómo convertimos necesidades de negocio en productos digitales.","en":"Apps, systems and tools that show how business needs can become useful digital products."},"apps.private":{"es":"Muestra de producto · sin datos de clientes","en":"Product showcase · no client data"},"apps.screenshotPending":{"es":"Captura de demostración pendiente","en":"Demo screenshot pending"},"apps.open":{"es":"Abrir aplicación","en":"Open app"},"apps.disclaimer":{"es":"Estas fichas presentan muestras visuales sin datos personales ni de clientes. Cuando hay un enlace disponible, aparece junto a la aplicación.","en":"These visual showcases contain no personal or client data. Where available, a link appears alongside the application."},"apps.cta":{"es":"¿Qué herramienta le ahorraría tiempo a tu equipo?","en":"What tool would save your team time?"},"brief.volver":{"es":"Volver a la web","en":"Back to the website"},"brief.antetitulo":{"es":"Briefing inicial · 6-8 min","en":"Project briefing · 6-8 min"},"brief.titulo":{"es":"Vamos a darle","en":"Let's give it"},"brief.tituloEnfasis":{"es":"dirección.","en":"direction."},"brief.descripcion":{"es":"Unas preguntas bien elegidas para entender tu negocio, ordenar la idea y llegar a una primera propuesta con criterio.","en":"A few thoughtful questions to understand your business, shape the idea and prepare a considered proposal."},"brief.nota":{"es":"Sin compromiso · Puedes volver atrás","en":"No commitment · You can go back"},"onboarding.skip":{"es":"Saltar al formulario","en":"Skip to the briefing"},"onboarding.step":{"es":"Paso","en":"Step"},"onboarding.progress":{"es":"Progreso del briefing","en":"Briefing progress"},"onboarding.back":{"es":"Atrás","en":"Back"},"onboarding.continue":{"es":"Continuar","en":"Continue"},"onboarding.send":{"es":"Enviar briefing","en":"Send briefing"},"brief.paso1Titulo":{"es":"Primero, pongamos nombre al proyecto.","en":"First, let's name the project."},"brief.paso1Ayuda":{"es":"Así podremos leer tus respuestas con el contexto adecuado.","en":"This gives us the context to understand your answers."},"brief.persona":{"es":"Tu nombre","en":"Your name"},"onboarding.namePlaceholder":{"es":"Nombre y apellidos","en":"First and last name"},"brief.proyecto":{"es":"Nombre del negocio o proyecto","en":"Business or project name"},"onboarding.projectPlaceholder":{"es":"¿Cómo se llama?","en":"What is it called?"},"brief.paso2Titulo":{"es":"¿Qué haces y para quién?","en":"What do you do, and for whom?"},"brief.paso2Ayuda":{"es":"No hace falta que suene perfecto. Queremos entenderlo como lo explicarías a un cliente.","en":"It doesn't need to sound polished. Explain it as you would to a customer."},"brief.negocio":{"es":"Describe tu negocio","en":"Describe your business"},"onboarding.businessPlaceholder":{"es":"Qué vendes, qué haces y qué te hace diferente...","en":"What you offer and what makes you different…"},"brief.publico":{"es":"¿A quién quieres atraer?","en":"Who do you want to reach?"},"onboarding.audiencePlaceholder":{"es":"Tipo de cliente, sector, ubicación, nivel de conocimiento...","en":"Customer type, industry, location, level of awareness…"},"brief.paso3Titulo":{"es":"¿Qué debería conseguir la web?","en":"What should the website achieve?"},"brief.paso3Ayuda":{"es":"Elige el resultado más importante ahora. Luego podrás añadir contexto.","en":"Choose the most important outcome. You can add context below."},"brief.ventas":{"es":"Vender o captar solicitudes","en":"Sell or attract enquiries"},"brief.presentar":{"es":"Presentar el negocio","en":"Present the business"},"brief.reservas":{"es":"Conseguir reservas o citas","en":"Get bookings or appointments"},"brief.automatizar":{"es":"Ordenar o automatizar algo","en":"Organize or automate a process"},"brief.exito":{"es":"¿Qué tendría que pasar para decir “ha funcionado”?","en":"What would make you say “this worked”?"},"onboarding.successPlaceholder":{"es":"Más llamadas, más confianza, más ventas, ahorrar tiempo...","en":"More calls, trust or sales; less time spent…"},"brief.paso4Titulo":{"es":"¿Qué necesitas construir?","en":"What do you need to build?"},"brief.paso4Ayuda":{"es":"Marca todo lo que aplique. Esto nos ayuda a medir el alcance desde el principio.","en":"Select everything that applies. This helps us scope the work early."},"brief.landing":{"es":"Landing de campaña","en":"Campaign landing page"},"brief.corporativa":{"es":"Web corporativa","en":"Business website"},"brief.portafolio":{"es":"Portfolio o catálogo","en":"Portfolio or catalog"},"brief.herramienta":{"es":"Herramienta o formulario","en":"Tool or form"},"brief.redes":{"es":"Contenido y redes","en":"Content and social media"},"brief.ia":{"es":"IA o automatización","en":"AI or automation"},"brief.imprescindible":{"es":"¿Hay algo imprescindible que deba estar?","en":"Is there anything that must be included?"},"onboarding.mustPlaceholder":{"es":"Una sección, integración, idioma, función o limitación...","en":"A section, integration, language, feature or constraint…"},"brief.paso5Titulo":{"es":"¿Qué debe contar la página?","en":"What should the website communicate?"},"brief.paso5Ayuda":{"es":"Piensa en las dudas que una persona necesita resolver antes de contactarte.","en":"Think about the questions someone needs answered before reaching out."},"brief.secciones":{"es":"¿Qué páginas o secciones imaginas?","en":"Which pages or sections do you have in mind?"},"onboarding.sectionsPlaceholder":{"es":"Inicio, servicios, quiénes somos, casos, contacto...","en":"Home, services, about, case studies, contact…"},"brief.materiales":{"es":"¿Qué materiales ya tienes?","en":"What materials do you already have?"},"onboarding.materialsPlaceholder":{"es":"Logo, fotos, textos, vídeos, testimonios, catálogo, redes...","en":"Logo, photos, copy, video, testimonials, catalogue, social…"},"brief.paso6Titulo":{"es":"Enséñanos el universo visual.","en":"Show us the visual direction."},"brief.paso6Ayuda":{"es":"Las referencias pueden ser webs, perfiles, marcas o cualquier cosa que explique el tono.","en":"References can be websites, profiles, brands or anything that conveys the tone."},"brief.referencias":{"es":"Webs o referencias que te gustan","en":"Websites or references you like"},"onboarding.referencesPlaceholder":{"es":"Pega una o varias URLs, una por línea...","en":"Paste one or more URLs, one per line…"},"brief.notas":{"es":"¿Qué te gusta de ellas y qué quieres evitar?","en":"What do you like about them, and what should we avoid?"},"onboarding.notesPlaceholder":{"es":"Color, ritmo, tipografía, movimiento, fotografía, tono...","en":"Colour, pace, typography, motion, photography, tone…"},"brief.paso7Titulo":{"es":"Último paso: cómo seguimos.","en":"Last step: how we follow up."},"brief.paso7Ayuda":{"es":"Revisaremos tus respuestas y nos pondremos en contacto para aclarar el alcance y los siguientes pasos.","en":"We'll review your answers and get in touch to clarify the scope and next steps."},"brief.correo":{"es":"Email de contacto","en":"Contact email"},"onboarding.emailPlaceholder":{"es":"tu@email.com","en":"you@example.com"},"brief.fecha":{"es":"¿Hay una fecha o contexto importante?","en":"Is there an important date or context?"},"onboarding.timingPlaceholder":{"es":"Lanzamiento, campaña, evento, urgencia o ninguna fecha concreta...","en":"Launch, campaign, event, urgency or no specific date…"},"brief.consentirInicio":{"es":"He leído el","en":"I have read the"},"brief.enlacePrivacidad":{"es":"aviso de privacidad","en":"privacy notice"},"brief.consentirFin":{"es":"y entiendo cómo se usarán mis datos para responder a esta solicitud.","en":"and understand how my details will be used to respond to this request."},"onboarding.saved":{"es":"Tus respuestas se guardan en este dispositivo durante 48 horas. Puedes borrarlas cuando quieras.","en":"Your answers are saved on this device for 48 hours. You can clear them at any time."},"onboarding.clear":{"es":"Borrar respuestas guardadas","en":"Clear saved answers"},"onboarding.received":{"es":"Gracias. Tu briefing se ha enviado correctamente. Revisaremos la información y nos pondremos en contacto contigo lo antes posible.","en":"Thank you. Your briefing was sent successfully. We'll review it and get back to you as soon as we can."},"onboarding.sending":{"es":"Enviando tu briefing…","en":"Sending your briefing…"},"onboarding.invalid":{"es":"No pudimos validar el formulario. Recarga la página e inténtalo de nuevo.","en":"We couldn't validate the form. Reload the page and try again."},"onboarding.error":{"es":"No pudimos enviarlo. Revisa la conexión e inténtalo de nuevo; tus respuestas siguen guardadas.","en":"We couldn't send it. Check your connection and try again; your answers are still saved."},"onboarding.required":{"es":"Completa este paso para continuar.","en":"Complete this step to continue."},"quote.briefTitle":{"es":"Estimación seleccionada en el presupuestador:","en":"Estimate selected in the quote builder:"},"quote.briefPages":{"es":"Páginas","en":"Pages"},"quote.briefExtras":{"es":"Funciones","en":"Features"},"quote.briefNoExtras":{"es":"Sin extras seleccionados","en":"No extras selected"},"quote.briefEstimate":{"es":"Estimación orientativa","en":"Indicative estimate"},"quote.briefKicker":{"es":"Tu selección del presupuestador","en":"Your quote-builder selection"},"quote.briefCaption":{"es":"Estimación orientativa; confirmaremos el alcance antes de preparar la propuesta.","en":"Indicative estimate; we will confirm the scope before preparing your proposal."},"work.title":{"es":"Webs reales. Contexto claro.","en":"Real websites. Clear context."},"work.intro":{"es":"Un recorrido por proyectos para clientes de Waika Studios y colaboraciones realizadas para otras agencias.","en":"A selection of websites built for Waika Studios clients and projects delivered in collaboration with other agencies."},"work.cta":{"es":"¿Tienes un proyecto parecido?","en":"Working on a similar project?"},"work.client":{"es":"Cliente Waika","en":"Waika client"},"work.agency":{"es":"Colaboración para Lymbicorp","en":"Built for Lymbicorp"},"work.open":{"es":"Visitar web ↗","en":"Visit website ↗"},"notFound.label":{"es":"404 · Enlace sin destino","en":"404 · No destination"},"notFound.title":{"es":"Este camino no existe.","en":"This path does not exist."},"notFound.copy":{"es":"La dirección puede haber cambiado. Volvamos a una página que sí te acerque a tu próximo proyecto.","en":"This address may have changed. Let's get you back to a page that can move your next project forward."},"notFound.home":{"es":"Volver al inicio","en":"Back to the homepage"},"notFound.work":{"es":"Ver proyectos","en":"Explore our work"},"nav.services":{"es":"Servicios","en":"Services"},"nav.work":{"es":"Proyectos","en":"Work"},"nav.apps":{"es":"Aplicaciones","en":"Applications"},"nav.pricing":{"es":"Presupuesta tu web","en":"Build a quote"},"nav.faq":{"es":"Preguntas frecuentes","en":"FAQ"},"nav.start":{"es":"Empezar","en":"Start"},"nav.startProject":{"es":"Empezar un proyecto","en":"Start a project"},"cta.start":{"es":"Empezar proyecto","en":"Start a project"},"nav.main":{"es":"Navegación principal","en":"Main navigation"},"nav.mobile":{"es":"Navegación móvil","en":"Mobile navigation"},"footer.brandCopy":{"es":"Diseño digital e inteligencia artificial aplicada.","en":"Digital design and applied artificial intelligence."},"footer.copyright":{"es":"© Waika Studios","en":"© Waika Studios"},"footer.paymentMethods":{"es":"Métodos de pago","en":"Payment methods"},"footer.instagram":{"es":"Instagram de Waika Studios","en":"Waika Studios on Instagram"},"footer.privacy":{"es":"Privacidad","en":"Privacy"},"footer.terms":{"es":"Términos","en":"Terms"},"footer.cookies":{"es":"Cookies","en":"Cookies"},"footer.cookieSettings":{"es":"Configurar cookies","en":"Cookie settings"},"nav.footer":{"es":"Información y enlaces","en":"Information and links"},"dock.top":{"es":"Volver arriba","en":"Back to top"},"dock.topShort":{"es":"Arriba","en":"Top"},"dock.language":{"es":"Cambiar idioma","en":"Change language"},"dock.chat":{"es":"Abrir el asistente","en":"Open assistant"},"dock.chatShort":{"es":"Chat","en":"Chat"},"dock.more":{"es":"Accesos rápidos","en":"Quick actions"},"dock.chatPrompt":{"es":"Hola, estoy aquí para ayudarte","en":"Hi, I’m here to help"},"dock.currency":{"es":"Cambiar divisa","en":"Change currency"},"chat.title":{"es":"Asistente Waika","en":"Waika assistant"},"chat.close":{"es":"Cerrar asistente","en":"Close assistant"},"chat.intro":{"es":"Puedo orientarte sobre servicios, precios y cómo empezar. Si tu proyecto es específico, prepara el briefing.","en":"I can help with services, pricing and how to get started. For a project-specific proposal, start the briefing."},"chat.placeholder":{"es":"Escribe tu pregunta…","en":"Ask a question…"},"chat.send":{"es":"Enviar","en":"Send"},"chat.busy":{"es":"Pensando…","en":"Thinking…"},"chat.error":{"es":"Ahora no puedo responder. Puedes continuar por el briefing.","en":"I can't reply right now. You can continue through the project briefing."},"chat.briefingAction":{"es":"Completar el briefing ↗","en":"Complete the project brief ↗"},"cookie.title":{"es":"Tu privacidad, primero.","en":"Your privacy comes first."},"cookie.message":{"es":"Este sitio solo usa almacenamiento necesario para recordar tus preferencias. No activamos analítica ni publicidad sin permiso.","en":"This site only uses essential storage to remember your preferences. Analytics and advertising stay off unless you opt in."},"cookie.accept":{"es":"Aceptar opcionales","en":"Accept optional"},"cookie.reject":{"es":"Rechazar opcionales","en":"Reject optional"},"cookie.settings":{"es":"Configurar","en":"Settings"},"cookie.preferences":{"es":"Preferencias de privacidad","en":"Privacy preferences"},"cookie.necessary":{"es":"Necesarias","en":"Essential"},"cookie.necessaryHelp":{"es":"Mantienen funciones básicas, como recordar este ajuste.","en":"Keep basic features working, such as remembering this choice."},"cookie.analytics":{"es":"Analítica","en":"Analytics"},"cookie.analyticsHelp":{"es":"Ayuda a entender el uso del sitio. Actualmente no se carga ninguna herramienta de analítica.","en":"Helps us understand site usage. No analytics tool is currently loaded."},"cookie.marketing":{"es":"Marketing","en":"Marketing"},"cookie.marketingHelp":{"es":"Permite funciones promocionales. Actualmente no se carga ninguna herramienta de marketing.","en":"Enables promotional features. No marketing tool is currently loaded."},"cookie.save":{"es":"Guardar preferencias","en":"Save preferences"},"cookie.cancel":{"es":"Cancelar","en":"Cancel"},"cookie.onlyNecessary":{"es":"Solo necesarias","en":"Essential only"}});
 let waikaCurrency = "USD";
+// Prices are defined in USD. Keep the displayed EUR estimate consistent
+// across the site with a single published rate until live FX data is added.
+const USD_TO_EUR_RATE = 0.92;
 
 function currencyLocale() {
   return document.documentElement.lang === "en" ? "en-US" : "es-ES";
 }
 
 function formatWaikaMoney(value) {
+  const displayValue = waikaCurrency === "EUR" ? value * USD_TO_EUR_RATE : value;
   return new Intl.NumberFormat(currencyLocale(), {
     style: "currency", currency: waikaCurrency, maximumFractionDigits: 0
-  }).format(value);
+  }).format(displayValue);
 }
 
 function formatCurrencyCopy(value) {
@@ -346,10 +352,12 @@ function setCurrency(next, { persist = true } = {}) {
     try { localStorage.setItem("waika-currency", waikaCurrency); } catch {}
   }
   document.documentElement.dataset.currency = waikaCurrency.toLowerCase();
-  const button = document.querySelector("[data-currency]");
+  const button = document.querySelector("button[data-currency]");
   if (button) {
-    button.setAttribute("aria-label", waikaText("dock.currency"));
-    button.title = waikaText("dock.currency");
+    const rateNote = waikaCurrency === "EUR" ? " 1 USD ≈ 0,92 EUR" : "";
+    const currencyLabel = `${waikaText("dock.currency")} (${waikaCurrency}).${rateNote}`;
+    button.setAttribute("aria-label", currencyLabel);
+    button.title = currencyLabel;
     button.querySelector(".site-dock-button-label")?.replaceChildren(document.createTextNode(waikaCurrency));
   }
   document.querySelectorAll("[data-i18n]").forEach((element) => {
@@ -363,7 +371,7 @@ function initCurrency() {
   let saved = null;
   try { saved = localStorage.getItem("waika-currency"); } catch {}
   setCurrency(saved === "EUR" || saved === "USD" ? saved : inferCurrency(), { persist: false });
-  document.querySelector("[data-currency]")?.addEventListener("click", () => setCurrency(waikaCurrency === "USD" ? "EUR" : "USD"));
+  document.querySelector("button[data-currency]")?.addEventListener("click", () => setCurrency(waikaCurrency === "USD" ? "EUR" : "USD"));
 }
 
 function addSharedControls() {
@@ -399,11 +407,38 @@ function addSharedControls() {
       </form>
     </dialog>`;
   document.body.append(shared);
+  document.querySelector(".briefing-intro")?.append(shared.querySelector(".site-dock"));
 }
 
-function translateLegalPage(locale) {
+function translateEditorialContent(locale) {
+  const editorial = document.querySelectorAll("[data-editorial-es][data-editorial-en]");
+  editorial.forEach(element => {
+    const texto = locale === "en" ? element.dataset.editorialEn : element.dataset.editorialEs;
+    if (element.hasAttribute("data-editorial-correo")) {
+      const partes = texto.split(/([\w.%+-]+@[\w.-]+\.[a-z]{2,})/gi);
+      element.replaceChildren(...partes.map((parte, indice) => {
+        if (indice % 2 === 0) return document.createTextNode(parte);
+        const enlace = document.createElement("a");
+        enlace.href = "mailto:" + parte;
+        enlace.textContent = parte;
+        return enlace;
+      }));
+    } else {
+      element.textContent = texto.replace(/\$(\d+(?:\.\d+)?)\b/g, (_, cantidad) => formatWaikaMoney(Number(cantidad)))
+        .replace(/\bUSD\b/g, waikaCurrency);
+    }
+  });
+  const schema = document.querySelector("script[data-editorial-faq]");
+  if (schema) {
+    const mainEntity = [...document.querySelectorAll(".faq-list > details")].map(ficha => ({
+      "@type": "Question", name: ficha.querySelector("summary").textContent,
+      acceptedAnswer: { "@type": "Answer", text: ficha.querySelector("p").textContent },
+    }));
+    schema.textContent = JSON.stringify({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity })
+      .replace(/</g, "\\u003c");
+  }
   const article = document.querySelector("article.legal-copy");
-  if (!article) return;
+  if (!article || article.hasAttribute("data-editorial-legal")) return;
   const english = locale === "en";
   const path = location.pathname.replace(/\/$/, "");
   const insertEmail = (element, before, after) => {
@@ -509,6 +544,10 @@ function translateLegalPage(locale) {
   }
 }
 
+document.addEventListener("waika:currency-change", () => {
+  if (document.querySelector(".faq-list, .home-faq-list")) translateEditorialContent(document.documentElement.lang);
+});
+
 function applyLocale(locale) {
   const next = locale === "en" ? "en" : "es";
   document.documentElement.lang = next;
@@ -564,13 +603,6 @@ function applyLocale(locale) {
   });
   const toolsRegion = document.querySelector(".tools-marquee");
   if (toolsRegion) toolsRegion.setAttribute("aria-label", waikaText("tools.eyebrow", next));
-  const appTypes = ["apps.type.kitchen", "apps.type.wellbeing", "apps.type.planning", "apps.type.management", "apps.type.construction"];
-  document.querySelectorAll(".app-list .app-type").forEach((element, index) => {
-    const key = appTypes[index];
-    if (key) element.textContent = waikaText(key, next);
-  });
-  const appPageTitle = document.querySelector(".app-list") && document.querySelector(".page-cta h2");
-  if (appPageTitle) appPageTitle.textContent = waikaText("apps.cta", next);
   const projectKinds = [
     ["work.kind.wellness", "Wellness hub · Panamá", "Wellness hub · Panama"],
     ["work.kind.dental", "Clínica dental · Panamá", "Dental clinic · Panama"],
@@ -587,20 +619,25 @@ function applyLocale(locale) {
     ["work.kind.restaurant", "Restauración · landing", "Restaurant · landing page"],
     ["work.kind.fashion", "Moda y portfolio", "Fashion and portfolio"]
   ];
-  document.querySelectorAll(".work-card-meta small").forEach((element, index) => {
-    if (projectKinds[index]) element.textContent = projectKinds[index][next === "en" ? 2 : 1];
-  });
-  const homeKinds = projectKinds.map((item) => item[next === "en" ? 2 : 1]);
-  document.querySelectorAll(".portfolio-card-info small").forEach((element, index) => {
-    if (homeKinds[index]) element.textContent = homeKinds[index];
-  });
-  document.querySelectorAll(".portfolio-card-tag").forEach((element) => {
+  for (const selector of [".work-card-meta small", ".portfolio-card-info small"]) {
+    document.querySelectorAll(selector).forEach((element, index) => {
+      const description = next === "en" ? element.dataset.descripcionEn : element.dataset.descripcionEs;
+      if (description !== undefined) element.textContent = description;
+      else if (projectKinds[index]) element.textContent = projectKinds[index][next === "en" ? 2 : 1];
+    });
+  }
+  document.querySelectorAll(".portfolio-card-tag:not([data-i18n])").forEach((element) => {
     element.textContent = waikaText(element.textContent.includes("Lymbicorp") ? "work.agency" : "work.client", next);
   });
-  document.querySelectorAll(".portfolio-card-info b").forEach((element) => {
+  document.querySelectorAll(".portfolio-card-info b:not([data-i18n])").forEach((element) => {
     element.textContent = waikaText("work.open", next);
   });
-  document.querySelectorAll(".portfolio-card img, .work-card img").forEach((element) => {
+  document.querySelectorAll(".portfolio-card img, .work-card img, .app-visual img[data-alt-es], .hero-film-poster[data-alt-es]").forEach((element) => {
+    const alt = next === "en" ? element.dataset.altEn : element.dataset.altEs;
+    if (alt !== undefined) {
+      element.alt = alt;
+      return;
+    }
     const name = element.closest("a")?.querySelector(".portfolio-card-info strong, .work-card-meta strong")?.textContent?.trim();
     if (name) element.alt = next === "en" ? `Website preview of ${name}` : `Vista previa de la web de ${name}`;
   });
@@ -647,16 +684,16 @@ function applyLocale(locale) {
     }[location.pathname.replace(/\/$/, "") || "/"];
     if (descriptions) pageDescription.content = descriptions[next === "en" ? 1 : 0];
   }
-  translateLegalPage(next);
+  translateEditorialContent(next);
   document.querySelectorAll("[data-es][data-en]").forEach((element) => {
-    element.textContent = element.dataset[next];
+    if (!waikaCopy[element.dataset.i18n]) element.textContent = element.dataset[next];
   });
   const languageButton = document.querySelector("[data-language]");
   if (languageButton) {
     const languageLabel = languageButton.querySelector(".site-dock-button-label");
     if (languageLabel) languageLabel.textContent = next === "es" ? "EN" : "ES";
     else languageButton.textContent = next === "es" ? "EN" : "ES";
-    languageButton.setAttribute("aria-label", waikaText("dock.language", next));
+    languageButton.setAttribute("aria-label", languageButton.textContent.trim() + " · " + waikaText("dock.language", next));
   }
   const dock = document.querySelector(".site-dock");
   const dockToggle = document.querySelector("[data-dock-toggle]");
@@ -668,7 +705,7 @@ function applyLocale(locale) {
   const chatOpen = document.querySelector("[data-chat-open]");
   const chatClose = document.querySelector("[data-chat-close]");
   const backTop = document.querySelector("[data-back-top]");
-  if (chatOpen) chatOpen.setAttribute("aria-label", waikaText("dock.chat", next));
+  if (chatOpen) chatOpen.setAttribute("aria-label", waikaText("dock.chatShort", next) + " · " + waikaText("dock.chat", next));
   if (chatClose) chatClose.setAttribute("aria-label", waikaText("chat.close", next));
   if (backTop) backTop.setAttribute("aria-label", waikaText("dock.top", next));
   const chatTitle = document.getElementById("chat-title");
@@ -704,7 +741,7 @@ function initBrandStrips() {
     ["Mony", "mony", "#ffffff"], ["Zinli", "zinli", "#a9e35b"]
   ];
   document.querySelectorAll("footer").forEach((footer) => {
-    if (footer.querySelector(".footer-payments")) return;
+    if (document.body.hasAttribute("data-logos-cms") || footer.querySelector(".footer-payments")) return;
     const section = document.createElement("section");
     section.className = "footer-payments";
     section.setAttribute("aria-label", waikaText("footer.paymentMethods", locale()));
@@ -756,12 +793,13 @@ function initBrandStrips() {
   });
 
   const portfolio = document.querySelector(".portfolio");
-  if (!portfolio || !document.querySelector(".hero-film")) return;
+  if (document.body.hasAttribute("data-logos-cms") || !portfolio || !document.querySelector(".hero-film")) return;
   const section = document.createElement("section");
   section.className = "portfolio-tools-strip";
   section.setAttribute("aria-label", waikaText("tools.eyebrow", locale()));
   const viewport = document.createElement("div");
   viewport.className = "tools-marquee";
+  viewport.tabIndex = 0;
   viewport.setAttribute("role", "region");
   viewport.setAttribute("aria-label", waikaText("tools.eyebrow", locale()));
   const track = document.createElement("div");
@@ -888,7 +926,7 @@ function initCookies() {
   window.addEventListener("resize", updateBannerLayout, { passive: true });
   document.querySelector("[data-cookie-accept]")?.addEventListener("click", () => store({ analytics: true, marketing: true }));
   document.querySelector("[data-cookie-reject]")?.addEventListener("click", () => store({}));
-  document.querySelector("[data-cookie-open]")?.addEventListener("click", openSettings);
+  document.querySelectorAll("[data-cookie-open]").forEach(button => button.addEventListener("click", openSettings));
   document.querySelector("[data-cookie-settings]")?.addEventListener("click", openSettings);
   document.querySelector("[data-cookie-only-necessary]")?.addEventListener("click", () => { store({}); dialog.close(); });
   document.querySelector("[data-cookie-cancel]")?.addEventListener("click", () => dialog.close());
@@ -1057,6 +1095,8 @@ function initDock() {
   const dock = document.querySelector(".site-dock");
   const hero = document.querySelector(".hero");
   const footer = document.querySelector("footer");
+  // Keep the floating quick actions clear of questions, totals and primary controls.
+  const protectedAreas = [...document.querySelectorAll(".faq-list, .home-faq-list, .quote-summary, .page-cta, .coverflow-buttons")];
   const toggle = dock?.querySelector("[data-dock-toggle]");
   const close = () => {
     dock?.classList.remove("is-open");
@@ -1073,19 +1113,28 @@ function initDock() {
       const progress = Math.min(1, Math.max(0, -hero.getBoundingClientRect().top / travel));
       dock.classList.toggle("is-intro-visible", progress < .08);
     }
-    if (dock && footer) {
+    if (dock && footer && !dock.closest(".briefing-intro")) {
       const footerRect = footer.getBoundingClientRect();
+      const bottom = window.innerHeight;
+      const obstructed = protectedAreas.some(area => {
+        const rect = area.getBoundingClientRect();
+        return rect.top < bottom && rect.bottom > bottom - 86 && rect.right > innerWidth - 306;
+      });
+      dock.classList.toggle("is-obstructing", obstructed);
       dock.classList.toggle("is-footer-visible", footerRect.top < window.innerHeight && footerRect.bottom > 0);
     }
   };
   window.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update);
+  const layoutObserver = new ResizeObserver(update);
+  protectedAreas.forEach(area => layoutObserver.observe(area));
   update();
   document.querySelector("[data-back-top]")?.addEventListener("click", () => {
     close();
     window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   });
   document.querySelector("[data-language]")?.addEventListener("click", close);
-  document.querySelector("[data-currency]")?.addEventListener("click", close);
+  document.querySelector("button[data-currency]")?.addEventListener("click", close);
   document.querySelector("[data-chat-open]")?.addEventListener("click", close);
   document.addEventListener("pointerdown", (event) => {
     if (dock?.classList.contains("is-open") && !dock.contains(event.target)) close();

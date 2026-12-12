@@ -1,6 +1,7 @@
 // Cloudflare Worker entrypoint for the Waika Studios site and onboarding form.
-const DEFAULT_ORIGIN = "https://waikastudios.waikastudios.chatgpt.site";
 const PRODUCTION_ORIGIN = "https://waikastudios.com";
+const LEGACY_PREVIEW_ORIGIN = "https://waikastudios.waikastudios.chatgpt.site";
+const DEFAULT_ORIGIN = PRODUCTION_ORIGIN;
 const PRODUCTION_HOSTS = new Set(["waikastudios.com", "www.waikastudios.com"]);
 
 const MAX_BODY_BYTES = 64 * 1024;
@@ -66,6 +67,17 @@ function applySecurityHeaders(response, pathname = "", { noindex = false } = {})
   secured.headers.set("Cross-Origin-Opener-Policy", "same-origin");
   secured.headers.set("Cross-Origin-Resource-Policy", "same-origin");
   secured.headers.delete("Server");
+  if (!pathname.startsWith("/api/")) {
+    const contentType = secured.headers.get("Content-Type") || "";
+    const extension = pathname.match(/\.[a-z0-9]+$/i)?.[0].toLowerCase() || "";
+    if (contentType.includes("text/html") || extension === ".xml" || extension === ".txt" || !extension) {
+      secured.headers.set("Cache-Control", "no-cache, max-age=0, must-revalidate");
+    } else if ([".css", ".js"].includes(extension)) {
+      secured.headers.set("Cache-Control", "public, max-age=86400, stale-while-revalidate=604800");
+    } else if ([".png", ".jpg", ".jpeg", ".webp", ".avif", ".svg", ".ico", ".woff", ".woff2"].includes(extension)) {
+      secured.headers.set("Cache-Control", "public, max-age=604800, stale-while-revalidate=2592000");
+    }
+  }
   if (pathname.startsWith("/api/")) secured.headers.set("X-Robots-Tag", "noindex, nofollow");
   if (noindex) secured.headers.set("X-Robots-Tag", "noindex, nofollow");
   if (pathname === "/404.html" || response.status === 404) secured.headers.set("X-Robots-Tag", "noindex, follow");
@@ -138,29 +150,37 @@ function isLoopbackHost(hostname) {
 
 function allowedPageRequest(request, env) {
   const allowedOrigin = publicOrigin(env, request);
+  const configuredOrigin = configuredPublicOrigin(env);
+  let requestHostname = "";
+  try { requestHostname = new URL(request.url).hostname.toLowerCase(); } catch {}
+  const legacyPreviewAllowed = !configuredOrigin && allowedOrigin === DEFAULT_ORIGIN
+    && requestHostname === "waikastudios.waikastudios.chatgpt.site";
+  const isAllowedOrigin = (candidate) => candidate === allowedOrigin
+    || (legacyPreviewAllowed && candidate === LEGACY_PREVIEW_ORIGIN);
   const origin = request.headers.get("Origin");
-  if (origin) return origin === allowedOrigin;
+  if (origin) return isAllowedOrigin(origin);
   const referer = request.headers.get("Referer");
   if (!referer) return false;
   try {
-    return new URL(referer).origin === allowedOrigin;
+    return isAllowedOrigin(new URL(referer).origin);
   } catch {
     return false;
   }
 }
 
 async function rewriteSeoOrigin(response, pathname, origin) {
-  if (origin === DEFAULT_ORIGIN || response.status >= 400 || !response.body) return response;
+  if (response.status >= 400 || !response.body) return response;
   const contentType = response.headers.get("Content-Type") || "";
   const rewriteable = contentType.includes("text/html") || pathname === "/sitemap.xml" || pathname === "/robots.txt" || pathname === "/.well-known/security.txt";
   if (!rewriteable) return response;
   const body = await response.clone().text();
-  if (!body.includes(DEFAULT_ORIGIN)) return response;
+  const origins = [DEFAULT_ORIGIN, LEGACY_PREVIEW_ORIGIN].filter((candidate) => body.includes(candidate));
+  if (!origins.some((candidate) => candidate !== origin)) return response;
   const headers = new Headers(response.headers);
   headers.delete("Content-Length");
   headers.delete("Content-Encoding");
   headers.delete("ETag");
-  return new Response(body.replaceAll(DEFAULT_ORIGIN, origin), {
+  return new Response(origins.reduce((result, candidate) => result.replaceAll(candidate, origin), body), {
     status: response.status,
     statusText: response.statusText,
     headers
@@ -494,7 +514,7 @@ export default {
     const url = new URL(request.url);
     const configuredOrigin = configuredPublicOrigin(env);
     const canonicalOrigin = publicOrigin(env, request);
-    if (configuredOrigin && url.origin !== configuredOrigin && url.origin !== DEFAULT_ORIGIN && !isLoopbackHost(url.hostname)) {
+    if (configuredOrigin && url.origin !== configuredOrigin && url.origin !== DEFAULT_ORIGIN && url.origin !== LEGACY_PREVIEW_ORIGIN && !isLoopbackHost(url.hostname)) {
       const destination = new URL(`${url.pathname}${url.search}`, configuredOrigin);
       return applySecurityHeaders(new Response(null, {
         status: 308,
@@ -538,7 +558,7 @@ export default {
       if (notFound.ok) response = new Response(notFound.body, { status: 404, headers: notFound.headers });
     }
     response = await rewriteSeoOrigin(response, url.pathname, canonicalOrigin);
-    const stagingHost = !configuredOrigin && url.origin === DEFAULT_ORIGIN;
+    const stagingHost = !configuredOrigin && url.origin === LEGACY_PREVIEW_ORIGIN;
     return applySecurityHeaders(response, url.pathname, { noindex: url.origin !== canonicalOrigin || stagingHost });
   }
 };

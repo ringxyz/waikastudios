@@ -1,0 +1,11 @@
+{
+  "nombre": "Tu Plat.to",
+  "descripcion": "Gastronomía",
+  "descripcionEn": "Food and hospitality",
+  "imagen": "/media/proyectos/tuplatto/imagen.webp",
+  "alt": "Vista previa del sitio de Tu Plat.to",
+  "altEn": "Website preview of Tu Plat.to",
+  "enlace": "https://tuplatto.com/",
+  "credito": "directo",
+  "orden": 120
+}

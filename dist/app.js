@@ -65,8 +65,9 @@ async function drawHeroFrame(index) {
 }
 
 function initHeroSequence() {
-  if (!heroSequence || prefersReducedMotion || heroFrameCount === 0) return;
+  if (!heroSequence || prefersReducedMotion || innerHeight <= 660 || heroFrameCount === 0) return;
   drawHeroFrame(0);
+  if (navigator.connection?.saveData) return;
   const preload = () => {
     for (let index = 1; index < heroFrameCount; index += 1) loadHeroFrame(index);
   };
@@ -164,14 +165,18 @@ function initCoverflow() {
     if (event.button !== 0) return;
     if (state.frame !== null) cancelAnimationFrame(state.frame);
     state.frame = null;
-    viewport.setPointerCapture(event.pointerId);
+    // Capture only when dragging so taps still reach the link.
     state.target = state.pos;
     state.drag = { id: event.pointerId, x: event.clientX, pos: state.pos, moved: false };
   });
   viewport.addEventListener("pointermove", (event) => {
     if (!state.drag || state.drag.id !== event.pointerId || !state.width) return;
     const delta = event.clientX - state.drag.x;
-    state.drag.moved ||= Math.abs(delta) > 7;
+    if (!state.drag.moved) {
+      if (Math.abs(delta) <= 7) return;
+      viewport.setPointerCapture(event.pointerId);
+      state.drag.moved = true;
+    }
     state.pos = state.drag.pos - delta / (state.width * .7);
     state.target = state.pos;
     paint();
@@ -189,10 +194,18 @@ function initCoverflow() {
     if (event.key === "ArrowLeft") { event.preventDefault(); nudge(-1); }
     if (event.key === "ArrowRight") { event.preventDefault(); nudge(1); }
   });
-  viewport.addEventListener("wheel", (event) => {
-    if (Math.abs(event.deltaY) < 1 && Math.abs(event.deltaX) < 1) return;
-    const distance = (event.deltaX || event.deltaY) / Math.max(state.width * .7, 1);
-    settle(state.target + distance * .9);
+  let wheelDelta = 0;
+  let lastWheel = 0;
+  viewport.addEventListener("wheel", event => {
+    if (event.ctrlKey || Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+    if (event.timeStamp - lastWheel > 180) wheelDelta = 0;
+    lastWheel = event.timeStamp;
+    if (!Number.isFinite(wheelDelta)) return;
+    wheelDelta += event.deltaX * (event.deltaMode === 1 ? 16 : 1);
+    if (Math.abs(wheelDelta) >= 38) {
+      nudge(Math.sign(wheelDelta));
+      wheelDelta = Infinity;
+    }
   }, { passive: true });
   cards.forEach((card, index) => card.addEventListener("click", (event) => {
     if (state.suppressClick) { event.preventDefault(); return; }
@@ -338,21 +351,32 @@ function updateNativeRailProgress() {
 }
 
 function updateHeroScrub() {
-  if (prefersReducedMotion) return;
   const headline = document.querySelector("[data-scrub='headline']");
   const heroGrid = document.querySelector(".hero-grid");
   if (!hero) return;
+  if (prefersReducedMotion || window.innerHeight <= 660 || !heroSequence) {
+    hero.style.removeProperty("--hero-copy-opacity");
+    hero.style.removeProperty("--hero-cue-opacity");
+    hero.style.removeProperty("--recorrido");
+    if (heroGrid) {
+      heroGrid.style.visibility = "visible";
+      heroGrid.removeAttribute("aria-hidden");
+    }
+    if (headline) headline.style.transform = "none";
+    return;
+  }
   const rect = hero.getBoundingClientRect();
   const travel = Math.max(hero.offsetHeight - window.innerHeight, 1);
   const progress = clamp(-rect.top / travel, 0, 1);
+  hero.style.setProperty("--recorrido", progress.toFixed(3));
   const frameIndex = Math.round(progress * Math.max(heroFrameCount - 1, 0));
-  if (frameIndex !== requestedHeroFrame) drawHeroFrame(frameIndex);
+  if (frameIndex !== requestedHeroFrame || !heroSequence.dataset.frame) drawHeroFrame(frameIndex);
   if (headline) headline.style.transform = `translate3d(0, ${progress * -34}px, 0)`;
   const copyOpacity = clamp(1 - progress / .46, 0, 1);
   hero.style.setProperty("--hero-copy-opacity", copyOpacity.toFixed(3));
   hero.style.setProperty("--hero-cue-opacity", String(progress < .18 ? 1 : 0));
   if (heroGrid) {
-    const hidden = progress > .48;
+    const hidden = progress > .46;
     heroGrid.style.visibility = hidden ? "hidden" : "visible";
     heroGrid.setAttribute("aria-hidden", String(hidden));
   }
@@ -372,16 +396,31 @@ const observer = new IntersectionObserver((entries) => {
       observer.unobserve(entry.target);
     }
   });
-}, { threshold: 0.18 });
+}, { threshold: 0.04 });
 
-scenes.forEach((scene, index) => {
-  scene.style.transitionDelay = `${Math.min(index * 45, 220)}ms`;
-  observer.observe(scene);
-});
+scenes.forEach(scene => observer.observe(scene));
 
-document.querySelectorAll(".rail-card, .manifesto-card").forEach((card) => {
-  card.addEventListener("pointermove", updateSpotlight);
-});
+const reveal = new IntersectionObserver(entries => {
+  let slot = 0;
+  for (const entry of entries) {
+    if (!entry.isIntersecting) continue;
+    const element = entry.target;
+    reveal.unobserve(element);
+    if (prefersReducedMotion || element.matches(":focus-within")) continue;
+    element.style.animationDelay = Math.min(slot++ * 55, 165) + "ms";
+    element.classList.add("en-vista");
+  }
+}, { threshold: .06 });
+document.querySelectorAll(".work-card, .app-item, .faq-list details, .home-faq-item, .portfolio-heading")
+  .forEach(element => reveal.observe(element));
+
+if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
+  document.querySelectorAll(".rail-card, .manifesto-card, .service, .app-item, .work-card, .quote-summary, .briefing-form, .review-card").forEach(card => {
+    card.addEventListener("pointermove", event => {
+      if (!prefersReducedMotion) updateSpotlight(event);
+    });
+  });
+}
 
 function onScroll() {
   updateHeader();
