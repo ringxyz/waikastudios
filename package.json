@@ -9,6 +9,7 @@
     "build:trabajos": "astro build",
     "preparar:publicacion": "astro build --outDir .publicacion-local/dist && node scripts/verify-site.mjs .publicacion-local/dist && node scripts/preparar-publicacion.mjs",
     "build": "npm run preparar:publicacion && node scripts/actualizar-dist.mjs && node scripts/verify-site.mjs dist",
+    "postinstall": "node scripts/preparar-satoshi.mjs",
     "prestart": "node scripts/preparar-satoshi.mjs",
     "start": "node server.js",
     "test": "node tests/worker.test.mjs && node tests/marquee.test.mjs"
