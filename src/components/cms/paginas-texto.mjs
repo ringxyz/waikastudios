@@ -43,10 +43,18 @@ function paginaDeTexto(id, pagina) {
     [grupo, seccionDeTextos(camposBilingues(campos), label, gruposLargos[id]?.[grupo])],
   ));
   if (id === 'inicio') {
+    schema.proyectosCabecera = fields.array(
+      fields.relationship({ label: 'Proyecto', collection: 'proyectos', validation: { isRequired: true } }),
+      {
+        label: 'Proyectos del portátil',
+        description: 'El primero aparece al entrar. Arrastra para reordenar. Si la lista queda vacía, se eligen hasta tres proyectos visibles. Una foto de cabecera sustituye al portátil.',
+        itemLabel: ({ value }) => value || 'Elegir proyecto',
+      },
+    );
     schema.proyectosDestacados = fields.array(
       fields.relationship({ label: 'Proyecto', collection: 'proyectos', validation: { isRequired: true } }),
       {
-        label: 'Proyectos que aparecen en la portada',
+        label: 'Proyectos del carrusel inferior',
         description: 'Con la lista vacía se muestran todos los proyectos visibles. Para elegir algunos, añádelos aquí y arrástralos al orden que quieras. Los proyectos ocultos se omiten aunque estén en la lista.',
         itemLabel: ({ value }) => value || 'Elegir proyecto',
       },

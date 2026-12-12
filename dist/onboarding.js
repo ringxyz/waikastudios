@@ -1,6 +1,24 @@
 (() => {
 const form = document.querySelector("#briefing-form");
-const steps = [...document.querySelectorAll(".briefing-step")];
+const allSteps = [...form.querySelectorAll(".briefing-step")];
+let steps = [];
+const service = () => form.elements.namedItem("service").value;
+const booking = form.querySelector(".ai-booking");
+const openAgenda = document.querySelector("#show-agenda");
+function selectRoute() {
+  const route = service();
+  steps = allSteps.filter(step => {
+    const key = step.dataset.route;
+    step.disabled = Boolean(key && key !== "start" && key !== route);
+    step.classList.remove("is-active");
+    return !step.disabled;
+  });
+  form.querySelectorAll("[data-only-ai],[data-unless-ai]").forEach(block => {
+    block.hidden = block.hasAttribute("data-only-ai") !== (route === "ai");
+    block.querySelectorAll("textarea").forEach(field => { field.disabled = block.hidden; });
+  });
+  renderQuoteSelection();
+}
 const backButton = document.querySelector("#back-button");
 const nextButton = document.querySelector("#next-button");
 const progressBar = document.querySelector("#progress-bar");
@@ -36,7 +54,8 @@ function createSubmissionId() {
   const values = window.crypto?.getRandomValues
     ? window.crypto.getRandomValues(new Uint32Array(4))
     : [Date.now(), Math.floor(Math.random() * 0xffffffff), Math.floor(Math.random() * 0xffffffff), Math.floor(Math.random() * 0xffffffff)];
-  return [...values].map((value) => Number(value).toString(16).padStart(8, "0")).join("-");
+  const hex = [...values].map(value => value.toString(16).padStart(8, "0")).join("");
+  return hex.replace(/(.{8})(.{4})(.{4})(.{4})(.{12})/, "$1-$2-$3-$4-$5");
 }
 
 function t(key, spanish, english) {
@@ -51,7 +70,7 @@ function normalizeQuoteSelection(selection) {
 
 function renderQuoteSelection() {
   if (!quoteCard) return;
-  quoteCard.hidden = !quoteSelection;
+  quoteCard.hidden = !quoteSelection || service() !== "web";
   if (!quoteSelection) return;
 
   const en = document.documentElement.lang === "en";
@@ -94,9 +113,8 @@ async function getFormChallenge() {
 function readData() {
   const data = {};
   new FormData(form).forEach((value, key) => {
-    if (key === "needs") {
-      data.needs = data.needs || [];
-      data.needs.push(value);
+    if (key === "needs" || key === "channels") {
+      (data[key] ??= []).push(value);
     } else if (key !== "consent") data[key] = value;
   });
   data.consent = form.elements.namedItem("consent")?.checked === true;
@@ -140,8 +158,8 @@ function restoreDraft() {
   quoteSelection = normalizeQuoteSelection(saved.quoteSelection);
   renderQuoteSelection();
   Object.entries(saved.data).forEach(([key, value]) => {
-    if (key === "needs") {
-      value.forEach((item) => { const input = form.querySelector(`[name="needs"][value="${item}"]`); if (input) input.checked = true; });
+    if (key === "needs" || key === "channels") {
+      if (Array.isArray(value)) form.querySelectorAll(`[name="${key}"]`).forEach(input => { input.checked = value.includes(input.value); });
     } else if (key === "consent") {
       const consent = form.elements.namedItem("consent");
       if (consent) consent.checked = value;
@@ -161,6 +179,8 @@ function importQuoteSelection() {
     const selection = JSON.parse(raw);
     quoteSelection = normalizeQuoteSelection(selection);
     if (!quoteSelection) return;
+    form.elements.namedItem("service").value = "web";
+    selectRoute();
     renderQuoteSelection();
     const { pages, addons } = quoteSelection;
     const estimate = 250 + ((pages - 1) * 75) + addons.reduce((sum, key) => sum + quotePrices[key], 0);
@@ -207,13 +227,15 @@ function setNextButtonLabel(text) {
 }
 
 function showStep(index, focusHeading = true) {
+  if (form.classList.contains("is-complete")) return;
   currentStep = index;
   steps.forEach((step, stepIndex) => step.classList.toggle("is-active", stepIndex === index));
-  const percent = Math.round(((index + 1) / steps.length) * 100);
+  const percent = service() ? Math.round(((index + 1) / steps.length) * 100) : 0;
   const en = document.documentElement.lang === "en";
   progress.setAttribute("aria-label", t("onboarding.progress", "Progreso del briefing", "Briefing progress"));
   stepLabel.textContent = `${t("onboarding.step", "Paso", "Step")} ${index + 1} ${en ? "of" : "de"} ${steps.length}`;
-  progressPercent.textContent = `${percent}%`;
+  if (!service()) stepLabel.textContent = en ? "Choose a service" : "Elige un servicio";
+  progressPercent.textContent = service() ? `${percent}%` : "";
   progressBar.style.width = `${percent}%`;
   backButton.hidden = index === 0;
   const action = index === steps.length - 1
@@ -229,11 +251,13 @@ function showStep(index, focusHeading = true) {
 }
 
 function validateStep() {
-  const fields = [...steps[currentStep].querySelectorAll("input, textarea")];
+  const fields = [...steps[currentStep].querySelectorAll("input:enabled, textarea:enabled")];
   const required = fields.filter((field) => field.required);
   const radioGroups = [...new Set(required.filter((field) => field.type === "radio").map((field) => field.name))];
   const missingRadio = radioGroups.some((name) => !form.querySelector(`input[name="${name}"]:checked`));
-  const invalid = required.find((field) => field.type !== "radio" && !field.checkValidity());
+  const checks = fields.filter(field => ["channels","needs"].includes(field.name));
+  const invalid = (checks.length && !checks.some(field => field.checked) && checks[0]) ||
+    required.find(field => field.type !== "radio" && (!field.checkValidity() || !field.value.trim()));
   if (missingRadio || invalid) {
     status.textContent = t("onboarding.required", "Completa este paso para continuar.", "Complete this step to continue.");
     status.className = "form-status error";
@@ -244,18 +268,60 @@ function validateStep() {
 }
 
 function showCompletion() {
-  steps.forEach((step) => { step.classList.remove("is-active"); step.hidden = true; });
+  allSteps.forEach((step) => { step.classList.remove("is-active"); step.hidden = true; });
   progress.hidden = true;
   actions.hidden = true;
   saveNote.hidden = true;
   form.classList.add("is-complete");
+  clearDraftButton.hidden = true;
+  booking.hidden = service() !== "ai";
+  document.querySelector("#follow-up").hidden = !booking.hidden;
+  status.dataset.i18n = "onboarding.received";
   status.textContent = t("onboarding.received", "Gracias. Tu briefing se ha enviado correctamente. Revisaremos la información y nos pondremos en contacto contigo lo antes posible.", "Thank you. Your briefing was sent successfully. We'll review it and get back to you as soon as we can.");
   status.className = "form-status ok briefing-success";
   status.setAttribute("tabindex", "-1");
-  status.focus();
+  status.focus({preventScroll:true});
+  form.scrollIntoView({block:"start"});
+}
+
+openAgenda.addEventListener("click", () => {
+  if (booking.hidden || !form.classList.contains("is-complete")) return;
+  const agenda = document.querySelector("#agenda");
+  if (!agenda.firstElementChild) {
+    const frame = document.createElement("iframe");
+    frame.title = "Google Calendar · Waika Studios";
+    frame.referrerPolicy = "no-referrer";
+    frame.src = "https://calendar.google.com/calendar/appointments/schedules/AcZssZ2hDu4TZQU8_whnSnlRZNhz7TAEDz2wJwAcU-m8Tq947hxdECViwrm17xxNYvA1Riat2t1CUg16?gv=true";
+    agenda.append(frame);
+  }
+  agenda.hidden = !agenda.hidden;
+  openAgenda.setAttribute("aria-expanded", String(!agenda.hidden));
+  if (!agenda.hidden) agenda.scrollIntoView({block:"nearest"});
+});
+
+function answersFor(data) {
+  if (data.service === "social") return {
+    Audiencia: data.audience, Objetivo: "Redes sociales", Resultado_esperado: data.socialGoal,
+    Necesidades: "contenido", Imprescindible: data.contentType, Secciones: data.channels.join(", "),
+    Materiales: data.resources, Referencias: data.profiles, Notas_visuales: data.frequency,
+    Redes: data.channels.join(", "), Perfiles: data.profiles, Frecuencia: data.frequency, Formatos: data.contentType
+  };
+  if (data.service === "ai") return {
+    Audiencia: data.aiUsers, Objetivo: data.useCase, Resultado_esperado: data.result,
+    Necesidades: "ia", Imprescindible: data.task, Secciones: data.useCase,
+    Materiales: data.tools, Notas_visuales: data.volume, Tarea: data.task,
+    Herramientas: data.tools, Volumen: data.volume
+  };
+  return {
+    Audiencia: data.audience, Objetivo: data.goal, Resultado_esperado: data.success,
+    Necesidades: data.needs.join(", "), Imprescindible: data.mustHave, Secciones: data.sections,
+    Materiales: data.materials, Referencias: data.referenceUrls, Notas_visuales: data.referenceNotes
+  };
 }
 
 async function submitBriefing() {
+  if (nextButton.disabled) return;
+  nextButton.disabled = backButton.disabled = clearDraftButton.disabled = true;
   const data = readData();
   let challenge;
   try {
@@ -263,6 +329,7 @@ async function submitBriefing() {
     const remainingWait = challenge.issuedAt + challenge.minWaitMs - Date.now();
     if (remainingWait > 0) await new Promise((resolve) => window.setTimeout(resolve, remainingWait + 100));
   } catch {
+    nextButton.disabled = backButton.disabled = clearDraftButton.disabled = false;
     status.textContent = t("onboarding.invalid", "No pudimos validar el formulario. Recarga la página e inténtalo de nuevo.", "We couldn't validate the form. Reload the page and try again.");
     status.className = "form-status error";
     return;
@@ -275,18 +342,12 @@ async function submitBriefing() {
     email: data.email,
     Proyecto: data.project,
     Negocio: data.business,
-    Audiencia: data.audience,
-    Objetivo: data.goal,
-    Resultado_esperado: data.success,
-    Necesidades: (data.needs || []).join(", "),
-    Imprescindible: data.mustHave,
-    Secciones: data.sections,
-    Materiales: data.materials,
-    Referencias: data.referenceUrls || "No indicadas",
-    Notas_visuales: data.referenceNotes || "No indicadas",
+    Servicio: data.service,
+    Idioma: document.documentElement.lang === "en" ? "en" : "es",
+    ...answersFor(data),
     Timing: data.timing || "No indicado",
     Consentimiento: data.consent ? "Sí" : "No",
-    Origen: window.location.href
+    Origen: window.location.origin + window.location.pathname
   };
 
   nextButton.disabled = true;
@@ -307,7 +368,7 @@ async function submitBriefing() {
     showCompletion();
   } catch (error) {
     formChallenge = null;
-    nextButton.disabled = false;
+    nextButton.disabled = clearDraftButton.disabled = false;
     backButton.disabled = false;
     setNextButtonLabel(t("onboarding.send", "Enviar briefing", "Send briefing"));
     status.textContent = error?.message || t("onboarding.error", "No pudimos enviarlo. Revisa la conexión e inténtalo de nuevo; tus respuestas siguen guardadas.", "We couldn't send it. Check your connection and try again; your answers are still saved.");
@@ -322,13 +383,21 @@ nextButton.addEventListener("click", () => {
   else showStep(currentStep + 1);
 });
 backButton.addEventListener("click", () => showStep(Math.max(0, currentStep - 1)));
-form.addEventListener("input", saveDraft);
+form.addEventListener("submit", event => event.preventDefault());
+form.addEventListener("input", event => {
+  if (event.target.name === "service") {
+    selectRoute();
+    showStep(0, false);
+  }
+  saveDraft();
+});
 clearDraftButton?.addEventListener("click", () => {
   window.clearTimeout(draftExpiryTimer);
   try { localStorage.removeItem(storageKey); } catch {}
   quoteSelection = null;
   renderQuoteSelection();
   form.reset();
+  selectRoute();
   submissionId = createSubmissionId();
   formChallenge = null;
   showStep(0);
@@ -343,6 +412,7 @@ document.addEventListener("waika:currency-change", () => {
   importQuoteSelection();
 });
 restoreDraft();
+selectRoute();
 importQuoteSelection();
 showStep(0, false);
 getFormChallenge().catch(() => {});

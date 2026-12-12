@@ -3,6 +3,17 @@ const PRODUCTION_ORIGIN = "https://waikastudios.com";
 const LEGACY_PREVIEW_ORIGIN = "https://waikastudios.waikastudios.chatgpt.site";
 const DEFAULT_ORIGIN = PRODUCTION_ORIGIN;
 const PRODUCTION_HOSTS = new Set(["waikastudios.com", "www.waikastudios.com"]);
+const CRM_INTAKE_PATH = "/api/intake/lead";
+const CRM_INTAKE_URL = "https://crm.waikastudios.com" + CRM_INTAKE_PATH;
+const BRIEFING_SERVICES = new Map([
+  ["landing", "website"], ["corporativa", "website"], ["portfolio", "website"],
+  ["herramienta", "apps"], ["contenido", "social"], ["ia", "ai"]
+]);
+const ROUTES = {
+  web: { crm: "website", label: "Diseño web", fields: [] },
+  social: { crm: "social", label: "Redes sociales", fields: ["Redes", "Perfiles", "Frecuencia", "Formatos"] },
+  ai: { crm: "ai", label: "Inteligencia artificial", fields: ["Tarea", "Herramientas", "Volumen"] }
+};
 
 const MAX_BODY_BYTES = 64 * 1024;
 const CHALLENGE_MIN_AGE_MS = 2_500;
@@ -48,8 +59,8 @@ const CONTENT_SECURITY_POLICY = [
   "frame-ancestors 'none'",
   "form-action 'self'",
   "script-src 'self' 'sha256-ZCp7Ap07DRWgrGxPiQByI7DU+6Xm/VuIjv/xGXOqeK0='",
-  "style-src 'self' https://fonts.googleapis.com",
-  "font-src 'self' https://fonts.gstatic.com",
+  "style-src 'self'",
+  "font-src 'self'",
   "img-src 'self' data:",
   "media-src 'self'",
   "connect-src 'self'",
@@ -58,7 +69,8 @@ const CONTENT_SECURITY_POLICY = [
 
 function applySecurityHeaders(response, pathname = "", { noindex = false } = {}) {
   const secured = new Response(response.body, response);
-  secured.headers.set("Content-Security-Policy", CONTENT_SECURITY_POLICY);
+  const agenda = pathname === "/onboarding.html" || pathname === "/onboarding";
+  secured.headers.set("Content-Security-Policy", CONTENT_SECURITY_POLICY + (agenda ? "; frame-src https://calendar.google.com" : ""));
   secured.headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
   secured.headers.set("X-Content-Type-Options", "nosniff");
   secured.headers.set("X-Frame-Options", "DENY");
@@ -297,7 +309,46 @@ async function readJsonBody(request, maxBytes = MAX_BODY_BYTES) {
   return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
 }
 
-async function sendBriefingToMake(env, fields, idempotencyKey) {
+// Make can map the same four plain-text email fields for every service.
+function briefingEmails(fields) {
+  const en = fields.Idioma === "en";
+  const type = fields.Servicio || "web";
+  const service = ROUTES[type].label;
+  const answers = type === "ai" ? [
+    ["Usuarios", fields.Audiencia], ["Caso de uso", fields.Objetivo],
+    ["Tarea", fields.Tarea], ["Herramientas", fields.Herramientas], ["Volumen", fields.Volumen]
+  ] : type === "social" ? [
+    ["Público", fields.Audiencia], ["Redes", fields.Redes], ["Perfiles", fields.Perfiles],
+    ["Formatos y gestión", fields.Formatos], ["Frecuencia", fields.Frecuencia], ["Recursos", fields.Materiales]
+  ] : [
+    ["Público", fields.Audiencia], ["Objetivo", fields.Objetivo], ["Tipo de web", fields.Necesidades],
+    ["Imprescindible", fields.Imprescindible], ["Secciones", fields.Secciones], ["Materiales", fields.Materiales],
+    ["Referencias", fields.Referencias], ["Preferencias", fields.Notas_visuales]
+  ];
+  const summary = [
+    ["Servicio", service], ["Proyecto", fields.Proyecto], ["Contacto", fields.name],
+    ["Correo", fields.email], ["Negocio", fields.Negocio], ...answers,
+    ["Resultado esperado", fields.Resultado_esperado], ["Fechas", fields.Timing]
+  ].filter(([, value]) => value).map(([label, value]) => label + "\n" + value).join("\n\n");
+  const replies = {
+    web: ["Revisaremos las páginas, las funciones y los materiales que nos has indicado para proponerte los próximos pasos.", "We’ll review the pages, features and materials you described and get back to you with next steps."],
+    social: ["Revisaremos tus canales, los formatos y la frecuencia de publicación para proponerte un plan de contenidos.", "We’ll review your channels, formats and posting frequency to suggest a content plan."],
+    ai: ["Revisaremos la tarea y las herramientas que utilizas. Si aún no tienes cita, puedes reservar 30 minutos por Google Meet con el mismo correo de tu solicitud.", "We’ll review your workflow and tools. If you haven’t booked yet, choose a 30-minute Google Meet call using the email from your request."]
+  };
+  return {
+    Asunto_equipo: "Nueva solicitud · " + service + " · " + fields.Proyecto,
+    Resumen_equipo: summary,
+    Asunto_cliente: en ? "We received your request · Waika Studios" : "Recibimos tu solicitud · Waika Studios",
+    Respuesta_cliente: [
+      en ? "Thanks for getting in touch with Waika Studios." : "Gracias por contactar con Waika Studios.",
+      replies[type][en ? 1 : 0], fields.Agenda,
+      en ? "You can reply to this email to add any details." : "Si quieres añadir algo, responde a este correo.",
+      "Waika Studios"
+    ].filter(Boolean).join("\n\n")
+  };
+}
+
+async function sendBriefingToMake(env, fields, idempotencyKey, fixture) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 12_000);
   try {
@@ -309,9 +360,11 @@ async function sendBriefingToMake(env, fields, idempotencyKey) {
       },
       body: JSON.stringify({
         ...fields,
+        ...briefingEmails(fields),
         submissionId: idempotencyKey,
         submittedAt: new Date().toISOString()
       }),
+      redirect: fixture ? "error" : "follow",
       signal: controller.signal
     });
   } finally {
@@ -319,9 +372,62 @@ async function sendBriefingToMake(env, fields, idempotencyKey) {
   }
 }
 
+function briefingCrmDestination(request, env) {
+  if (!env.PILOT_INTAKE_TOKEN) return null;
+  const site = new URL(request.url);
+  if (!env.PILOT_INTAKE_TEST_URL) {
+    return site.origin === PRODUCTION_ORIGIN && publicOrigin(env, request) === PRODUCTION_ORIGIN
+      ? { url: CRM_INTAKE_URL, fixture: false }
+      : null;
+  }
+  if (!isLoopbackHost(site.hostname) || configuredPublicOrigin(env) !== site.origin) return null;
+  try {
+    const crm = new URL(env.PILOT_INTAKE_TEST_URL);
+    const make = new URL(env.MAKE_ONBOARDING_WEBHOOK_URL);
+    const localHttp = (url) => url.protocol === "http:" && isLoopbackHost(url.hostname)
+      && !url.username && !url.password;
+    if (localHttp(crm) && localHttp(make) && crm.pathname === CRM_INTAKE_PATH && !crm.search && !crm.hash) {
+      return { url: crm.href, fixture: true };
+    }
+  } catch {}
+  return null;
+}
+
+async function sendBriefingToCrm(destination, token, fields, idempotencyKey) {
+  const service = fields.Necesidades.split(",")
+    .map((need) => BRIEFING_SERVICES.get(need.trim()))
+    .find(Boolean);
+  const response = await fetch(destination.url, {
+    method: "POST",
+    headers: {
+      "Authorization": `Bearer ${token}`,
+      "Content-Type": "application/json",
+      "X-Waika-Idempotency-Key": idempotencyKey
+    },
+    body: JSON.stringify({
+      fixture: destination.fixture,
+      consent: true,
+      name: fields.name.replace(/[\r\n\t]+/g, " "),
+      email: fields.email,
+      project: fields.Proyecto.replace(/\t+/g, " "),
+      service: ROUTES[fields.Servicio]?.crm || service || "website"
+    }),
+    redirect: "error",
+    signal: AbortSignal.timeout(8_000)
+  });
+  if (response.status !== 200 && response.status !== 201) return false;
+  const result = await response.json();
+  return typeof result?.id === "string" && result.id.length > 0
+    && result.duplicate === (response.status === 200);
+}
+
 async function handleBriefing(request, env) {
   if (!allowedPageRequest(request, env)) return json({ success: false, message: apiMessage(request, "Origen no permitido.", "Origin not allowed.") }, 403);
   if (!env.MAKE_ONBOARDING_WEBHOOK_URL) {
+    return json({ success: false, message: apiMessage(request, "El servicio de recepción no está configurado.", "The briefing service is not configured.") }, 503);
+  }
+  const crm = briefingCrmDestination(request, env);
+  if (!crm && (env.PILOT_INTAKE_TEST_URL || new URL(request.url).origin === PRODUCTION_ORIGIN)) {
     return json({ success: false, message: apiMessage(request, "El servicio de recepción no está configurado.", "The briefing service is not configured.") }, 503);
   }
   if (!request.headers.get("Content-Type")?.toLowerCase().startsWith("application/json")) {
@@ -345,6 +451,36 @@ async function handleBriefing(request, env) {
 
   const fields = {};
   for (const [key, maxLength] of Object.entries(FIELD_LIMITS)) fields[key] = clean(body[key], maxLength);
+  // Keep the original payload contract for forms already open during rollout.
+  if (body.Servicio !== undefined) {
+    const key = body.Servicio;
+    if (typeof key !== "string" || !Object.hasOwn(ROUTES, key)) {
+      return json({ success: false, message: apiMessage(request, "Elige un servicio.", "Choose a service.") }, 400);
+    }
+    const route = ROUTES[key];
+    fields.Servicio = key;
+    fields.Nombre_servicio = route.label;
+    fields.Idioma = body.Idioma === "en" ? "en" : "es";
+    for (const field of route.fields) fields[field] = clean(body[field], 1500);
+    if (key === "social") {
+      fields.Necesidades = "contenido";
+      fields.Secciones = fields.Redes;
+      fields.Imprescindible = fields.Formatos;
+      fields.Notas_visuales = fields.Frecuencia;
+      fields.Referencias = fields.Perfiles;
+    }
+    if (key === "ai") {
+      fields.Necesidades = "ia";
+      fields.Imprescindible = fields.Tarea;
+      fields.Materiales = fields.Herramientas;
+      fields.Secciones = fields.Objetivo;
+      fields.Notas_visuales = fields.Volumen;
+      fields.Agenda = "https://calendar.app.google/iwfnSFfiKWNZkeRf9";
+    }
+    if (!fields.Necesidades || !fields.Resultado_esperado || (key === "social" && !fields.Frecuencia)) {
+      return json({ success:false, message:apiMessage(request, "Revisa las respuestas de tu proyecto.", "Check your project details.") }, 400);
+    }
+  }
   const missing = REQUIRED_FIELDS.find((key) => !fields[key]);
   if (missing || !validEmail(fields.email) || fields.Consentimiento !== "Sí") {
     return json({ success: false, message: apiMessage(request, "Faltan datos obligatorios o el correo no es válido.", "Required information is missing or the email address is invalid.") }, 400);
@@ -352,7 +488,11 @@ async function handleBriefing(request, env) {
 
   fields.Proyecto = fields.Proyecto.replace(/[\r\n]+/g, " ");
   const suppliedId = clean(body.submissionId, 80);
-  const idempotencySource = /^[0-9a-f-]{36}$/i.test(suppliedId)
+  const hasStableId = /^[0-9a-f-]{36}$/i.test(suppliedId);
+  if (crm && !hasStableId) {
+    return json({ success: false, message: apiMessage(request, "No se pudo identificar la solicitud. Recarga la página.", "The submission could not be identified. Reload the page and try again.") }, 400);
+  }
+  const idempotencySource = hasStableId
     ? suppliedId
     : `${fields.email}|${fields.Proyecto}|${crypto.randomUUID()}`;
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(idempotencySource));
@@ -363,13 +503,24 @@ async function handleBriefing(request, env) {
   if (completedSubmissions.has(idempotencyKey)) return json({ success: true, webhookAccepted: true, duplicate: true });
 
   const deliveryJob = inFlightSubmissions.get(idempotencyKey) || (async () => {
+    if (crm) {
+      try {
+        // The CRM deduplicates this key persistently if Make later fails or a response is lost.
+        if (!await sendBriefingToCrm(crm, env.PILOT_INTAKE_TOKEN, fields, idempotencyKey)) {
+          throw new Error("CRM did not acknowledge the briefing");
+        }
+      } catch {
+        console.error("CRM briefing delivery failed");
+        return { success: false, status: 502, message: apiMessage(request, "El briefing no pudo procesarse. Inténtalo de nuevo en unos minutos.", "We couldn't process the brief. Please try again in a few minutes.") };
+      }
+    }
     try {
-      const response = await sendBriefingToMake(env, fields, idempotencyKey);
+      const response = await sendBriefingToMake(env, fields, idempotencyKey, crm?.fixture);
       if (!response.ok) {
         console.error("Make rejected briefing", { status: response.status });
         return { success: false, status: 502, message: apiMessage(request, "El briefing no pudo procesarse. Inténtalo de nuevo en unos minutos.", "We couldn't process the brief. Please try again in a few minutes.") };
       }
-      return { success: true, status: 200, webhookAccepted: true };
+      return { success: true, status: 200, webhookAccepted: true, crmAccepted: Boolean(crm) };
     } catch (error) {
       console.error("Make delivery failed", { name: error?.name || "Error" });
       return { success: false, status: 502, message: apiMessage(request, "No pudimos enviar el briefing. Inténtalo de nuevo en unos minutos.", "We couldn't send the brief. Please try again in a few minutes.") };

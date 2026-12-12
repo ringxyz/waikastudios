@@ -3,11 +3,21 @@ export const paginasDeTexto = {
   inicio: {
     archivo: 'inicio', titulo: 'Textos de la portada', ruta: '/',
     secciones: {
-      presentacion: ['Encabezado de la portada', {
+      titular: ['Titular animado', {
+        'headline.fixed': 'Primera línea fija',
+        'headline.first': 'Primera frase',
+        'headline.second': 'Segunda frase',
+        'headline.third': 'Tercera frase',
+        'headline.fourth': 'Cuarta frase',
+        'headline.intro': 'Descripción bajo el titular',
+        'headline.pause': 'Botón de pausa',
+        'headline.resume': 'Botón para continuar',
+      }],
+      presentacion: ['Portada con proyectos y botones compartidos', {
         'hero.eyebrow': 'Línea sobre el título', 'hero.titleOne': 'Título · primera frase',
         'hero.titleTwo': 'Título · segunda frase', 'hero.copy': 'Descripción',
-        'hero.scroll': 'Texto para seguir bajando', 'hero.skip': 'Botón para saltar la introducción',
-        'hero.sequenceAlt': 'Descripción de la animación para lectores de pantalla', 'cta.seeWork': 'Botón para ver los proyectos',
+        'hero.previous': 'Botón anterior', 'hero.next': 'Botón siguiente',
+        'hero.selection': 'Nombre de la galería para lectores de pantalla', 'cta.seeWork': 'Botón para ver los proyectos',
       }],
       cintas: ['Cintas de palabras en movimiento', {
         'marquee.strategy': 'Primera cinta · palabra 1', 'marquee.design': 'Primera cinta · palabra 2',
@@ -102,38 +112,96 @@ export const paginasDeTexto = {
         'onboarding.progress': 'Indicador de progreso · para lectores de pantalla', 'onboarding.back': 'Botón para volver al paso anterior',
         'onboarding.continue': 'Botón para ir al siguiente paso', 'onboarding.send': 'Botón para enviar',
       }],
-      identidad: ['Paso 1 · Nombre del proyecto', {
+      selector: ['Inicio · Servicio principal', {
+        'intake.choose': '¿Qué tienes en mente?',
+        'intake.chooseHelp': 'Elige por dónde empezar. Puedes volver y cambiar tu elección.',
+        'intake.web': 'Diseño web',
+        'intake.webDetail': 'Una web nueva, un rediseño o una tienda online.',
+        'intake.social': 'Redes sociales',
+        'intake.socialDetail': 'Estrategia, creación de contenido y gestión de perfiles.',
+        'intake.ai': 'Inteligencia artificial',
+        'intake.aiDetail': 'Asistentes y automatizaciones. Al final podrás reservar una videollamada.',
+        'intake.store': 'Tienda online',
+        'intake.otherWeb': 'Otra web o rediseño',
+      }],
+      redes: ['Redes sociales · Perfiles y contenido', {
+        'intake.channelsTitle': '¿En qué redes te gustaría estar?',
+        'intake.channelsHelp': 'Puedes elegir varias, aunque todavía no tengas perfiles.',
+        'intake.advise': 'Necesito orientación',
+        'intake.other': 'Otra red',
+        'intake.profiles': 'Perfiles actuales o nombre de la otra red (opcional)',
+        'intake.socialGoal': '¿Qué quieres conseguir con las redes?',
+        'intake.socialExample': 'Por ejemplo, conseguir reservas locales a través de Instagram.',
+        'intake.planTitle': '¿Qué contenido necesitas?',
+        'intake.planHelp': 'Cuéntanos qué podemos hacer por tu equipo.',
+        'intake.contentType': 'Formatos y tareas que quieres delegar',
+        'intake.contentHint': 'Reels, carruseles, guiones, responder mensajes…',
+        'intake.frequency': '¿Con qué frecuencia te gustaría publicar?',
+        'intake.frequencyHint': 'Dos veces por semana, o prefiero que me asesoren.',
+        'intake.resources': '¿Con qué material cuentas?',
+        'intake.resourcesHint': 'Fotos, vídeos, equipo para grabar o empezar desde cero.',
+      }],
+      inteligencia: ['Inteligencia artificial · Necesidad y proceso', {
+        'intake.aiTitle': '¿Dónde te ayudaría la IA?',
+        'intake.aiHelp': 'Elige una primera idea. Puedes concretarla con nosotros en la videollamada.',
+        'intake.assistant': 'Atender consultas',
+        'intake.automate': 'Automatizar una tarea',
+        'intake.analyse': 'Analizar documentos o datos',
+        'intake.create': 'Crear contenido',
+        'intake.explore': 'Explorar posibilidades',
+        'intake.task': 'Describe una tarea que quieras mejorar',
+        'intake.taskHint': 'Cada día copiamos los datos de las consultas de WhatsApp al CRM.',
+        'intake.processTitle': '¿Cómo lo haces hoy?',
+        'intake.processHelp': 'Describe el proceso sin incluir datos de clientes, contraseñas ni información confidencial.',
+        'intake.tools': '¿Qué herramientas o canales utilizas?',
+        'intake.toolsHint': 'Correo, formularios, Excel, WhatsApp o ninguna todavía.',
+        'intake.volume': '¿Cuántas veces lo haces y quién interviene? (opcional)',
+        'intake.volumeHint': 'Dos personas revisan unas 30 solicitudes al día.',
+        'intake.result': '¿Qué resultado te gustaría obtener?',
+        'intake.resultHint': 'Recibir un resumen y revisar la respuesta antes de enviarla.',
+        'intake.users': '¿Quién usaría la solución?',
+        'intake.usersHint': 'Nuestro equipo, los clientes o ambos.',
+      }],
+      cita: ['Videollamada tras enviar una solicitud de IA', {
+        'intake.invite': 'Después de enviar tu solicitud podrás elegir una hora para hablar por Google Meet.',
+        'intake.bookedTitle': 'Hablemos de tu idea de IA',
+        'intake.bookedHelp': 'Reserva 30 minutos por Google Meet. Utiliza el mismo correo de tu solicitud. La cita quedará reservada cuando la confirmes en Google Calendar.',
+        'intake.viewAgenda': 'Ver horarios disponibles',
+        'intake.external': 'Abrir en Google Calendar',
+        'intake.follow': 'Revisaremos tus respuestas y te escribiremos para comentar los próximos pasos.',
+      }],
+      identidad: ['Nombre y proyecto', {
         'brief.paso1Titulo': 'Pregunta principal', 'brief.paso1Ayuda': 'Texto de ayuda',
         'brief.persona': 'Nombre de contacto · etiqueta', 'onboarding.namePlaceholder': 'Nombre de contacto · ejemplo',
         'brief.proyecto': 'Nombre del proyecto · etiqueta', 'onboarding.projectPlaceholder': 'Nombre del proyecto · ejemplo',
       }],
-      negocio: ['Paso 2 · Negocio y público', {
+      negocio: ['Negocio y público', {
         'brief.paso2Titulo': 'Pregunta principal', 'brief.paso2Ayuda': 'Texto de ayuda',
         'brief.negocio': 'Negocio · etiqueta', 'onboarding.businessPlaceholder': 'Negocio · ejemplo',
         'brief.publico': 'Público · etiqueta', 'onboarding.audiencePlaceholder': 'Público · ejemplo',
       }],
-      objetivos: ['Paso 3 · Objetivo de la web', {
+      objetivos: ['Objetivo de la web', {
         'brief.paso3Titulo': 'Pregunta principal', 'brief.paso3Ayuda': 'Texto de ayuda', 'brief.ventas': 'Opción · ventas',
         'brief.presentar': 'Opción · presentación', 'brief.reservas': 'Opción · reservas', 'brief.automatizar': 'Opción · automatización',
         'brief.exito': 'Pregunta de seguimiento', 'onboarding.successPlaceholder': 'Ejemplo de respuesta',
       }],
-      necesidades: ['Paso 4 · Tipo de proyecto', {
+      necesidades: ['Tipo de proyecto', {
         'brief.paso4Titulo': 'Pregunta principal', 'brief.paso4Ayuda': 'Texto de ayuda', 'brief.landing': 'Opción · landing',
         'brief.corporativa': 'Opción · corporativa', 'brief.portafolio': 'Opción · portafolio', 'brief.herramienta': 'Opción · herramienta',
-        'brief.redes': 'Opción · redes', 'brief.ia': 'Opción · IA', 'brief.imprescindible': 'Pregunta de seguimiento',
+        'brief.imprescindible': 'Pregunta de seguimiento',
         'onboarding.mustPlaceholder': 'Ejemplo de respuesta',
       }],
-      materiales: ['Paso 5 · Secciones y materiales', {
+      materiales: ['Secciones y materiales', {
         'brief.paso5Titulo': 'Pregunta principal', 'brief.paso5Ayuda': 'Texto de ayuda', 'brief.secciones': 'Secciones · etiqueta',
         'onboarding.sectionsPlaceholder': 'Secciones · ejemplo', 'brief.materiales': 'Materiales · etiqueta',
         'onboarding.materialsPlaceholder': 'Materiales · ejemplo',
       }],
-      referencias: ['Paso 6 · Referencias visuales', {
+      referencias: ['Referencias visuales', {
         'brief.paso6Titulo': 'Pregunta principal', 'brief.paso6Ayuda': 'Texto de ayuda', 'brief.referencias': 'Referencias · etiqueta',
         'onboarding.referencesPlaceholder': 'Referencias · ejemplo', 'brief.notas': 'Preferencias · etiqueta',
         'onboarding.notesPlaceholder': 'Preferencias · ejemplo',
       }],
-      contacto: ['Paso 7 · Contacto y consentimiento', {
+      contacto: ['Contacto y consentimiento', {
         'brief.paso7Titulo': 'Pregunta principal', 'brief.paso7Ayuda': 'Texto de ayuda', 'brief.correo': 'Correo electrónico · etiqueta',
         'onboarding.emailPlaceholder': 'Correo electrónico · ejemplo', 'brief.fecha': 'Fecha · etiqueta',
         'onboarding.timingPlaceholder': 'Fecha · ejemplo', 'brief.consentirInicio': 'Consentimiento · inicio',

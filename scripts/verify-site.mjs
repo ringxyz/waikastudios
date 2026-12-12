@@ -243,8 +243,6 @@ const requiredInteractiveNonButtons = [
   ".header-quiet-link",
   ".cta-button",
   ".hero-work-link",
-  ".hero-skip-inline",
-  ".hero-skip",
   ".portfolio-all-link a",
   ".faq-list summary",
   ".guarantee-cta",
