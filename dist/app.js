@@ -226,7 +226,23 @@ function initMarquee() {
   if (tracks.length === 0) return;
   const marquee = document.querySelector("[data-marquee]");
   const motionToggle = marquee?.querySelector("[data-marquee-toggle]");
+  const supportsIntersectionObserver = typeof IntersectionObserver === "function";
   let paused = false;
+  let isVisible = !supportsIntersectionObserver;
+  let isDocumentVisible = document.visibilityState !== "hidden";
+  const states = tracks.map((track) => ({ track, offset: 0, width: 0, speed: Number(track.dataset.speed) || -30, direction: 1 }));
+  let previousTime = performance.now();
+  let previousScroll = window.scrollY;
+  let scrollVelocity = 0;
+  let animationFrame = 0;
+
+  const stop = () => {
+    if (animationFrame !== 0) {
+      cancelAnimationFrame(animationFrame);
+      animationFrame = 0;
+    }
+  };
+
   motionToggle?.addEventListener("click", () => {
     paused = !paused;
     const locale = document.documentElement.lang === "en" ? "en" : "es";
@@ -238,18 +254,12 @@ function initMarquee() {
       : (paused ? "Reanudar movimiento" : "Pausar movimiento");
     motionToggle.setAttribute("aria-label", motionToggle.querySelector(".sr-only").textContent);
     marquee.classList.toggle("is-motion-paused", paused);
-    if (paused && animationFrame !== 0) {
-      cancelAnimationFrame(animationFrame);
-      animationFrame = 0;
-    } else if (!paused) {
+    if (paused) {
+      stop();
+    } else {
       start();
     }
   });
-  const states = tracks.map((track) => ({ track, offset: 0, width: 0, speed: Number(track.dataset.speed) || -30, direction: 1 }));
-  let previousTime = performance.now();
-  let previousScroll = window.scrollY;
-  let scrollVelocity = 0;
-  let animationFrame = 0;
 
   const measure = () => states.forEach((item) => {
     item.width = item.track.firstElementChild?.getBoundingClientRect().width || 0;
@@ -263,7 +273,7 @@ function initMarquee() {
 
   const animate = (time) => {
     animationFrame = 0;
-    if (prefersReducedMotion) return;
+    if (prefersReducedMotion || paused || !isVisible || !isDocumentVisible) return;
     const delta = Math.min((time - previousTime) / 1000, .05);
     const scrollDelta = window.scrollY - previousScroll;
     if (Math.abs(scrollDelta) > .1) {
@@ -286,16 +296,32 @@ function initMarquee() {
     animationFrame = requestAnimationFrame(animate);
   };
   const start = () => {
-    if (!prefersReducedMotion && !paused && animationFrame === 0) {
+    if (!prefersReducedMotion && !paused && isVisible && isDocumentVisible && animationFrame === 0) {
       previousTime = performance.now();
+      previousScroll = window.scrollY;
+      scrollVelocity = 0;
       animationFrame = requestAnimationFrame(animate);
     }
   };
+  if (supportsIntersectionObserver) {
+    const visibilityObserver = new IntersectionObserver((entries) => {
+      const entry = entries[entries.length - 1];
+      if (!entry) return;
+      isVisible = entry.isIntersecting;
+      if (isVisible) start();
+      else stop();
+    }, { threshold: 0, rootMargin: "100px 0px" });
+    visibilityObserver.observe(marquee || tracks[0]);
+  }
+  document.addEventListener("visibilitychange", () => {
+    isDocumentVisible = document.visibilityState !== "hidden";
+    if (isDocumentVisible) start();
+    else stop();
+  });
   motionPreference.addEventListener("change", (event) => {
-    if (event.matches && animationFrame !== 0) {
-      cancelAnimationFrame(animationFrame);
-      animationFrame = 0;
-    } else if (!event.matches) {
+    if (event.matches) {
+      stop();
+    } else {
       start();
     }
   });

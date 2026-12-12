@@ -10,7 +10,7 @@
     "preparar:publicacion": "astro build --outDir .publicacion-local/dist && node scripts/verify-site.mjs .publicacion-local/dist && node scripts/preparar-publicacion.mjs",
     "build": "npm run preparar:publicacion && node scripts/actualizar-dist.mjs && node scripts/verify-site.mjs dist",
     "start": "node server.js",
-    "test": "node tests/worker.test.mjs"
+    "test": "node tests/worker.test.mjs && node tests/marquee.test.mjs"
   },
   "engines": {
     "node": ">=22 <25"
