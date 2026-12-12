@@ -1,0 +1,13 @@
+{
+  "altFotoEs": "",
+  "altFotoEn": "",
+  "secciones": [
+    { "seccion": "cinta", "visible": true },
+    { "seccion": "servicios", "visible": true },
+    { "seccion": "portafolio", "visible": true },
+    { "seccion": "oferta", "visible": true },
+    { "seccion": "metodo", "visible": true },
+    { "seccion": "testimonios", "visible": true },
+    { "seccion": "preguntas", "visible": true }
+  ]
+}

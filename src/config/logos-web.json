@@ -1,0 +1,77 @@
+{
+  "fondoClaro": "/media/logos/fondoClaro.png",
+  "pagos": [
+    {
+      "nombre": "PayPal",
+      "imagen": "/media/logos/pagos/0/imagen.svg",
+      "soloImagen": false
+    },
+    {
+      "nombre": "USDT",
+      "imagen": "/media/logos/pagos/1/imagen.svg",
+      "soloImagen": false
+    },
+    {
+      "nombre": "Zelle",
+      "imagen": "/media/logos/pagos/2/imagen.svg",
+      "soloImagen": false
+    },
+    {
+      "nombre": "Mony",
+      "imagen": "/media/logos/pagos/3/imagen.svg",
+      "soloImagen": true
+    },
+    {
+      "nombre": "Zinli",
+      "imagen": "/media/logos/pagos/4/imagen.svg",
+      "soloImagen": true
+    }
+  ],
+  "tecnologias": [
+    {
+      "nombre": "WordPress",
+      "imagen": "/media/logos/tecnologias/0/imagen.svg",
+      "soloImagen": false
+    },
+    {
+      "nombre": "Elementor",
+      "imagen": "/media/logos/tecnologias/1/imagen.svg",
+      "soloImagen": false
+    },
+    {
+      "nombre": "Codex",
+      "imagen": "/media/logos/tecnologias/2/imagen.svg",
+      "soloImagen": false
+    },
+    {
+      "nombre": "Bricks",
+      "imagen": "/media/logos/tecnologias/3/imagen.svg",
+      "soloImagen": false
+    },
+    {
+      "nombre": "Figma",
+      "imagen": "/media/logos/tecnologias/4/imagen.svg",
+      "soloImagen": false
+    },
+    {
+      "nombre": "Photoshop",
+      "imagen": "/media/logos/tecnologias/5/imagen.svg",
+      "soloImagen": false
+    },
+    {
+      "nombre": "Illustrator",
+      "imagen": "/media/logos/tecnologias/6/imagen.svg",
+      "soloImagen": false
+    },
+    {
+      "nombre": "Supabase",
+      "imagen": "/media/logos/tecnologias/7/imagen.svg",
+      "soloImagen": false
+    },
+    {
+      "nombre": "GitHub",
+      "imagen": "/media/logos/tecnologias/8/imagen.svg",
+      "soloImagen": false
+    }
+  ]
+}
