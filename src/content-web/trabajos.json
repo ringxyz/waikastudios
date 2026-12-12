@@ -1,0 +1,28 @@
+{
+  "presentacion": {
+    "work_title": {
+      "es": "Webs reales. Contexto claro.",
+      "en": "Real websites. Clear context."
+    },
+    "work_intro": {
+      "es": "Un recorrido por proyectos para clientes de Waika Studios y colaboraciones realizadas para otras agencias.",
+      "en": "A selection of websites built for Waika Studios clients and projects delivered in collaboration with other agencies."
+    },
+    "work_cta": {
+      "es": "¿Tienes un proyecto parecido?",
+      "en": "Working on a similar project?"
+    },
+    "work_client": {
+      "es": "Cliente Waika",
+      "en": "Waika client"
+    },
+    "work_agency": {
+      "es": "Colaboración para Lymbicorp",
+      "en": "Built for Lymbicorp"
+    },
+    "work_open": {
+      "es": "Visitar web ↗",
+      "en": "Visit website ↗"
+    }
+  }
+}
