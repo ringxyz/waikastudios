@@ -1,0 +1,11 @@
+{
+  "nombre": "Light Plan",
+  "tipo": "Producto digital · Planificación técnica",
+  "descripcion": "Coloca y organiza elementos eléctricos, iluminación, domótica, seguridad y climatización sobre un plano. Incluye capas y exportación.",
+  "orden": 30,
+  "ingles": {
+    "nombre": "",
+    "tipo": "Digital product · Technical planning",
+    "descripcion": "Place and organize electrical, lighting, smart-home, security and climate-control elements on a floor plan, with layers and exports."
+  }
+}

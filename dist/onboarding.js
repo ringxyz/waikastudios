@@ -407,6 +407,15 @@ function validateSingleField(field) {
   return true;
 }
 
+function setNextButtonLabel(text) {
+  const label = document.createElement("span");
+  label.textContent = text;
+  const arrow = document.createElement("span");
+  arrow.setAttribute("aria-hidden", "true");
+  arrow.textContent = "↗";
+  nextButton.replaceChildren(label, " ", arrow);
+}
+
 function validateStep() {
   const container = activeMode === "quick" ? quickStep : steps[currentStep];
   if (!container) return true;
@@ -434,14 +443,13 @@ function validateStep() {
 
 function updatePrimaryActionLabel() {
   if (activeMode === "quick") {
-    const label = t("onboarding.quickSend", "Enviar consulta", "Send inquiry");
-    nextButton.innerHTML = `<span>${label}</span> <span aria-hidden="true">↗</span>`;
+    setNextButtonLabel(t("onboarding.quickSend", "Enviar consulta", "Send inquiry"));
     return;
   }
   const label = currentStep === steps.length - 1
     ? t("onboarding.send", "Enviar briefing", "Send briefing")
     : t("onboarding.continue", "Continuar", "Continue");
-  nextButton.innerHTML = `<span>${label}</span> <span aria-hidden="true">↗</span>`;
+  setNextButtonLabel(label);
 }
 
 function updateStepTabs() {
@@ -473,8 +481,10 @@ function showStep(index, focusHeading = true) {
   updatePrimaryActionLabel();
   status.textContent = "";
   status.className = "form-status";
-  if (focusHeading && activeMode === "full") {
-    steps[clamped].querySelector("legend")?.focus?.();
+  const heading = steps[clamped].querySelector("legend");
+  if (focusHeading && activeMode === "full" && heading) {
+    heading.focus({ preventScroll: true });
+    heading.scrollIntoView({ block: "start" });
   }
 }
 
