@@ -1,0 +1,11 @@
+{
+  "nombre": "Oscar D’León",
+  "descripcion": "Música · artista",
+  "descripcionEn": "Music · artist",
+  "imagen": "/media/proyectos/oscar-dleon/imagen.webp",
+  "alt": "Vista previa del sitio de Oscar D’León",
+  "altEn": "Website preview of Oscar D’León",
+  "enlace": "https://oscardleon.net/",
+  "credito": "directo",
+  "orden": 90
+}
