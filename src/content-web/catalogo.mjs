@@ -3,11 +3,21 @@ export const paginasDeTexto = {
   inicio: {
     archivo: 'inicio', titulo: 'Textos de la portada', ruta: '/',
     secciones: {
-      presentacion: ['Encabezado de la portada', {
+      titular: ['Titular animado', {
+        'headline.fixed': 'Primera línea fija',
+        'headline.first': 'Primera frase',
+        'headline.second': 'Segunda frase',
+        'headline.third': 'Tercera frase',
+        'headline.fourth': 'Cuarta frase',
+        'headline.intro': 'Descripción bajo el titular',
+        'headline.pause': 'Botón de pausa',
+        'headline.resume': 'Botón para continuar',
+      }],
+      presentacion: ['Portada con proyectos y botones compartidos', {
         'hero.eyebrow': 'Línea sobre el título', 'hero.titleOne': 'Título · primera frase',
         'hero.titleTwo': 'Título · segunda frase', 'hero.copy': 'Descripción',
-        'hero.scroll': 'Texto para seguir bajando', 'hero.skip': 'Botón para saltar la introducción',
-        'hero.sequenceAlt': 'Descripción de la animación para lectores de pantalla', 'cta.seeWork': 'Botón para ver los proyectos',
+        'hero.previous': 'Botón anterior', 'hero.next': 'Botón siguiente',
+        'hero.selection': 'Nombre de la galería para lectores de pantalla', 'cta.seeWork': 'Botón para ver los proyectos',
       }],
       cintas: ['Cintas de palabras en movimiento', {
         'marquee.strategy': 'Primera cinta · palabra 1', 'marquee.design': 'Primera cinta · palabra 2',
