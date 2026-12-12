@@ -16,6 +16,11 @@ const quotePagesLabel = document.querySelector("#briefing-quote-pages");
 const quoteFeaturesLabel = document.querySelector("#briefing-quote-features");
 const quoteTotalLabel = document.querySelector("#briefing-quote-total");
 const quoteCaption = document.querySelector("#briefing-quote-caption");
+const appCard = document.querySelector("#briefing-app");
+const appKickerLabel = document.querySelector("#briefing-app-kicker");
+const appNameLabel = document.querySelector("#briefing-app-name");
+const appSummaryLabel = document.querySelector("#briefing-app-summary");
+const appCaptionLabel = document.querySelector("#briefing-app-caption");
 const storageKey = "waika-briefing-draft-v1";
 const deliveryEndpoint = "/api/briefing";
 const challengeEndpoint = "/api/form-challenge";
@@ -25,10 +30,52 @@ const quoteAddonNames = Object.freeze({
   admin: "quote.addon.admin", form: "quote.addon.form", chatbot: "quote.addon.chatbot",
   onboarding: "quote.addon.onboarding", signup: "quote.addon.signup", weekly: "quote.addon.weekly"
 });
+const appContexts = Object.freeze({
+  kitchenplan: {
+    name: "KitchenPlan",
+    summaryKey: "apps.kitchen",
+    summaryEs: "Planos técnicos de cocina",
+    summaryEn: "Kitchen planning",
+    needs: ["herramienta"]
+  },
+  kalorai: {
+    name: "Kalorai",
+    summaryKey: "apps.kalorai",
+    summaryEs: "Análisis de comidas con IA",
+    summaryEn: "AI-assisted meal tracking",
+    needs: ["herramienta", "ia"]
+  },
+  lightplan: {
+    name: "Light Plan",
+    summaryKey: "apps.lightplan",
+    summaryEs: "Planificación de instalaciones",
+    summaryEn: "Installation planning",
+    needs: ["herramienta"]
+  },
+  crm: {
+    nameKey: "apps.crmName",
+    nameEs: "CRM interno",
+    nameEn: "Internal CRM",
+    summaryKey: "apps.crm",
+    summaryEs: "CRM interno para equipos",
+    summaryEn: "Internal team CRM",
+    needs: ["herramienta"]
+  },
+  presupuestador: {
+    nameKey: "apps.budgetName",
+    nameEs: "Presupuestador",
+    nameEn: "Renovation Estimator",
+    summaryKey: "apps.budget",
+    summaryEs: "Presupuestos de obra",
+    summaryEn: "Renovation estimates",
+    needs: ["herramienta"]
+  }
+});
 let currentStep = 0;
 let formChallenge = null;
 let submissionId = createSubmissionId();
 let quoteSelection = null;
+let appSelection = null;
 let draftExpiryTimer;
 
 function createSubmissionId() {
@@ -41,6 +88,32 @@ function createSubmissionId() {
 
 function t(key, spanish, english) {
   return window.waikaTranslate?.(key) || (document.documentElement.lang === "en" ? english : spanish);
+}
+
+function normalizeAppSelection(slug) {
+  const key = String(slug || "").trim().toLowerCase();
+  return Object.hasOwn(appContexts, key) ? key : null;
+}
+
+function getAppLabel(context) {
+  return context.nameKey ? t(context.nameKey, context.nameEs, context.nameEn) : context.name;
+}
+
+function renderAppSelection() {
+  if (!appCard) return;
+  appCard.hidden = !appSelection;
+  if (!appSelection) return;
+  const context = appContexts[appSelection];
+  if (!context) return;
+
+  appKickerLabel.textContent = t("apps.briefKicker", "Aplicación de referencia", "Reference application");
+  appNameLabel.textContent = getAppLabel(context);
+  appSummaryLabel.textContent = t(context.summaryKey, context.summaryEs, context.summaryEn);
+  appCaptionLabel.textContent = t(
+    "apps.briefCaption",
+    "Usaremos esta muestra como punto de partida para adaptar la herramienta a tu proceso.",
+    "We will use this showcase as a starting point to tailor the tool to your workflow."
+  );
 }
 
 function normalizeQuoteSelection(selection) {
@@ -109,20 +182,24 @@ function scheduleDraftExpiry(expiresAt) {
   if (remaining <= 0) {
     try { localStorage.removeItem(storageKey); } catch {}
     quoteSelection = null;
+    appSelection = null;
     renderQuoteSelection();
+    renderAppSelection();
     return;
   }
   draftExpiryTimer = window.setTimeout(() => {
     try { localStorage.removeItem(storageKey); } catch {}
     quoteSelection = null;
+    appSelection = null;
     renderQuoteSelection();
+    renderAppSelection();
   }, remaining);
 }
 
 function saveDraft() {
   try {
     const savedAt = Date.now();
-    localStorage.setItem(storageKey, JSON.stringify({ version: 2, savedAt, submissionId, data: readData(), quoteSelection }));
+    localStorage.setItem(storageKey, JSON.stringify({ version: 2, savedAt, submissionId, data: readData(), quoteSelection, appSelection }));
     scheduleDraftExpiry(savedAt + draftLifetimeMs);
   } catch {}
 }
@@ -138,7 +215,9 @@ function restoreDraft() {
   scheduleDraftExpiry(saved.savedAt + draftLifetimeMs);
   if (/^[0-9a-f-]{36}$/i.test(saved.submissionId || "")) submissionId = saved.submissionId;
   quoteSelection = normalizeQuoteSelection(saved.quoteSelection);
+  appSelection = normalizeAppSelection(saved.appSelection);
   renderQuoteSelection();
+  renderAppSelection();
   Object.entries(saved.data).forEach(([key, value]) => {
     if (key === "needs") {
       value.forEach((item) => { const input = form.querySelector(`[name="needs"][value="${item}"]`); if (input) input.checked = true; });
@@ -190,11 +269,43 @@ function importQuoteSelection() {
       saveDraft();
     }
     url.searchParams.delete("quote");
-    history.replaceState(null, "", `${url.pathname}${url.hash}`);
+    history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
   } catch {
     url.searchParams.delete("quote");
-    history.replaceState(null, "", `${url.pathname}${url.hash}`);
+    history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
   }
+}
+
+function importAppSelection() {
+  const url = new URL(window.location.href);
+  const raw = url.searchParams.get("app");
+  if (!raw) return;
+
+  const slug = normalizeAppSelection(raw);
+  if (slug) {
+    appSelection = slug;
+    renderAppSelection();
+    const context = appContexts[slug];
+    context.needs.forEach((need) => {
+      const checkbox = form.querySelector(`input[name="needs"][value="${need}"]`);
+      if (checkbox) checkbox.checked = true;
+    });
+    const field = form.elements.namedItem("mustHave");
+    if (field) {
+      const prefixes = ["Referencia de aplicación:", "Application reference:"];
+      const note = `${t("apps.briefNotePrefix", "Referencia de aplicación:", "Application reference:")} ${getAppLabel(context)} — ${t(context.summaryKey, context.summaryEs, context.summaryEn)}`;
+      const lines = field.value
+        .split("\n")
+        .filter((line) => !prefixes.some((prefix) => line.trim().startsWith(prefix)));
+      const existingText = lines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+      const separator = existingText ? "\n\n" : "";
+      const available = Math.max(0, field.maxLength - existingText.length - separator.length);
+      field.value = `${existingText}${separator}${note.slice(0, available)}`;
+    }
+    saveDraft();
+  }
+  url.searchParams.delete("app");
+  history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
 }
 
 function showStep(index, focusHeading = true) {
@@ -315,7 +426,9 @@ clearDraftButton?.addEventListener("click", () => {
   window.clearTimeout(draftExpiryTimer);
   try { localStorage.removeItem(storageKey); } catch {}
   quoteSelection = null;
+  appSelection = null;
   renderQuoteSelection();
+  renderAppSelection();
   form.reset();
   submissionId = createSubmissionId();
   formChallenge = null;
@@ -324,6 +437,7 @@ clearDraftButton?.addEventListener("click", () => {
 });
 document.addEventListener("waika:locale-change", () => {
   renderQuoteSelection();
+  renderAppSelection();
   showStep(currentStep, false);
 });
 document.addEventListener("waika:currency-change", () => {
@@ -332,6 +446,7 @@ document.addEventListener("waika:currency-change", () => {
 });
 restoreDraft();
 importQuoteSelection();
+importAppSelection();
 showStep(0);
 getFormChallenge().catch(() => {});
 })();

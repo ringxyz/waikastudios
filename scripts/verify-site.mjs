@@ -10,7 +10,7 @@ const pages = [
   "index.html", "onboarding.html", "planes.html", "trabajos.html", "aplicaciones.html",
   "preguntas.html", "privacidad.html", "cookies.html", "terminos.html", "404.html"
 ];
-const indexablePages = new Set(["index.html", "planes.html", "trabajos.html", "preguntas.html"]);
+const indexablePages = new Set(["index.html", "planes.html", "trabajos.html", "aplicaciones.html", "preguntas.html"]);
 const cleanRoutes = new Map([
   ["/", "index.html"], ["/planes", "planes.html"], ["/trabajos", "trabajos.html"],
   ["/aplicaciones", "aplicaciones.html"], ["/preguntas", "preguntas.html"],

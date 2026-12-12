@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" fill="none" role="img" aria-label="CRM interno">
+  <rect width="960" height="600" fill="#141512"/>
+
+  <!-- Top Bar -->
+  <rect width="960" height="68" fill="#1C1E19"/>
+  <line x1="0" y1="68" x2="960" y2="68" stroke="#2B2E26" stroke-width="1.5"/>
+  <text x="36" y="40" fill="#F4F5EF" font-family="Manrope, Inter, Arial, sans-serif" font-size="18" font-weight="800">Pipeline de reformas</text>
+  <rect x="256" y="20" width="76" height="28" rx="14" fill="#2A311E"/>
+  <text x="294" y="39" fill="#C5D86D" font-family="Manrope, Inter, Arial, sans-serif" font-size="12" font-weight="700" text-anchor="middle">Todas</text>
+  <rect x="342" y="20" width="96" height="28" rx="14" fill="#22251E"/>
+  <text x="390" y="39" fill="#9BA388" font-family="Manrope, Inter, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="middle">En curso</text>
+  <rect x="448" y="20" width="114" height="28" rx="14" fill="#22251E"/>
+  <text x="505" y="39" fill="#9BA388" font-family="Manrope, Inter, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="middle">Presupuesto</text>
+  <rect x="742" y="16" width="182" height="36" rx="18" fill="#527500"/>
+  <text x="833" y="39" fill="#FFFFFF" font-family="Manrope, Inter, Arial, sans-serif" font-size="13" font-weight="700" text-anchor="middle">+ Nueva oportunidad</text>
+
+  <!-- Column 1: Visita técnica -->
+  <rect x="36" y="96" width="282" height="422" rx="16" fill="#1A1C17" stroke="#282B23" stroke-width="1.4"/>
+  <text x="56" y="128" fill="#C5D86D" font-family="Manrope, Inter, Arial, sans-serif" font-size="13" font-weight="800" letter-spacing="1">VISITA TÉCNICA</text>
+  <rect x="270" y="110" width="30" height="24" rx="12" fill="#262B1E"/>
+  <text x="285" y="127" fill="#C5D86D" font-family="Manrope, Inter, Arial, sans-serif" font-size="12" font-weight="800" text-anchor="middle">4</text>
+
+  <!-- Card 1A -->
+  <rect x="52" y="148" width="250" height="134" rx="12" fill="#22251E" stroke="#31362B" stroke-width="1.2"/>
+  <rect x="68" y="164" width="84" height="22" rx="11" fill="#2B331F"/>
+  <text x="110" y="179" fill="#9BD22D" font-family="Manrope, Inter, Arial, sans-serif" font-size="11" font-weight="700" text-anchor="middle">REF. #204</text>
+  <text x="68" y="212" fill="#F4F5EF" font-family="Manrope, Inter, Arial, sans-serif" font-size="16" font-weight="700">Reforma de cocina</text>
+  <text x="68" y="235" fill="#9BA388" font-family="Manrope, Inter, Arial, sans-serif" font-size="13" font-weight="500">Medición inicial · 18 m²</text>
+  <line x1="68" y1="250" x2="286" y2="250" stroke="#2F332A" stroke-width="1"/>
+  <text x="68" y="270" fill="#B8BDB0" font-family="Manrope, Inter, Arial, sans-serif" font-size="12" font-weight="600">Mar · 10:30</text>
+  <text x="286" y="270" fill="#C5D86D" font-family="Manrope, Inter, Arial, sans-serif" font-size="12" font-weight="700" text-anchor="end">Equipo A</text>
+
+  <!-- Card 1B -->
+  <rect x="52" y="298" width="250" height="134" rx="12" fill="#22251E" stroke="#31362B" stroke-width="1.2"/>
+  <rect x="68" y="314" width="84" height="22" rx="11" fill="#2B331F"/>
+  <text x="110" y="329" fill="#9BD22D" font-family="Manrope, Inter, Arial, sans-serif" font-size="11" font-weight="700" text-anchor="middle">REF. #209</text>
+  <text x="68" y="362" fill="#F4F5EF" font-family="Manrope, Inter, Arial, sans-serif" font-size="16" font-weight="700">Baño principal</text>
+  <text x="68" y="385" fill="#9BA388" font-family="Manrope, Inter, Arial, sans-serif" font-size="13" font-weight="500">Revisión fontanería</text>
+  <line x1="68" y1="400" x2="286" y2="400" stroke="#2F332A" stroke-width="1"/>
+  <text x="68" y="420" fill="#B8BDB0" font-family="Manrope, Inter, Arial, sans-serif" font-size="12" font-weight="600">Jue · 16:00</text>
+  <text x="286" y="420" fill="#9BA388" font-family="Manrope, Inter, Arial, sans-serif" font-size="12" font-weight="700" text-anchor="end">Equipo B</text>
+
+  <!-- Column 2: Presupuesto enviado -->
+  <rect x="339" y="96" width="282" height="422" rx="16" fill="#1A1C17" stroke="#282B23" stroke-width="1.4"/>
+  <text x="359" y="128" fill="#E3B34C" font-family="Manrope, Inter, Arial, sans-serif" font-size="13" font-weight="800" letter-spacing="1">PRESUPUESTO</text>
+  <rect x="573" y="110" width="30" height="24" rx="12" fill="#2E291D"/>
+  <text x="588" y="127" fill="#E3B34C" font-family="Manrope, Inter, Arial, sans-serif" font-size="12" font-weight="800" text-anchor="middle">6</text>
+
+  <!-- Card 2A -->
+  <rect x="355" y="148" width="250" height="134" rx="12" fill="#22251E" stroke="#4D5C32" stroke-width="1.5"/>
+  <rect x="371" y="164" width="84" height="22" rx="11" fill="#302B1E"/>
+  <text x="413" y="179" fill="#E3B34C" font-family="Manrope, Inter, Arial, sans-serif" font-size="11" font-weight="700" text-anchor="middle">REF. #198</text>
+  <text x="371" y="212" fill="#F4F5EF" font-family="Manrope, Inter, Arial, sans-serif" font-size="16" font-weight="700">Instalación eléctrica</text>
+  <text x="371" y="235" fill="#9BA388" font-family="Manrope, Inter, Arial, sans-serif" font-size="13" font-weight="500">Rev. 2 enviada · seguimiento</text>
+  <line x1="371" y1="250" x2="589" y2="250" stroke="#2F332A" stroke-width="1"/>
+  <text x="371" y="270" fill="#F4F5EF" font-family="Manrope, Inter, Arial, sans-serif" font-size="13" font-weight="800">8.400 €</text>
+  <text x="589" y="270" fill="#9BD22D" font-family="Manrope, Inter, Arial, sans-serif" font-size="12" font-weight="700" text-anchor="end">Seguimiento hoy</text>
+
+  <!-- Card 2B -->
+  <rect x="355" y="298" width="250" height="134" rx="12" fill="#22251E" stroke="#31362B" stroke-width="1.2"/>
+  <rect x="371" y="314" width="84" height="22" rx="11" fill="#302B1E"/>
+  <text x="413" y="329" fill="#E3B34C" font-family="Manrope, Inter, Arial, sans-serif" font-size="11" font-weight="700" text-anchor="middle">REF. #195</text>
+  <text x="371" y="362" fill="#F4F5EF" font-family="Manrope, Inter, Arial, sans-serif" font-size="16" font-weight="700">Local comercial</text>
+  <text x="371" y="385" fill="#9BA388" font-family="Manrope, Inter, Arial, sans-serif" font-size="13" font-weight="500">Partidas de carpintería</text>
+  <line x1="371" y1="400" x2="589" y2="400" stroke="#2F332A" stroke-width="1"/>
+  <text x="371" y="420" fill="#F4F5EF" font-family="Manrope, Inter, Arial, sans-serif" font-size="13" font-weight="800">19.200 €</text>
+  <text x="589" y="420" fill="#9BA388" font-family="Manrope, Inter, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="end">Hace 2 días</text>
+
+  <!-- Column 3: En obra -->
+  <rect x="642" y="96" width="282" height="422" rx="16" fill="#1A1C17" stroke="#282B23" stroke-width="1.4"/>
+  <text x="662" y="128" fill="#9BD22D" font-family="Manrope, Inter, Arial, sans-serif" font-size="13" font-weight="800" letter-spacing="1">EN OBRA</text>
+  <rect x="876" y="110" width="30" height="24" rx="12" fill="#262B1E"/>
+  <text x="891" y="127" fill="#9BD22D" font-family="Manrope, Inter, Arial, sans-serif" font-size="12" font-weight="800" text-anchor="middle">4</text>
+
+  <!-- Card 3A -->
+  <rect x="658" y="148" width="250" height="156" rx="12" fill="#22251E" stroke="#31362B" stroke-width="1.2"/>
+  <rect x="674" y="164" width="84" height="22" rx="11" fill="#242E1B"/>
+  <text x="716" y="179" fill="#9BD22D" font-family="Manrope, Inter, Arial, sans-serif" font-size="11" font-weight="700" text-anchor="middle">REF. #191</text>
+  <text x="674" y="212" fill="#F4F5EF" font-family="Manrope, Inter, Arial, sans-serif" font-size="16" font-weight="700">Reforma integral</text>
+  <text x="674" y="235" fill="#9BA388" font-family="Manrope, Inter, Arial, sans-serif" font-size="13" font-weight="500">Fase 3 · Revestimientos</text>
+  <rect x="674" y="254" width="218" height="8" rx="4" fill="#171914"/>
+  <rect x="674" y="254" width="156" height="8" rx="4" fill="#9BD22D"/>
+  <text x="674" y="286" fill="#C5D86D" font-family="Manrope, Inter, Arial, sans-serif" font-size="12" font-weight="700">72% completado</text>
+  <text x="892" y="286" fill="#9BA388" font-family="Manrope, Inter, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="end">Sin incidencias</text>
+
+  <!-- Card 3B -->
+  <rect x="658" y="320" width="250" height="112" rx="12" fill="#22251E" stroke="#31362B" stroke-width="1.2"/>
+  <rect x="674" y="336" width="84" height="22" rx="11" fill="#242E1B"/>
+  <text x="716" y="351" fill="#9BD22D" font-family="Manrope, Inter, Arial, sans-serif" font-size="11" font-weight="700" text-anchor="middle">REF. #186</text>
+  <text x="674" y="384" fill="#F4F5EF" font-family="Manrope, Inter, Arial, sans-serif" font-size="16" font-weight="700">Cocina y terraza</text>
+  <text x="674" y="410" fill="#C5D86D" font-family="Manrope, Inter, Arial, sans-serif" font-size="12" font-weight="700">Entrega prevista · Viernes</text>
+
+  <!-- Bottom Status Strip -->
+  <rect x="36" y="536" width="888" height="40" rx="10" fill="#1C1E19" stroke="#2B2E26" stroke-width="1.2"/>
+  <circle cx="58" cy="556" r="4.5" fill="#9BD22D"/>
+  <text x="72" y="561" fill="#D6D8CE" font-family="Manrope, Inter, Arial, sans-serif" font-size="13" font-weight="600">14 oportunidades activas · 3 visitas programadas esta semana</text>
+  <text x="904" y="561" fill="#8A917D" font-family="Manrope, Inter, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="end">Datos de ejemplo</text>
+</svg>

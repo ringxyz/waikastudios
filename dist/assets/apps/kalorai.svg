@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" fill="none" role="img" aria-label="Kalorai">
+  <rect width="960" height="600" fill="#141512"/>
+
+  <!-- Header -->
+  <text x="52" y="66" fill="#8A917D" font-family="Manrope, Inter, Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="1.6">RESUMEN DIARIO</text>
+  <text x="52" y="106" fill="#F4F5EF" font-family="Manrope, Inter, Arial, sans-serif" font-size="28" font-weight="800">Hoy · 1.840 / 2.200 kcal</text>
+  <rect x="752" y="64" width="156" height="40" rx="20" fill="#24291C" stroke="#364026" stroke-width="1.2"/>
+  <circle cx="776" cy="84" r="5" fill="#9BD22D"/>
+  <text x="840" y="89" fill="#C5D86D" font-family="Manrope, Inter, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle">En objetivo</text>
+  <line x1="52" y1="136" x2="908" y2="136" stroke="#2B2E26" stroke-width="1.5"/>
+
+  <!-- Logged Meal Card -->
+  <rect x="52" y="166" width="856" height="148" rx="18" fill="#1C1E19" stroke="#2B2E26" stroke-width="1.5"/>
+  <!-- Bowl Illustration -->
+  <rect x="78" y="190" width="100" height="100" rx="16" fill="#23261D" stroke="#32372A" stroke-width="1.5"/>
+  <circle cx="128" cy="242" r="34" fill="#181A14" stroke="#4D573A" stroke-width="2"/>
+  <circle cx="116" cy="232" r="11" fill="#527500"/>
+  <circle cx="126" cy="224" r="9" fill="#6F8A08"/>
+  <rect x="128" y="227" width="22" height="16" rx="6" fill="#D97757"/>
+  <path d="M108 248c0-7 5.6-12.5 12.5-12.5 3.5 0 6.5 2.8 6.5 6.3 0 7-5.6 12.5-12.5 12.5-3.5 0-6.5-2.8-6.5-6.3Z" fill="#9BD22D"/>
+  <circle cx="136" cy="252" r="8" fill="#D6C28F"/>
+  <circle cx="145" cy="247" r="5" fill="#C4AE76"/>
+
+  <text x="206" y="216" fill="#9BD22D" font-family="Manrope, Inter, Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="1.2">ALMUERZO REGISTRADO</text>
+  <text x="878" y="216" fill="#F4F5EF" font-family="Manrope, Inter, Arial, sans-serif" font-size="20" font-weight="800" text-anchor="end">620 kcal</text>
+  <text x="206" y="250" fill="#F4F5EF" font-family="Manrope, Inter, Arial, sans-serif" font-size="23" font-weight="700">Bowl de salmón, aguacate y quinoa</text>
+  <text x="206" y="280" fill="#8A917D" font-family="Manrope, Inter, Arial, sans-serif" font-size="16" font-weight="500">38g Proteína · 48g Carbs · 24g Grasas</text>
+
+  <!-- Macronutrient Cards -->
+  <!-- Proteínas -->
+  <rect x="52" y="340" width="270" height="106" rx="16" fill="#1C1E19" stroke="#2B2E26" stroke-width="1.5"/>
+  <text x="76" y="378" fill="#B8BDB0" font-family="Manrope, Inter, Arial, sans-serif" font-size="16" font-weight="600">Proteínas</text>
+  <text x="298" y="378" fill="#F4F5EF" font-family="Manrope, Inter, Arial, sans-serif" font-size="17" font-weight="800" text-anchor="end">112 / 140g</text>
+  <rect x="76" y="404" width="222" height="12" rx="6" fill="#252820"/>
+  <rect x="76" y="404" width="178" height="12" rx="6" fill="#9BD22D"/>
+
+  <!-- Carbohidratos -->
+  <rect x="345" y="340" width="270" height="106" rx="16" fill="#1C1E19" stroke="#2B2E26" stroke-width="1.5"/>
+  <text x="369" y="378" fill="#B8BDB0" font-family="Manrope, Inter, Arial, sans-serif" font-size="16" font-weight="600">Carbohidratos</text>
+  <text x="591" y="378" fill="#F4F5EF" font-family="Manrope, Inter, Arial, sans-serif" font-size="17" font-weight="800" text-anchor="end">195 / 240g</text>
+  <rect x="369" y="404" width="222" height="12" rx="6" fill="#252820"/>
+  <rect x="369" y="404" width="180" height="12" rx="6" fill="#C5D86D"/>
+
+  <!-- Grasas -->
+  <rect x="638" y="340" width="270" height="106" rx="16" fill="#1C1E19" stroke="#2B2E26" stroke-width="1.5"/>
+  <text x="662" y="378" fill="#B8BDB0" font-family="Manrope, Inter, Arial, sans-serif" font-size="16" font-weight="600">Grasas</text>
+  <text x="884" y="378" fill="#F4F5EF" font-family="Manrope, Inter, Arial, sans-serif" font-size="17" font-weight="800" text-anchor="end">54 / 70g</text>
+  <rect x="662" y="404" width="222" height="12" rx="6" fill="#252820"/>
+  <rect x="662" y="404" width="171" height="12" rx="6" fill="#D9A05B"/>
+
+  <!-- Next Meal Suggestion -->
+  <rect x="52" y="472" width="856" height="84" rx="16" fill="#1A1D15" stroke="#2C3123" stroke-width="1.5"/>
+  <rect x="74" y="492" width="44" height="44" rx="12" fill="#272D1D"/>
+  <text x="96" y="522" fill="#C5D86D" font-family="Manrope, Inter, Arial, sans-serif" font-size="24" font-weight="800" text-anchor="middle">+</text>
+  <text x="138" y="506" fill="#8A917D" font-family="Manrope, Inter, Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="1.2">SIGUIENTE COMIDA SUGERIDA</text>
+  <text x="138" y="534" fill="#E5E8DC" font-family="Manrope, Inter, Arial, sans-serif" font-size="19" font-weight="600">Pechuga a la plancha con espárragos y boniato</text>
+  <text x="880" y="521" fill="#C5D86D" font-family="Manrope, Inter, Arial, sans-serif" font-size="19" font-weight="800" text-anchor="end">460 kcal</text>
+</svg>
