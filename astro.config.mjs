@@ -1,3 +1,4 @@
+import './scripts/preparar-satoshi.mjs';
 import { createHash } from 'node:crypto';
 import { cp, readFile, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -19,12 +20,13 @@ const pages = new Set(['index', 'trabajos', 'aplicaciones', 'planes', 'onboardin
 const versionDe = source => createHash('sha256').update(source).digest('hex').slice(0, 12);
 
 async function publicStyles() {
-  const [base, interactions, settings] = await Promise.all([
+  const [base, interactions, showcase, settings] = await Promise.all([
     readFile(join(templates, 'styles.css'), 'utf8'),
     readFile(join(templates, '../styles/interaccion.css'), 'utf8'),
+    readFile(join(templates, '../styles/escaparate.css'), 'utf8'),
     readFile(themeFile, 'utf8'),
   ]);
-  return [base, interactions, generarEstilosWeb(JSON.parse(settings))].map(part => part.trimEnd()).join('\n') + '\n';
+  return [base, interactions, showcase, generarEstilosWeb(JSON.parse(settings))].map(part => part.trimEnd()).join('\n') + '\n';
 }
 
 const existingSite = {
@@ -94,7 +96,13 @@ export default defineConfig({
               let type, body;
               if (legacyPage) {
                 const file = slug + '.html';
-                body = await editarPagina(await readFile(join(templates, file), 'utf8'), file, await leerContenido());
+                const datos = await leerContenido();
+                // Compare both designs locally without modifying the saved Keystatic choice.
+                const muestra = url.searchParams.get('portada');
+                if (slug === 'index' && ['texto','proyectos'].includes(muestra)) {
+                  datos.distribucion = { ...datos.distribucion, estiloCabecera: muestra };
+                }
+                body = await editarPagina(await readFile(join(templates, file), 'utf8'), file, datos);
                 type = 'text/html';
               } else if (url.pathname === '/site-ui.js') {
                 body = await scriptConTextos((await leerTextos()).textos);
