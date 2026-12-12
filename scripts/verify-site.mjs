@@ -52,8 +52,8 @@ for (const page of pages) {
       if (!copyKeys.has(key) && !localizedText) fail(`missing translation key "${key}"`);
     }
   }
-  for (const [, value] of html.matchAll(/\b(?:src|href)="([^"]+)"/g)) {
-    if (/^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(value)) continue;
+  const checkLocalRef = async (value, { checkHash = false } = {}) => {
+    if (/^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(value)) return;
     const url = new URL(value, "https://site.invalid/" + page);
     const pathname = decodeURIComponent(url.pathname);
     const cleanPath = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
@@ -61,15 +61,28 @@ for (const page of pages) {
     const targetPath = normalize(join(publicRoot, targetName));
     if (targetPath !== publicRoot && !targetPath.startsWith(`${publicRoot}${sep}`)) {
       fail(`unsafe local reference: ${value}`);
-      continue;
+      return;
     }
     if (!(await exists(targetPath))) {
       fail(`missing local asset or route: ${value}`);
-      continue;
+      return;
     }
-    if (url.hash && (targetName === page || targetName === cleanRoutes.get(new URL("https://site.invalid/" + page).pathname))) {
+    if (checkHash && url.hash && (targetName === page || targetName === cleanRoutes.get(new URL("https://site.invalid/" + page).pathname))) {
       const fragment = decodeURIComponent(url.hash.slice(1));
       if (fragment && !idsSet.has(fragment)) fail(`missing in-page target #${fragment}`);
+    }
+  };
+  for (const [, attr, value] of html.matchAll(/\b(src|href|data-src)="([^"]+)"/g)) {
+    await checkLocalRef(value, { checkHash: attr === "src" || attr === "href" });
+  }
+  for (const [, attr, value] of html.matchAll(/\b(srcset|data-srcset)="([^"]+)"/g)) {
+    for (const candidate of value.split(",")) {
+      const urlPart = candidate.trim().split(/\s+/)[0];
+      if (!urlPart) {
+        fail(`empty candidate in ${attr}`);
+        continue;
+      }
+      await checkLocalRef(urlPart);
     }
   }
   for (const [, tag] of html.matchAll(/<a\b([^>]*)>/gi)) {
