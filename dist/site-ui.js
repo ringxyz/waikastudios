@@ -696,8 +696,8 @@ function applyLocale(locale) {
 function initBrandStrips() {
   const locale = () => document.documentElement.lang === "en" ? "en" : "es";
   const paymentMarks = [
-    ["PayPal", "paypal", "#003087"], ["USDT", "tether", "#26a17b"], ["Zelle", "zelle", "#6d1ed4"],
-    ["Mony", "mony", "#ffffff"], ["Zinli", "zinli", "#a9e35b"]
+    ["PayPal", "paypal", "#003087", true], ["USDT", "tether", "#26a17b", true], ["Zelle", "zelle", "#6d1ed4", true],
+    ["Mony", "mony", "#ffd28a", false], ["Zinli", "zinli", "#a9e35b", false]
   ];
   document.querySelectorAll("footer").forEach((footer) => {
     if (footer.querySelector(".footer-payments")) return;
@@ -709,27 +709,34 @@ function initBrandStrips() {
     label.textContent = waikaText("footer.paymentMethods", locale());
     const list = document.createElement("ul");
     list.className = "payment-marks";
-    paymentMarks.forEach(([name, brand, color]) => {
+    paymentMarks.forEach(([name, brand, color, hasIcon]) => {
       const item = document.createElement("li");
       item.className = `payment-mark payment-mark--${brand}`;
-      const logo = document.createElement("img");
-      logo.className = "payment-mark-logo";
-      logo.src = `/assets/logos/${brand}.svg`;
-      logo.alt = "";
-      logo.width = 112;
-      logo.height = 32;
-      logo.loading = "lazy";
-      logo.decoding = "async";
-      logo.style.setProperty("--payment-brand", color);
-      logo.setAttribute("aria-hidden", "true");
+      item.style.setProperty("--payment-brand", color);
       const wordmark = document.createElement("span");
       wordmark.className = "payment-mark-name";
       wordmark.textContent = name;
-      logo.addEventListener("error", () => {
-        logo.remove();
-        item.classList.add("is-logo-fallback");
-      }, { once: true });
-      item.append(logo, wordmark);
+      if (hasIcon) {
+        const logo = document.createElement("img");
+        logo.className = "payment-mark-logo";
+        logo.src = `/assets/logos/${brand}.svg`;
+        logo.alt = "";
+        logo.width = 18;
+        logo.height = 18;
+        logo.loading = "lazy";
+        logo.decoding = "async";
+        logo.setAttribute("aria-hidden", "true");
+        logo.addEventListener("error", () => {
+          logo.remove();
+          item.classList.add("is-logo-fallback");
+        }, { once: true });
+        item.append(logo, wordmark);
+      } else {
+        const dot = document.createElement("span");
+        dot.className = "payment-mark-dot";
+        dot.setAttribute("aria-hidden", "true");
+        item.append(dot, wordmark);
+      }
       list.append(item);
     });
     section.append(label, list);
