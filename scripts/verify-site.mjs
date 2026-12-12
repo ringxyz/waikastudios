@@ -110,6 +110,11 @@ function validateCookieButton(fail, section, fragment) {
 for (const page of pages) {
   const html = files.get(page);
   const fail = (message) => errors.push(`${page}: ${message}`);
+  for (const el of elementos(parse(html))) {
+    if (el.tagName === "link" && atributo(el, "rel")?.toLowerCase().split(/\s+/).includes("manifest")) {
+      fail("the public website must not link an installable app manifest");
+    }
+  }
   if (!/<title>[^<]+<\/title>/i.test(html)) fail("missing title");
   if (!/<meta\s+name="description"\s+content="[^"]+"/i.test(html)) fail("missing meta description");
   if (!/<h1\b/i.test(html)) fail("missing primary heading");
