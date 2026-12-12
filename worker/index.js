@@ -37,7 +37,12 @@ const FIELD_LIMITS = {
   Notas_visuales: 2000,
   Timing: 1000,
   Consentimiento: 8,
-  Origen: 500
+  Origen: 500,
+  Presupuesto_resumen: 600,
+  Presupuesto_paginas: 16,
+  Presupuesto_funciones: 400,
+  Presupuesto_estimacion: 64,
+  Presupuesto_divisa: 8
 };
 
 const CONTENT_SECURITY_POLICY = [

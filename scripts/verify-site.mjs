@@ -113,8 +113,8 @@ if (!/noindex/i.test(notFoundPage) || !/notFound\.title/.test(browserSources.get
 }
 const onboardingPage = files.get("onboarding.html");
 if (!/id="back-button"[^>]*\bhidden\b/.test(onboardingPage)) errors.push("onboarding.html: back button should be hidden until the first step initializes");
-if (!browserSources.get("onboarding.js").includes("function createSubmissionId()") || !browserSources.get("onboarding.js").includes("lines.splice(markerIndex, 4)")) {
-  errors.push("onboarding.js: quote refresh must replace an earlier saved quote and tolerate browsers without randomUUID");
+if (!browserSources.get("onboarding.js").includes("function createSubmissionId()") || !browserSources.get("onboarding.js").includes("Presupuesto_resumen") || browserSources.get("onboarding.js").includes("lines.splice(")) {
+  errors.push("onboarding.js: structured quote fields must be decoupled from mustHave and tolerate browsers without randomUUID");
 }
 if (!onboardingPage.includes('id="briefing-quote"') || !browserSources.get("onboarding.js").includes("renderQuoteSelection()")) {
   errors.push("onboarding: quote-builder estimate must be visible and recalculated when the briefing opens");

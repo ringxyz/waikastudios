@@ -142,7 +142,8 @@ const waikaCopy = {
   "quote.weeklyCopy": { es: "Puesta en marcha para preparar y enviar contenido semanal.", en: "Setup to prepare and send weekly content." },
   "quote.summaryKicker": { es: "Estimación inicial", en: "Initial estimate" },
   "quote.summaryTitle": { es: "Tu web", en: "Your website" },
-  "quote.summaryCaption": { es: "Presupuesto orientativo · USD", en: "Indicative estimate · USD" },
+  "quote.summaryCaption": { es: "Presupuesto orientativo · {currency}", en: "Indicative estimate · {currency}" },
+  "quote.currencyPolicy": { es: "Precios orientativos en EUR y USD (paridad 1:1 de referencia); el importe final y la divisa se confirman en la propuesta.", en: "Indicative pricing in EUR and USD (1:1 reference parity); final amount and currency are confirmed in the proposal." },
   "quote.guarantee": { es: "La garantía del 50% corresponde a la landing base de $250 en 24-48 horas laborables, si se cumplen las condiciones. No cubre extras.", en: "The 50% guarantee applies to the $250 base landing page within 24-48 business hours, subject to the terms. Extras are not covered." },
   "quote.noGuarantee": { es: "La garantía de 24-48 horas y devolución del 50% se ofrece solo para una landing page; no aplica a webs multipágina.", en: "The 24-48 hour, 50% refund guarantee is for a landing page only; it does not apply to multi-page websites." },
   "quote.continue": { es: "Continuar con el briefing", en: "Continue to the project brief" },
@@ -167,7 +168,11 @@ const waikaCopy = {
   "quote.briefNoExtras": { es: "Sin extras seleccionados", en: "No extras selected" },
   "quote.briefEstimate": { es: "Estimación orientativa", en: "Indicative estimate" },
   "quote.briefKicker": { es: "Tu selección del presupuestador", en: "Your quote-builder selection" },
+  "quote.briefMeta": { es: "Se enviará adjunto de forma estructurada, separado de tus notas.", en: "Attached as structured data, separate from your notes." },
+  "quote.briefCurrency": { es: "{currency} · tarifa orientativa", en: "{currency} · indicative rate" },
   "quote.briefCaption": { es: "Estimación orientativa; confirmaremos el alcance antes de preparar la propuesta.", en: "Indicative estimate; we will confirm the scope before preparing your proposal." },
+  "quote.briefEdit": { es: "Editar presupuesto ↗", en: "Edit quote ↗" },
+  "quote.briefRemove": { es: "Quitar estimación", en: "Remove estimate" },
   "notFound.label": { es: "404 · Enlace sin destino", en: "404 · No destination" },
   "notFound.title": { es: "Este camino no existe.", en: "This path does not exist." },
   "notFound.copy": { es: "La dirección puede haber cambiado. Volvamos a una página que sí te acerque a tu próximo proyecto.", en: "This address may have changed. Let's get you back to a page that can move your next project forward." },
@@ -248,7 +253,7 @@ const waikaCopy = {
   "dock.topShort": { es: "Arriba", en: "Top" },
   "dock.chatPrompt": { es: "Hola, estoy aquí para ayudarte", en: "Hi, I’m here to help" },
   "dock.currency": { es: "Cambiar divisa", en: "Change currency" },
-  "dock.currencyShort": { es: "USD", en: "USD" },
+  "dock.currencyShort": { es: "{currency}", en: "{currency}" },
   "chat.title": { es: "Asistente Waika", en: "Waika assistant" },
   "chat.close": { es: "Cerrar asistente", en: "Close assistant" },
   "chat.intro": { es: "Puedo orientarte sobre servicios, precios y cómo empezar. Si tu proyecto es específico, prepara el briefing.", en: "I can help with services, pricing and how to get started. For a project-specific proposal, start the briefing." },
@@ -305,21 +310,63 @@ const waikaCopy = {
   ,"onboarding.timingPlaceholder": { es: "Lanzamiento, campaña, evento, urgencia o ninguna fecha concreta...", en: "Launch, campaign, event, urgency or no specific date…" }
 };
 
+const WAIKA_CURRENCY_CONFIG = Object.freeze({
+  USD: Object.freeze({
+    code: "USD",
+    parity1to1: true,
+    amounts: Object.freeze({
+      250: 250, 350: 350, 180: 180, 140: 140, 100: 100, 90: 90, 75: 75, 55: 55, 45: 45
+    }),
+    quote: Object.freeze({
+      base: 250,
+      extraPage: 75,
+      addons: Object.freeze({ admin: 100, form: 45, chatbot: 180, onboarding: 90, signup: 55, weekly: 140 })
+    })
+  }),
+  EUR: Object.freeze({
+    code: "EUR",
+    parity1to1: true,
+    amounts: Object.freeze({
+      250: 250, 350: 350, 180: 180, 140: 140, 100: 100, 90: 90, 75: 75, 55: 55, 45: 45
+    }),
+    quote: Object.freeze({
+      base: 250,
+      extraPage: 75,
+      addons: Object.freeze({ admin: 100, form: 45, chatbot: 180, onboarding: 90, signup: 55, weekly: 140 })
+    })
+  })
+});
+
 let waikaCurrency = "USD";
+
+function normalizeCurrencyCode(code) {
+  return String(code || "").toUpperCase() === "EUR" ? "EUR" : "USD";
+}
+
+function getCurrencyConfig(code = waikaCurrency) {
+  return WAIKA_CURRENCY_CONFIG[normalizeCurrencyCode(code)];
+}
 
 function currencyLocale() {
   return document.documentElement.lang === "en" ? "en-US" : "es-ES";
 }
 
-function formatWaikaMoney(value) {
+function currencyAmount(baseAmount, code = waikaCurrency) {
+  const config = getCurrencyConfig(code);
+  return Object.hasOwn(config.amounts, baseAmount) ? config.amounts[baseAmount] : baseAmount;
+}
+
+function formatWaikaMoney(value, code = waikaCurrency) {
+  const activeCode = normalizeCurrencyCode(code);
   return new Intl.NumberFormat(currencyLocale(), {
-    style: "currency", currency: waikaCurrency, maximumFractionDigits: 0
+    style: "currency", currency: activeCode, maximumFractionDigits: 0
   }).format(value);
 }
 
 function formatCurrencyCopy(value) {
-  return value.replace(/\$(250|350|180|140|100|90|75|55|45)\b/g, (_, amount) => formatWaikaMoney(Number(amount)))
-    .replace(/\bUSD\b/g, waikaCurrency);
+  return value
+    .replace(/\$(250|350|180|140|100|90|75|55|45)\b/g, (_, amount) => formatWaikaMoney(currencyAmount(Number(amount), waikaCurrency), waikaCurrency))
+    .replace(/\{currency\}/g, waikaCurrency);
 }
 
 function waikaText(key, locale = document.documentElement.lang) {
@@ -328,7 +375,10 @@ function waikaText(key, locale = document.documentElement.lang) {
 }
 
 window.waikaMoney = formatWaikaMoney;
+window.waikaCurrencyAmount = currencyAmount;
+window.waikaQuotePricing = (code = waikaCurrency) => getCurrencyConfig(code).quote;
 window.waikaCurrency = () => waikaCurrency;
+window.waikaSetCurrency = setCurrency;
 
 function inferCurrency() {
   const language = String(navigator.language || "").toLowerCase();
@@ -339,12 +389,12 @@ function inferCurrency() {
 }
 
 function setCurrency(next, { persist = true } = {}) {
-  waikaCurrency = next === "EUR" ? "EUR" : "USD";
+  waikaCurrency = normalizeCurrencyCode(next);
   if (persist) {
     try { localStorage.setItem("waika-currency", waikaCurrency); } catch {}
   }
   document.documentElement.dataset.currency = waikaCurrency.toLowerCase();
-  const button = document.querySelector("[data-currency]");
+  const button = document.querySelector("button[data-currency]");
   if (button) {
     button.setAttribute("aria-label", waikaText("dock.currency"));
     button.title = waikaText("dock.currency");
@@ -361,7 +411,7 @@ function initCurrency() {
   let saved = null;
   try { saved = localStorage.getItem("waika-currency"); } catch {}
   setCurrency(saved === "EUR" || saved === "USD" ? saved : inferCurrency(), { persist: false });
-  document.querySelector("[data-currency]")?.addEventListener("click", () => setCurrency(waikaCurrency === "USD" ? "EUR" : "USD"));
+  document.querySelector("button[data-currency]")?.addEventListener("click", () => setCurrency(waikaCurrency === "USD" ? "EUR" : "USD"));
 }
 
 function addSharedControls() {
@@ -655,6 +705,11 @@ function applyLocale(locale) {
     if (languageLabel) languageLabel.textContent = next === "es" ? "EN" : "ES";
     else languageButton.textContent = next === "es" ? "EN" : "ES";
     languageButton.setAttribute("aria-label", waikaText("dock.language", next));
+  }
+  const currencyButton = document.querySelector("button[data-currency]");
+  if (currencyButton) {
+    currencyButton.setAttribute("aria-label", waikaText("dock.currency", next));
+    currencyButton.title = waikaText("dock.currency", next);
   }
   const dock = document.querySelector(".site-dock");
   const dockToggle = document.querySelector("[data-dock-toggle]");
@@ -1002,7 +1057,7 @@ function initDock() {
     window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   });
   document.querySelector("[data-language]")?.addEventListener("click", close);
-  document.querySelector("[data-currency]")?.addEventListener("click", close);
+  document.querySelector("button[data-currency]")?.addEventListener("click", close);
   document.querySelector("[data-chat-open]")?.addEventListener("click", close);
   document.addEventListener("pointerdown", (event) => {
     if (dock?.classList.contains("is-open") && !dock.contains(event.target)) close();

@@ -481,15 +481,26 @@ p { line-height: 1.55; }
 .briefing-intro h1 { max-width: 7ch; margin: 2.5rem 0 2rem; font-size: clamp(4rem, 7vw, 6rem); color: var(--ink); }
 .briefing-intro > p:not(.eyebrow) { max-width: 28rem; font-size: 1.1rem; line-height: 1.5; }
 .briefing-aside { display: flex; flex-direction: column; gap: .5rem; margin-top: 5rem; padding-top: 1rem; border-top: 1px solid var(--line); font: 500 11px var(--sans); text-transform: uppercase; letter-spacing: .06em; }
-.briefing-quote { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: .55rem 1rem; margin: 0 0 2rem; padding: 1rem 1.1rem; border: 1px solid rgba(255,255,255,.24); background: #20251a; }
+.briefing-quote { display: grid; gap: .9rem; margin: 0 0 2.25rem; padding: 1.25rem 1.35rem; border: 1px solid rgba(255,255,255,.14); background: #1b1e14; }
 .briefing-quote[hidden] { display: none; }
-.briefing-quote-kicker, .briefing-quote-caption { grid-column: 1 / -1; margin: 0; }
-.briefing-quote-kicker { color: var(--acid); font: 500 11px var(--sans); letter-spacing: .06em; text-transform: uppercase; }
-.briefing-quote-details { display: grid; gap: .4rem; min-width: 0; color: var(--paper); line-height: 1.45; }
-.briefing-quote-details strong { font-size: .95rem; }
-.briefing-quote-details span { color: rgba(255,255,255,.78); font-size: .86rem; overflow-wrap: anywhere; }
-.briefing-quote-total { color: var(--acid); font-size: clamp(1.6rem, 4vw, 2.35rem); font-weight: 800; line-height: 1; white-space: nowrap; }
-.briefing-quote-caption { color: rgba(255,255,255,.68); font-size: .8rem; line-height: 1.5; }
+.briefing-quote-kicker, .briefing-quote-meta, .briefing-quote-currency, .briefing-quote-caption, .briefing-quote-policy { margin: 0; }
+.briefing-quote-kicker { color: var(--acid); font: 600 10.5px var(--sans); letter-spacing: .12em; text-transform: uppercase; }
+.briefing-quote-main { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: .85rem 1.25rem; }
+.briefing-quote-details { display: grid; gap: .35rem; flex: 1 1 220px; min-width: 0; color: var(--paper); line-height: 1.42; }
+.briefing-quote-details strong { font-size: .95rem; font-weight: 700; color: var(--paper); }
+.briefing-quote-details span { color: rgba(242,245,234,.85); font-size: .84rem; overflow-wrap: anywhere; }
+.briefing-quote-meta { color: rgba(242,245,234,.55); font-size: .74rem; line-height: 1.4; padding-top: .15rem; }
+.briefing-quote-amount { text-align: right; flex: none; }
+.briefing-quote-total { display: block; color: var(--acid); font-size: clamp(1.75rem, 3.6vw, 2.2rem); font-weight: 800; line-height: 1; letter-spacing: -.02em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.briefing-quote-currency { margin-top: .35rem; color: rgba(242,245,234,.6); font: 500 10.5px var(--sans); letter-spacing: .04em; }
+.briefing-quote-notes { display: grid; gap: .35rem; }
+.briefing-quote-caption { color: rgba(242,245,234,.68); font-size: .76rem; line-height: 1.5; }
+.briefing-quote-policy { color: rgba(242,245,234,.52); font-size: .74rem; line-height: 1.5; }
+.briefing-quote-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1rem; padding-top: .85rem; border-top: 1px solid rgba(255,255,255,.12); }
+.briefing-quote-edit { color: rgba(242,245,234,.92); font-size: .78rem; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(242,245,234,.4); transition: color .15s ease, text-decoration-color .15s ease; }
+.briefing-quote-edit:hover, .briefing-quote-edit:focus-visible { color: var(--acid); text-decoration-color: var(--acid); }
+.briefing-quote-remove { padding: 0; border: 0; background: none; color: rgba(242,245,234,.58); font: 500 .78rem var(--sans); cursor: pointer; transition: color .15s ease; }
+.briefing-quote-remove:hover, .briefing-quote-remove:focus-visible { color: rgba(242,245,234,.9); }
 .briefing-form { align-self: start; min-width: 0; padding: clamp(1.2rem, 3vw, 3rem); background: var(--ink); color: var(--paper); }
 .form-trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .briefing-progress { margin-bottom: clamp(3rem, 7vw, 6rem); }
@@ -562,7 +573,8 @@ p { line-height: 1.55; }
 .quote-summary-kicker { margin: 0 0 .65rem; color: var(--acid); font: 500 11px var(--sans); letter-spacing: .08em; text-transform: uppercase; }
 .quote-summary h3 { margin: 0; color: var(--paper); font-size: clamp(1.6rem, 2.3vw, 2.2rem); line-height: 1.12; }
 .quote-total { display: block; margin: .5rem 0 0; color: var(--acid); font-size: clamp(3rem, 5.6vw, 5rem); font-weight: 800; line-height: 1.06; letter-spacing: -.025em; font-variant-numeric: tabular-nums; }
-.quote-summary-caption { margin: .3rem 0 1.4rem; color: rgba(255,255,255,.72); font: 500 11px var(--sans); letter-spacing: .04em; text-transform: uppercase; }
+.quote-summary-caption { margin: .3rem 0 .45rem; color: rgba(255,255,255,.72); font: 500 11px var(--sans); letter-spacing: .04em; text-transform: uppercase; }
+.quote-currency-policy { margin: 0 0 1.25rem; color: rgba(255,255,255,.62); font-size: .76rem; line-height: 1.5; }
 .quote-breakdown { display: grid; gap: .65rem; padding: 1rem 0; margin: 0; border-top: 1px solid rgba(255,255,255,.22); border-bottom: 1px solid rgba(255,255,255,.22); list-style: none; }
 .quote-breakdown li { display: flex; justify-content: space-between; gap: 1rem; color: rgba(255,255,255,.82); font-size: .88rem; line-height: 1.4; }
 .quote-breakdown li strong { flex: none; color: var(--paper); font-variant-numeric: tabular-nums; }
