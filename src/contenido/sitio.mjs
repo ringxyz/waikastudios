@@ -18,6 +18,7 @@ export async function leerTextos() {
   }));
   return {
     textos: Object.assign({}, ...paginas.map(pagina => pagina.textos)),
+    cabecera: paginas.find(pagina => pagina.id === 'inicio').datos.proyectosCabecera,
     destacados: paginas.find(pagina => pagina.id === 'inicio').datos.proyectosDestacados,
   };
 }
