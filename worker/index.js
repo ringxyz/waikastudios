@@ -21,6 +21,14 @@ const REQUIRED_FIELDS = [
   "name", "email", "Proyecto", "Negocio", "Audiencia", "Objetivo",
   "Resultado_esperado", "Imprescindible", "Secciones", "Materiales"
 ];
+const QUICK_REQUIRED_FIELDS = ["name", "email"];
+const QUICK_FALLBACK = "No indicado (consulta rápida)";
+const OPTIONAL_FULL_FALLBACKS = {
+  Necesidades: "No indicadas",
+  Referencias: "No indicadas",
+  Notas_visuales: "No indicadas",
+  Timing: "No indicado"
+};
 const FIELD_LIMITS = {
   name: 120,
   email: 254,
@@ -323,11 +331,31 @@ async function handleBriefing(request, env) {
   }
   const challenge = await validChallenge(body.formChallenge, env);
 
+  const mode = clean(body.mode, 16) === "quick" ? "quick" : "full";
   const fields = {};
   for (const [key, maxLength] of Object.entries(FIELD_LIMITS)) fields[key] = clean(body[key], maxLength);
-  const missing = REQUIRED_FIELDS.find((key) => !fields[key]);
-  if (missing || !validEmail(fields.email) || fields.Consentimiento !== "Sí") {
-    return json({ success: false, message: apiMessage(request, "Faltan datos obligatorios o el correo no es válido.", "Required information is missing or the email address is invalid.") }, 400);
+
+  if (mode === "quick") {
+    const summary = fields.Negocio || fields.Proyecto;
+    const missingQuick = QUICK_REQUIRED_FIELDS.find((key) => !fields[key]) || !summary;
+    if (missingQuick || !validEmail(fields.email) || fields.Consentimiento !== "Sí") {
+      return json({ success: false, message: apiMessage(request, "Faltan datos obligatorios o el correo no es válido.", "Required information is missing or the email address is invalid.") }, 400);
+    }
+    if (!fields.Proyecto) fields.Proyecto = summary.replace(/[\r\n]+/g, " ").slice(0, FIELD_LIMITS.Proyecto);
+    if (!fields.Negocio) fields.Negocio = summary.slice(0, FIELD_LIMITS.Negocio);
+    for (const [key, maxLength] of Object.entries(FIELD_LIMITS)) {
+      if (!fields[key] && key !== "Origen" && key !== "Consentimiento") {
+        fields[key] = QUICK_FALLBACK.slice(0, maxLength);
+      }
+    }
+  } else {
+    const missing = REQUIRED_FIELDS.find((key) => !fields[key]);
+    if (missing || !validEmail(fields.email) || fields.Consentimiento !== "Sí") {
+      return json({ success: false, message: apiMessage(request, "Faltan datos obligatorios o el correo no es válido.", "Required information is missing or the email address is invalid.") }, 400);
+    }
+    for (const [key, fallback] of Object.entries(OPTIONAL_FULL_FALLBACKS)) {
+      if (!fields[key]) fields[key] = fallback;
+    }
   }
 
   fields.Proyecto = fields.Proyecto.replace(/[\r\n]+/g, " ");

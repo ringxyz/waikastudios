@@ -1,6 +1,11 @@
 (() => {
 const form = document.querySelector("#briefing-form");
-const steps = [...document.querySelectorAll(".briefing-step")];
+const modeSwitch = document.querySelector(".briefing-mode-switch");
+const modeTabs = [...document.querySelectorAll(".briefing-mode-tab")];
+const quickStep = document.querySelector("#quick-step");
+const fullPanel = document.querySelector("#full-steps-panel");
+const steps = [...document.querySelectorAll(".briefing-full-step")];
+const stepTabs = [...document.querySelectorAll(".briefing-step-tab")];
 const backButton = document.querySelector("#back-button");
 const nextButton = document.querySelector("#next-button");
 const progressBar = document.querySelector("#progress-bar");
@@ -9,7 +14,7 @@ const progressPercent = document.querySelector("#progress-percent");
 const status = document.querySelector("#briefing-status");
 const progress = document.querySelector(".briefing-progress");
 const actions = document.querySelector(".briefing-actions");
-const saveNote = document.querySelector(".briefing-save");
+const metaRow = document.querySelector(".briefing-meta");
 const clearDraftButton = document.querySelector("#clear-draft");
 const quoteCard = document.querySelector("#briefing-quote");
 const quotePagesLabel = document.querySelector("#briefing-quote-pages");
@@ -25,11 +30,17 @@ const quoteAddonNames = Object.freeze({
   admin: "quote.addon.admin", form: "quote.addon.form", chatbot: "quote.addon.chatbot",
   onboarding: "quote.addon.onboarding", signup: "quote.addon.signup", weekly: "quote.addon.weekly"
 });
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+let activeMode = "quick";
 let currentStep = 0;
+let maxVisitedStep = 0;
 let formChallenge = null;
 let submissionId = createSubmissionId();
 let quoteSelection = null;
 let draftExpiryTimer;
+let clearConfirmPending = false;
+let clearConfirmTimer;
 
 function createSubmissionId() {
   if (window.crypto?.randomUUID) return window.crypto.randomUUID();
@@ -41,6 +52,51 @@ function createSubmissionId() {
 
 function t(key, spanish, english) {
   return window.waikaTranslate?.(key) || (document.documentElement.lang === "en" ? english : spanish);
+}
+
+function isValidEmail(value) {
+  const trimmed = String(value || "").trim();
+  return trimmed.length <= 254 && emailPattern.test(trimmed);
+}
+
+function fieldByName(name) {
+  return form.elements.namedItem(name);
+}
+
+function syncSharedField(sourceName) {
+  const pairs = [
+    ["quickName", "name", (val) => val],
+    ["quickEmail", "email", (val) => val],
+    ["quickProject", "project", (val) => val.slice(0, 180)],
+    ["quickConsent", "consent", (val) => val]
+  ];
+  for (const [quickName, fullName, toFull] of pairs) {
+    const quickField = fieldByName(quickName);
+    const fullField = fieldByName(fullName);
+    if (!quickField || !fullField) continue;
+    if (sourceName === quickName) {
+      if (quickField.type === "checkbox") fullField.checked = quickField.checked;
+      else fullField.value = toFull(quickField.value);
+    } else if (sourceName === fullName) {
+      if (fullField.type === "checkbox") quickField.checked = fullField.checked;
+      else quickField.value = fullField.value;
+    }
+  }
+}
+
+function syncAllSharedFields(direction) {
+  const keys = direction === "toFull"
+    ? ["quickName", "quickEmail", "quickProject", "quickConsent"]
+    : ["name", "email", "project", "consent"];
+  keys.forEach((key) => {
+    const field = fieldByName(key);
+    if (!field) return;
+    if (field.type === "checkbox") {
+      syncSharedField(key);
+    } else if (field.value) {
+      syncSharedField(key);
+    }
+  });
 }
 
 function normalizeQuoteSelection(selection) {
@@ -97,9 +153,12 @@ function readData() {
     if (key === "needs") {
       data.needs = data.needs || [];
       data.needs.push(value);
-    } else if (key !== "consent") data[key] = value;
+    } else if (key !== "consent" && key !== "quickConsent") {
+      data[key] = value;
+    }
   });
-  data.consent = form.elements.namedItem("consent")?.checked === true;
+  data.consent = fieldByName("consent")?.checked === true;
+  data.quickConsent = fieldByName("quickConsent")?.checked === true;
   return data;
 }
 
@@ -122,7 +181,16 @@ function scheduleDraftExpiry(expiresAt) {
 function saveDraft() {
   try {
     const savedAt = Date.now();
-    localStorage.setItem(storageKey, JSON.stringify({ version: 2, savedAt, submissionId, data: readData(), quoteSelection }));
+    localStorage.setItem(storageKey, JSON.stringify({
+      version: 3,
+      savedAt,
+      submissionId,
+      mode: activeMode,
+      currentStep,
+      maxVisitedStep,
+      data: readData(),
+      quoteSelection
+    }));
     scheduleDraftExpiry(savedAt + draftLifetimeMs);
   } catch {}
 }
@@ -139,17 +207,31 @@ function restoreDraft() {
   if (/^[0-9a-f-]{36}$/i.test(saved.submissionId || "")) submissionId = saved.submissionId;
   quoteSelection = normalizeQuoteSelection(saved.quoteSelection);
   renderQuoteSelection();
+  if (saved.mode === "quick" || saved.mode === "full") activeMode = saved.mode;
+  if (Number.isInteger(saved.currentStep)) {
+    currentStep = Math.max(0, Math.min(steps.length - 1, saved.currentStep));
+  }
+  if (Number.isInteger(saved.maxVisitedStep)) {
+    maxVisitedStep = Math.max(currentStep, Math.min(steps.length - 1, saved.maxVisitedStep));
+  } else {
+    maxVisitedStep = currentStep;
+  }
   Object.entries(saved.data).forEach(([key, value]) => {
-    if (key === "needs") {
-      value.forEach((item) => { const input = form.querySelector(`[name="needs"][value="${item}"]`); if (input) input.checked = true; });
-    } else if (key === "consent") {
-      const consent = form.elements.namedItem("consent");
-      if (consent) consent.checked = value;
+    if (key === "needs" && Array.isArray(value)) {
+      value.forEach((item) => {
+        const input = form.querySelector(`[name="needs"][value="${item}"]`);
+        if (input) input.checked = true;
+      });
+    } else if (key === "consent" || key === "quickConsent") {
+      const box = fieldByName(key);
+      if (box) box.checked = Boolean(value);
     } else {
-      const field = form.elements.namedItem(key);
+      const field = fieldByName(key);
       if (field && "value" in field) field.value = value;
     }
   });
+  if (activeMode === "quick") syncAllSharedFields("toFull");
+  else syncAllSharedFields("toQuick");
 }
 
 function importQuoteSelection() {
@@ -161,6 +243,7 @@ function importQuoteSelection() {
     const selection = JSON.parse(raw);
     quoteSelection = normalizeQuoteSelection(selection);
     if (!quoteSelection) return;
+    activeMode = "full";
     renderQuoteSelection();
     const { pages, addons } = quoteSelection;
     const estimate = 250 + ((pages - 1) * 75) + addons.reduce((sum, key) => sum + quotePrices[key], 0);
@@ -175,7 +258,7 @@ function importQuoteSelection() {
         : t("quote.briefNoExtras", "Sin extras seleccionados", "No extras selected")}`,
       `${t("quote.briefEstimate", "Estimación orientativa", "Indicative estimate")}: ${money}`
     ].join("\n");
-    const field = form.elements.namedItem("mustHave");
+    const field = fieldByName("mustHave");
     if (field) {
       const markers = ["Estimación seleccionada en el presupuestador:", "Estimate selected in the quote builder:"];
       const lines = field.value.split("\n");
@@ -197,47 +280,259 @@ function importQuoteSelection() {
   }
 }
 
-function showStep(index, focusHeading = true) {
-  currentStep = index;
-  steps.forEach((step, stepIndex) => step.classList.toggle("is-active", stepIndex === index));
-  const percent = Math.round(((index + 1) / steps.length) * 100);
-  const en = document.documentElement.lang === "en";
-  progress.setAttribute("aria-label", t("onboarding.progress", "Progreso del briefing", "Briefing progress"));
-  stepLabel.textContent = `${t("onboarding.step", "Paso", "Step")} ${index + 1} ${en ? "of" : "de"} ${steps.length}`;
-  progressPercent.textContent = `${percent}%`;
-  progressBar.style.width = `${percent}%`;
-  backButton.hidden = index === 0;
-  const action = index === steps.length - 1
-    ? t("onboarding.send", "Enviar briefing", "Send briefing")
-    : t("onboarding.continue", "Continuar", "Continue");
-  nextButton.innerHTML = `<span>${action}</span> <span aria-hidden="true">↗</span>`;
-  status.textContent = "";
-  const heading = steps[index].querySelector("legend");
-  if (focusHeading) heading?.focus?.();
+function errorCopyFor(key) {
+  const fallbacks = {
+    "onboarding.errRequired": ["Este campo es obligatorio.", "This field is required."],
+    "onboarding.errName": ["Escribe tu nombre.", "Enter your name."],
+    "onboarding.errProject": ["Escribe el nombre de tu negocio o proyecto.", "Enter your business or project name."],
+    "onboarding.errQuickSummary": ["Cuéntanos brevemente qué necesitas construir.", "Briefly tell us what you need to build."],
+    "onboarding.errEmailRequired": ["Introduce tu correo electrónico.", "Enter your email address."],
+    "onboarding.errEmailInvalid": ["Introduce un correo electrónico válido (ejemplo: tu@email.com).", "Enter a valid email address (example: you@email.com)."],
+    "onboarding.errGoal": ["Elige un objetivo principal para continuar.", "Choose a primary goal to continue."],
+    "onboarding.errConsent": ["Debes aceptar el aviso de privacidad para continuar.", "You must accept the privacy notice to continue."]
+  };
+  const [es, en] = fallbacks[key] || fallbacks["onboarding.errRequired"];
+  return t(key, es, en);
+}
+
+function clearFieldError(field) {
+  if (!field) return;
+  const errorId = `err-${field.name}`;
+  if (field.type === "radio") {
+    const group = field.closest(".field-group");
+    const grid = group?.querySelector(".choice-grid");
+    grid?.classList.remove("is-invalid");
+    group?.querySelectorAll(`input[name="${field.name}"]`).forEach((radio) => {
+      radio.removeAttribute("aria-invalid");
+      radio.removeAttribute("aria-describedby");
+    });
+    group?.querySelector(`#${errorId}`)?.remove();
+    return;
+  }
+  field.removeAttribute("aria-invalid");
+  field.removeAttribute("aria-describedby");
+  const container = field.closest("label") || field.parentElement;
+  container?.classList.remove("is-invalid");
+  const existing = document.getElementById(errorId);
+  if (existing) existing.remove();
+}
+
+function setFieldError(field, errorKey) {
+  if (!field) return;
+  const errorId = `err-${field.name}`;
+  const message = errorCopyFor(errorKey);
+  let errorEl = document.getElementById(errorId);
+  if (!errorEl) {
+    errorEl = document.createElement("p");
+    errorEl.id = errorId;
+    errorEl.className = "field-error";
+    errorEl.setAttribute("role", "alert");
+  }
+  errorEl.dataset.errorKey = errorKey;
+  errorEl.textContent = message;
+
+  if (field.type === "radio") {
+    const group = field.closest(".field-group");
+    const grid = group?.querySelector(".choice-grid");
+    grid?.classList.add("is-invalid");
+    group?.querySelectorAll(`input[name="${field.name}"]`).forEach((radio) => {
+      radio.setAttribute("aria-invalid", "true");
+      radio.setAttribute("aria-describedby", errorId);
+    });
+    if (grid && !errorEl.parentElement) grid.insertAdjacentElement("afterend", errorEl);
+    return;
+  }
+
+  field.setAttribute("aria-invalid", "true");
+  field.setAttribute("aria-describedby", errorId);
+  const label = field.closest("label");
+  if (field.type === "checkbox" && label?.classList.contains("consent")) {
+    label.classList.add("is-invalid");
+    if (!errorEl.parentElement) label.insertAdjacentElement("afterend", errorEl);
+  } else if (label) {
+    if (!errorEl.parentElement) label.appendChild(errorEl);
+  } else if (!errorEl.parentElement) {
+    field.insertAdjacentElement("afterend", errorEl);
+  }
+}
+
+function clearStepErrors(container) {
+  if (!container) return;
+  container.querySelectorAll("input, textarea").forEach((field) => clearFieldError(field));
+}
+
+function validateSingleField(field) {
+  if (!field || !field.required) return true;
+  if (field.type === "radio") {
+    const checked = form.querySelector(`input[name="${field.name}"]:checked`);
+    if (!checked) {
+      setFieldError(field, "onboarding.errGoal");
+      return false;
+    }
+    clearFieldError(field);
+    return true;
+  }
+  if (field.type === "checkbox") {
+    if (!field.checked) {
+      setFieldError(field, "onboarding.errConsent");
+      return false;
+    }
+    clearFieldError(field);
+    return true;
+  }
+  const trimmed = field.value.trim();
+  if (field.type === "email") {
+    if (!trimmed) {
+      setFieldError(field, "onboarding.errEmailRequired");
+      return false;
+    }
+    if (!isValidEmail(trimmed)) {
+      setFieldError(field, "onboarding.errEmailInvalid");
+      return false;
+    }
+    clearFieldError(field);
+    return true;
+  }
+  if (!trimmed) {
+    const keyMap = {
+      name: "onboarding.errName",
+      quickName: "onboarding.errName",
+      project: "onboarding.errProject",
+      quickProject: "onboarding.errQuickSummary"
+    };
+    setFieldError(field, keyMap[field.name] || "onboarding.errRequired");
+    return false;
+  }
+  clearFieldError(field);
+  return true;
 }
 
 function validateStep() {
-  const fields = [...steps[currentStep].querySelectorAll("input, textarea")];
-  const required = fields.filter((field) => field.required);
-  const radioGroups = [...new Set(required.filter((field) => field.type === "radio").map((field) => field.name))];
-  const missingRadio = radioGroups.some((name) => !form.querySelector(`input[name="${name}"]:checked`));
-  const invalid = required.find((field) => field.type !== "radio" && !field.checkValidity());
-  if (missingRadio || invalid) {
-    status.textContent = t("onboarding.required", "Completa este paso para continuar.", "Complete this step to continue.");
-    status.className = "form-status error";
-    (invalid || required.find((field) => field.type === "radio"))?.focus();
+  const container = activeMode === "quick" ? quickStep : steps[currentStep];
+  if (!container) return true;
+  const fields = [...container.querySelectorAll("input, textarea")].filter((field) => field.required);
+  const seenRadioGroups = new Set();
+  let firstInvalid = null;
+
+  for (const field of fields) {
+    if (field.type === "radio") {
+      if (seenRadioGroups.has(field.name)) continue;
+      seenRadioGroups.add(field.name);
+    }
+    const ok = validateSingleField(field);
+    if (!ok && !firstInvalid) firstInvalid = field;
+  }
+
+  if (firstInvalid) {
+    status.textContent = "";
+    status.className = "form-status";
+    firstInvalid.focus();
     return false;
   }
   return true;
 }
 
+function updatePrimaryActionLabel() {
+  if (activeMode === "quick") {
+    const label = t("onboarding.quickSend", "Enviar consulta", "Send inquiry");
+    nextButton.innerHTML = `<span>${label}</span> <span aria-hidden="true">↗</span>`;
+    return;
+  }
+  const label = currentStep === steps.length - 1
+    ? t("onboarding.send", "Enviar briefing", "Send briefing")
+    : t("onboarding.continue", "Continuar", "Continue");
+  nextButton.innerHTML = `<span>${label}</span> <span aria-hidden="true">↗</span>`;
+}
+
+function updateStepTabs() {
+  stepTabs.forEach((tab, index) => {
+    const isCurrent = index === currentStep;
+    const isReachable = index <= maxVisitedStep;
+    tab.classList.toggle("is-current", isCurrent);
+    tab.classList.toggle("is-visited", isReachable && !isCurrent);
+    tab.disabled = !isReachable;
+    tab.setAttribute("aria-disabled", String(!isReachable));
+    if (isCurrent) tab.setAttribute("aria-current", "step");
+    else tab.removeAttribute("aria-current");
+  });
+}
+
+function showStep(index, focusHeading = true) {
+  const clamped = Math.max(0, Math.min(steps.length - 1, index));
+  currentStep = clamped;
+  maxVisitedStep = Math.max(maxVisitedStep, clamped);
+  steps.forEach((step, stepIndex) => step.classList.toggle("is-active", stepIndex === clamped));
+  const percent = Math.round(((clamped + 1) / steps.length) * 100);
+  const en = document.documentElement.lang === "en";
+  progress.setAttribute("aria-label", t("onboarding.progress", "Progreso del briefing", "Briefing progress"));
+  stepLabel.textContent = `${t("onboarding.step", "Paso", "Step")} ${clamped + 1} ${en ? "of" : "de"} ${steps.length}`;
+  progressPercent.textContent = `${percent}%`;
+  progressBar.style.width = `${percent}%`;
+  updateStepTabs();
+  backButton.hidden = activeMode === "quick" || clamped === 0;
+  updatePrimaryActionLabel();
+  status.textContent = "";
+  status.className = "form-status";
+  if (focusHeading && activeMode === "full") {
+    steps[clamped].querySelector("legend")?.focus?.();
+  }
+}
+
+function setMode(nextMode, { focus = false, persist = true } = {}) {
+  const target = nextMode === "full" ? "full" : "quick";
+  if (target === "full" && activeMode === "quick") syncAllSharedFields("toFull");
+  if (target === "quick" && activeMode === "full") syncAllSharedFields("toQuick");
+
+  activeMode = target;
+  modeTabs.forEach((tab) => {
+    const selected = tab.dataset.mode === activeMode;
+    tab.classList.toggle("is-active", selected);
+    tab.setAttribute("aria-selected", String(selected));
+  });
+
+  if (quickStep) {
+    quickStep.hidden = activeMode !== "quick";
+    quickStep.classList.toggle("is-active", activeMode === "quick");
+  }
+  if (fullPanel) {
+    fullPanel.hidden = activeMode !== "full";
+  }
+
+  backButton.hidden = activeMode === "quick" || currentStep === 0;
+  updatePrimaryActionLabel();
+  status.textContent = "";
+  status.className = "form-status";
+
+  if (activeMode === "full") {
+    showStep(currentStep, focus);
+  } else if (focus) {
+    quickStep?.querySelector("legend")?.focus?.();
+  }
+
+  if (persist) saveDraft();
+}
+
+function resetClearConfirmation() {
+  clearConfirmPending = false;
+  window.clearTimeout(clearConfirmTimer);
+  if (!clearDraftButton) return;
+  clearDraftButton.classList.remove("is-confirming");
+  clearDraftButton.dataset.i18n = "onboarding.clear";
+  clearDraftButton.textContent = t("onboarding.clear", "Borrar respuestas guardadas", "Clear saved answers");
+}
+
 function showCompletion() {
+  if (modeSwitch) modeSwitch.hidden = true;
+  if (quickStep) { quickStep.classList.remove("is-active"); quickStep.hidden = true; }
+  if (fullPanel) fullPanel.hidden = true;
   steps.forEach((step) => { step.classList.remove("is-active"); step.hidden = true; });
   progress.hidden = true;
   actions.hidden = true;
-  saveNote.hidden = true;
+  if (metaRow) metaRow.hidden = true;
   form.classList.add("is-complete");
-  status.textContent = t("onboarding.received", "Gracias. Tu briefing se ha enviado correctamente. Revisaremos la información y nos pondremos en contacto contigo lo antes posible.", "Thank you. Your briefing was sent successfully. We'll review it and get back to you as soon as we can.");
+  status.textContent = activeMode === "quick"
+    ? t("onboarding.quickReceived", "Gracias. Tu consulta se ha enviado correctamente. Te responderemos en menos de 24 horas laborables.", "Thank you. Your inquiry was sent successfully. We'll reply within 24 business hours.")
+    : t("onboarding.received", "Gracias. Tu briefing se ha enviado correctamente. Revisaremos la información y nos pondremos en contacto contigo lo antes posible.", "Thank you. Your briefing was sent successfully. We'll review it and get back to you as soon as we can.");
   status.className = "form-status ok briefing-success";
   status.setAttribute("tabindex", "-1");
   status.focus();
@@ -255,32 +550,50 @@ async function submitBriefing() {
     status.className = "form-status error";
     return;
   }
-  const payload = {
-    website: data.website || "",
-    formChallenge: challenge.token,
-    submissionId,
-    name: data.name,
-    email: data.email,
-    Proyecto: data.project,
-    Negocio: data.business,
-    Audiencia: data.audience,
-    Objetivo: data.goal,
-    Resultado_esperado: data.success,
-    Necesidades: (data.needs || []).join(", "),
-    Imprescindible: data.mustHave,
-    Secciones: data.sections,
-    Materiales: data.materials,
-    Referencias: data.referenceUrls || "No indicadas",
-    Notas_visuales: data.referenceNotes || "No indicadas",
-    Timing: data.timing || "No indicado",
-    Consentimiento: data.consent ? "Sí" : "No",
-    Origen: window.location.href
-  };
+
+  const payload = activeMode === "quick"
+    ? {
+        mode: "quick",
+        website: data.website || "",
+        formChallenge: challenge.token,
+        submissionId,
+        name: (data.quickName || "").trim(),
+        email: (data.quickEmail || "").trim(),
+        Proyecto: (data.quickProject || "").trim().replace(/[\r\n]+/g, " ").slice(0, 180),
+        Negocio: (data.quickProject || "").trim(),
+        Consentimiento: data.quickConsent ? "Sí" : "No",
+        Origen: window.location.href
+      }
+    : {
+        mode: "full",
+        website: data.website || "",
+        formChallenge: challenge.token,
+        submissionId,
+        name: (data.name || "").trim(),
+        email: (data.email || "").trim(),
+        Proyecto: (data.project || "").trim(),
+        Negocio: (data.business || "").trim(),
+        Audiencia: (data.audience || "").trim(),
+        Objetivo: data.goal || "",
+        Resultado_esperado: (data.success || "").trim(),
+        Necesidades: (data.needs || []).join(", ") || "No indicadas",
+        Imprescindible: (data.mustHave || "").trim(),
+        Secciones: (data.sections || "").trim(),
+        Materiales: (data.materials || "").trim(),
+        Referencias: (data.referenceUrls || "").trim() || "No indicadas",
+        Notas_visuales: (data.referenceNotes || "").trim() || "No indicadas",
+        Timing: (data.timing || "").trim() || "No indicado",
+        Consentimiento: data.consent ? "Sí" : "No",
+        Origen: window.location.href
+      };
 
   nextButton.disabled = true;
   backButton.disabled = true;
-  nextButton.textContent = t("onboarding.sending", "Enviando tu briefing…", "Sending your briefing…");
-  status.textContent = t("onboarding.sending", "Enviando tu briefing…", "Sending your briefing…");
+  const sendingText = activeMode === "quick"
+    ? t("onboarding.quickSending", "Enviando tu consulta…", "Sending your inquiry…")
+    : t("onboarding.sending", "Enviando tu briefing…", "Sending your briefing…");
+  nextButton.textContent = sendingText;
+  status.textContent = sendingText;
   status.className = "form-status";
 
   try {
@@ -297,41 +610,135 @@ async function submitBriefing() {
     formChallenge = null;
     nextButton.disabled = false;
     backButton.disabled = false;
-    nextButton.innerHTML = `<span>${t("onboarding.send", "Enviar briefing", "Send briefing")}</span> <span aria-hidden="true">↗</span>`;
+    updatePrimaryActionLabel();
     status.textContent = error?.message || t("onboarding.error", "No pudimos enviarlo. Revisa la conexión e inténtalo de nuevo; tus respuestas siguen guardadas.", "We couldn't send it. Check your connection and try again; your answers are still saved.");
     status.className = "form-status error";
   }
 }
 
-nextButton.addEventListener("click", () => {
+function handleAdvanceOrSubmit() {
+  resetClearConfirmation();
   if (!validateStep()) return;
-  saveDraft();
-  if (currentStep === steps.length - 1) submitBriefing();
-  else showStep(currentStep + 1);
+  if (activeMode === "quick") {
+    saveDraft();
+    submitBriefing();
+    return;
+  }
+  if (currentStep === steps.length - 1) {
+    saveDraft();
+    submitBriefing();
+  } else {
+    maxVisitedStep = Math.max(maxVisitedStep, currentStep + 1);
+    showStep(currentStep + 1);
+    saveDraft();
+  }
+}
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  handleAdvanceOrSubmit();
 });
-backButton.addEventListener("click", () => showStep(Math.max(0, currentStep - 1)));
-form.addEventListener("input", saveDraft);
+
+form.addEventListener("keydown", (event) => {
+  if (event.key !== "Enter") return;
+  const target = event.target;
+  if (!(target instanceof HTMLInputElement)) return;
+  if (target.type === "checkbox" || target.type === "radio") return;
+  event.preventDefault();
+  handleAdvanceOrSubmit();
+});
+
+modeTabs.forEach((tab) => {
+  tab.addEventListener("click", () => {
+    resetClearConfirmation();
+    setMode(tab.dataset.mode, { focus: true, persist: true });
+  });
+});
+
+stepTabs.forEach((tab) => {
+  tab.addEventListener("click", () => {
+    const targetStep = Number(tab.dataset.stepTarget);
+    if (!Number.isInteger(targetStep) || targetStep > maxVisitedStep || targetStep === currentStep) return;
+    resetClearConfirmation();
+    showStep(targetStep);
+    saveDraft();
+  });
+});
+
+backButton.addEventListener("click", () => {
+  resetClearConfirmation();
+  showStep(Math.max(0, currentStep - 1));
+  saveDraft();
+});
+
+form.addEventListener("input", (event) => {
+  const target = event.target;
+  if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) {
+    syncSharedField(target.name);
+    if (target.getAttribute("aria-invalid") === "true") validateSingleField(target);
+  }
+  resetClearConfirmation();
+  saveDraft();
+});
+
+form.addEventListener("change", (event) => {
+  const target = event.target;
+  if (target instanceof HTMLInputElement) {
+    syncSharedField(target.name);
+    if (target.getAttribute("aria-invalid") === "true" || target.type === "radio" || target.type === "checkbox") {
+      clearFieldError(target);
+    }
+  }
+  resetClearConfirmation();
+  saveDraft();
+});
+
 clearDraftButton?.addEventListener("click", () => {
+  if (!clearConfirmPending) {
+    clearConfirmPending = true;
+    clearDraftButton.classList.add("is-confirming");
+    clearDraftButton.dataset.i18n = "onboarding.clearConfirm";
+    clearDraftButton.textContent = t("onboarding.clearConfirm", "¿Seguro? Haz clic de nuevo para borrar", "Are you sure? Click again to clear");
+    window.clearTimeout(clearConfirmTimer);
+    clearConfirmTimer = window.setTimeout(resetClearConfirmation, 8000);
+    return;
+  }
+  resetClearConfirmation();
   window.clearTimeout(draftExpiryTimer);
   try { localStorage.removeItem(storageKey); } catch {}
   quoteSelection = null;
   renderQuoteSelection();
+  clearStepErrors(form);
   form.reset();
   submissionId = createSubmissionId();
   formChallenge = null;
-  showStep(0);
-  status.textContent = document.documentElement.lang === "en" ? "Saved answers cleared." : "Se borraron las respuestas guardadas.";
+  currentStep = 0;
+  maxVisitedStep = 0;
+  if (activeMode === "full") showStep(0, false);
+  else updatePrimaryActionLabel();
+  status.textContent = t("onboarding.cleared", "Se borraron las respuestas guardadas.", "Saved answers cleared.");
+  status.className = "form-status";
 });
+
 document.addEventListener("waika:locale-change", () => {
   renderQuoteSelection();
-  showStep(currentStep, false);
+  if (activeMode === "full") showStep(currentStep, false);
+  else updatePrimaryActionLabel();
+  form.querySelectorAll(".field-error[data-error-key]").forEach((el) => {
+    el.textContent = errorCopyFor(el.dataset.errorKey);
+  });
+  if (clearConfirmPending && clearDraftButton) {
+    clearDraftButton.textContent = t("onboarding.clearConfirm", "¿Seguro? Haz clic de nuevo para borrar", "Are you sure? Click again to clear");
+  }
 });
+
 document.addEventListener("waika:currency-change", () => {
   renderQuoteSelection();
   importQuoteSelection();
 });
+
 restoreDraft();
 importQuoteSelection();
-showStep(0);
+setMode(activeMode, { focus: false, persist: false });
 getFormChallenge().catch(() => {});
 })();

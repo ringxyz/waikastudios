@@ -291,18 +291,36 @@ const waikaCopy = {
   "onboarding.sending": { es: "Enviando tu briefing…", en: "Sending your briefing…" },
   "onboarding.invalid": { es: "No pudimos validar el formulario. Recarga la página e inténtalo de nuevo.", en: "We couldn't validate the form. Reload the page and try again." },
   "onboarding.error": { es: "No pudimos enviarlo. Revisa la conexión e inténtalo de nuevo; tus respuestas siguen guardadas.", en: "We couldn't send it. Check your connection and try again; your answers are still saved." },
-  "onboarding.required": { es: "Completa este paso para continuar.", en: "Complete this step to continue." }
-  ,"onboarding.namePlaceholder": { es: "Nombre y apellidos", en: "First and last name" }
-  ,"onboarding.projectPlaceholder": { es: "¿Cómo se llama?", en: "What is it called?" }
-  ,"onboarding.businessPlaceholder": { es: "Qué vendes, qué haces y qué te hace diferente...", en: "What you offer and what makes you different…" }
-  ,"onboarding.audiencePlaceholder": { es: "Tipo de cliente, sector, ubicación, nivel de conocimiento...", en: "Customer type, industry, location, level of awareness…" }
-  ,"onboarding.successPlaceholder": { es: "Más llamadas, más confianza, más ventas, ahorrar tiempo...", en: "More calls, trust or sales; less time spent…" }
-  ,"onboarding.mustPlaceholder": { es: "Una sección, integración, idioma, función o limitación...", en: "A section, integration, language, feature or constraint…" }
-  ,"onboarding.sectionsPlaceholder": { es: "Inicio, servicios, quiénes somos, casos, contacto...", en: "Home, services, about, case studies, contact…" }
-  ,"onboarding.materialsPlaceholder": { es: "Logo, fotos, textos, vídeos, testimonios, catálogo, redes...", en: "Logo, photos, copy, video, testimonials, catalogue, social…" }
-  ,"onboarding.referencesPlaceholder": { es: "Pega una o varias URLs, una por línea...", en: "Paste one or more URLs, one per line…" }
-  ,"onboarding.notesPlaceholder": { es: "Color, ritmo, tipografía, movimiento, fotografía, tono...", en: "Colour, pace, typography, motion, photography, tone…" }
-  ,"onboarding.timingPlaceholder": { es: "Lanzamiento, campaña, evento, urgencia o ninguna fecha concreta...", en: "Launch, campaign, event, urgency or no specific date…" }
+  "onboarding.required": { es: "Completa este paso para continuar.", en: "Complete this step to continue." },
+  "onboarding.modeLabel": { es: "Modo de contacto", en: "Contact mode" },
+  "onboarding.modeQuick": { es: "Consulta rápida · 1 min", en: "Quick inquiry · 1 min" },
+  "onboarding.modeFull": { es: "Briefing completo · 4 pasos", en: "Full briefing · 4 steps" },
+  "onboarding.quickSend": { es: "Enviar consulta", en: "Send inquiry" },
+  "onboarding.quickSending": { es: "Enviando tu consulta…", en: "Sending your inquiry…" },
+  "onboarding.quickReceived": { es: "Gracias. Tu consulta se ha enviado correctamente. Te responderemos en menos de 24 horas laborables.", en: "Thank you. Your inquiry was sent successfully. We'll reply within 24 business hours." },
+  "onboarding.quickSummaryPlaceholder": { es: "Qué necesitas construir y en qué plazo...", en: "What you need to build and your target timeline…" },
+  "onboarding.optional": { es: "(Opcional)", en: "(Optional)" },
+  "onboarding.clearConfirm": { es: "¿Seguro? Haz clic de nuevo para borrar", en: "Are you sure? Click again to clear" },
+  "onboarding.cleared": { es: "Se borraron las respuestas guardadas.", en: "Saved answers cleared." },
+  "onboarding.errRequired": { es: "Este campo es obligatorio.", en: "This field is required." },
+  "onboarding.errName": { es: "Escribe tu nombre.", en: "Enter your name." },
+  "onboarding.errProject": { es: "Escribe el nombre de tu negocio o proyecto.", en: "Enter your business or project name." },
+  "onboarding.errQuickSummary": { es: "Cuéntanos brevemente qué necesitas construir.", en: "Briefly tell us what you need to build." },
+  "onboarding.errEmailRequired": { es: "Introduce tu correo electrónico.", en: "Enter your email address." },
+  "onboarding.errEmailInvalid": { es: "Introduce un correo electrónico válido (ejemplo: tu@email.com).", en: "Enter a valid email address (example: you@email.com)." },
+  "onboarding.errGoal": { es: "Elige un objetivo principal para continuar.", en: "Choose a primary goal to continue." },
+  "onboarding.errConsent": { es: "Debes aceptar el aviso de privacidad para continuar.", en: "You must accept the privacy notice to continue." },
+  "onboarding.namePlaceholder": { es: "Nombre y apellidos", en: "First and last name" },
+  "onboarding.projectPlaceholder": { es: "¿Cómo se llama?", en: "What is it called?" },
+  "onboarding.businessPlaceholder": { es: "Qué vendes, qué haces y qué te hace diferente...", en: "What you offer and what makes you different…" },
+  "onboarding.audiencePlaceholder": { es: "Tipo de cliente, sector, ubicación, nivel de conocimiento...", en: "Customer type, industry, location, level of awareness…" },
+  "onboarding.successPlaceholder": { es: "Más llamadas, más confianza, más ventas, ahorrar tiempo...", en: "More calls, trust or sales; less time spent…" },
+  "onboarding.mustPlaceholder": { es: "Una sección, integración, idioma, función o limitación...", en: "A section, integration, language, feature or constraint…" },
+  "onboarding.sectionsPlaceholder": { es: "Inicio, servicios, quiénes somos, casos, contacto...", en: "Home, services, about, case studies, contact…" },
+  "onboarding.materialsPlaceholder": { es: "Logo, fotos, textos, vídeos, testimonios, catálogo, redes...", en: "Logo, photos, copy, video, testimonials, catalogue, social…" },
+  "onboarding.referencesPlaceholder": { es: "Pega una o varias URLs, una por línea...", en: "Paste one or more URLs, one per line…" },
+  "onboarding.notesPlaceholder": { es: "Color, ritmo, tipografía, movimiento, fotografía, tono...", en: "Colour, pace, typography, motion, photography, tone…" },
+  "onboarding.timingPlaceholder": { es: "Lanzamiento, campaña, evento, urgencia o ninguna fecha concreta...", en: "Launch, campaign, event, urgency or no specific date…" }
 };
 
 let waikaCurrency = "USD";
