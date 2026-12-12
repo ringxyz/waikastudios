@@ -6,12 +6,27 @@ const worker = (await import(`data:text/javascript;base64,${Buffer.from(source).
 const originalFetch = globalThis.fetch;
 const origin = "https://waikastudios.waikastudios.chatgpt.site";
 const makeCalls = [];
+const crmCalls = [];
 const modelCalls = [];
+const productionCrmUrl = "https://crm.waikastudios.com/api/intake/lead";
+const localCrmUrl = "http://127.0.0.1:3811/api/intake/lead";
+const localMakeUrl = "http://127.0.0.1:3811/make";
+const crmAccepted = new Set();
+let makeStatus = 202;
+let crmAvailable = true;
 let lastAssetPath = "";
 globalThis.fetch = async (url, options = {}) => {
-  if (String(url).startsWith("https://hook.us1.make.com/")) {
-    makeCalls.push({ headers: options.headers, body: JSON.parse(options.body) });
-    return new Response("Accepted", { status: 202 });
+  if (url === "https://hook.us1.make.com/test-webhook" || url === localMakeUrl) {
+    makeCalls.push({ headers: options.headers, body: JSON.parse(options.body), redirect: options.redirect });
+    return new Response("Make response", { status: makeStatus });
+  }
+  if (url === productionCrmUrl || url === localCrmUrl) {
+    crmCalls.push({ url, headers: options.headers, body: JSON.parse(options.body), redirect: options.redirect });
+    if (!crmAvailable) return Response.json({ error: "unavailable" }, { status: 503 });
+    const key = options.headers["X-Waika-Idempotency-Key"];
+    const duplicate = crmAccepted.has(key);
+    crmAccepted.add(key);
+    return Response.json({ id: "local-crm-stub", duplicate }, { status: duplicate ? 200 : 201 });
   }
   if (String(url) === "https://api.anthropic.com/v1/messages") {
     modelCalls.push({ headers: options.headers, body: JSON.parse(options.body) });
@@ -26,8 +41,10 @@ const env = {
   ASSETS: { fetch: async (request) => { lastAssetPath = new URL(request.url).pathname; return new Response("asset"); } }
 };
 const requestHeaders = (ip, extra = {}) => ({ Origin: origin, "X-Waika-Client-IP": ip, ...extra });
-const getChallenge = async (ip) => {
-  const response = await worker.fetch(new Request(`${origin}/api/form-challenge`, { headers: requestHeaders(ip) }), env);
+const getChallenge = async (ip, config = env, siteOrigin = origin) => {
+  const response = await worker.fetch(new Request(`${siteOrigin}/api/form-challenge`, {
+    headers: requestHeaders(ip, { Origin: siteOrigin })
+  }), config);
   assert.equal(response.status, 200);
   return response.json();
 };
@@ -128,7 +145,20 @@ try {
   assert.equal(honeypot.status, 200);
   assert.equal(makeCalls.length, 0);
 
-  const challenge = await getChallenge("198.51.100.2");
+  const intakeToken = "server-only-crm-stub-token-with-32-characters";
+  const productionIntake = { ...env, PILOT_INTAKE_TOKEN: intakeToken };
+  const localhostOrigin = "http://localhost:3810";
+  const localIntake = {
+    ...productionIntake,
+    PUBLIC_SITE_ORIGIN: localhostOrigin,
+    PILOT_INTAKE_TEST_URL: localCrmUrl,
+    MAKE_ONBOARDING_WEBHOOK_URL: localMakeUrl
+  };
+  const [challenge, productionToken, localToken] = await Promise.all([
+    getChallenge("198.51.100.2"),
+    getChallenge("198.51.100.11", productionIntake, implicitProductionOrigin),
+    getChallenge("198.51.100.12", localIntake, localhostOrigin)
+  ]);
   await new Promise((resolve) => setTimeout(resolve, challenge.minWaitMs + 100));
   const validPayload = {
     website: "", formChallenge: challenge.token, submissionId: "69bb3c2f-73b5-46b8-9c1b-aa3d9946d472",
@@ -165,6 +195,75 @@ try {
   }), env);
   assert.equal(changedReplay.status, 403);
   assert.equal(makeCalls.length, 1);
+  assert.equal(crmCalls.length, 0);
+
+  const postBriefing = (siteOrigin, payload, config, headerOrigin = siteOrigin) => worker.fetch(
+    new Request(`${siteOrigin}/api/briefing`, {
+      method: "POST",
+      headers: requestHeaders("198.51.100.14", { Origin: headerOrigin, "Content-Type": "application/json" }),
+      body: JSON.stringify(payload)
+    }),
+    config
+  );
+  const productionLead = {
+    ...validPayload, email: "lead@example.com", formChallenge: productionToken.token,
+    submissionId: "350fc6ff-fef1-43f1-82fe-2dadf539db72", Necesidades: "herramienta, contenido"
+  };
+  assert.equal((await postBriefing(implicitProductionOrigin, { ...productionLead, Consentimiento: "No" }, productionIntake)).status, 400);
+  assert.equal((await postBriefing(implicitProductionOrigin, { ...productionLead, submissionId: "" }, productionIntake)).status, 400);
+  assert.equal((await postBriefing(implicitProductionOrigin, productionLead, productionIntake, "https://wrong.example")).status, 403);
+  assert.equal(crmCalls.length, 0);
+
+  crmAvailable = false;
+  assert.equal((await postBriefing(implicitProductionOrigin, productionLead, productionIntake)).status, 502);
+  assert.equal(crmCalls.length, 1);
+  assert.equal(makeCalls.length, 1);
+  crmAvailable = true;
+  makeStatus = 503;
+  assert.equal((await postBriefing(implicitProductionOrigin, productionLead, productionIntake)).status, 502);
+  assert.equal(crmAccepted.size, 1);
+  makeStatus = 202;
+  const savedLead = await postBriefing(implicitProductionOrigin, productionLead, productionIntake);
+  assert.equal(savedLead.status, 200);
+  assert.equal((await savedLead.json()).crmAccepted, true);
+  assert.equal(crmAccepted.size, 1);
+  assert.equal(crmCalls.length, 3);
+  assert.equal(makeCalls.length, 3);
+  assert.equal(crmCalls[0].url, productionCrmUrl);
+  assert.equal(crmCalls[0].redirect, "error");
+  assert.equal(crmCalls[0].headers.Authorization, `Bearer ${intakeToken}`);
+  assert.equal(crmCalls[0].headers.Origin, undefined);
+  assert.deepEqual(crmCalls[0].body, {
+    fixture: false, consent: true, name: productionLead.name, email: productionLead.email,
+    project: productionLead.Proyecto, service: "apps"
+  });
+  const productionKey = crmCalls[0].headers["X-Waika-Idempotency-Key"];
+  assert.match(productionKey, /^[0-9a-f]{64}$/);
+  assert.ok(crmCalls.every((item) => item.headers["X-Waika-Idempotency-Key"] === productionKey));
+  assert.equal(makeCalls[2].body.submissionId, productionKey);
+  assert.equal(makeCalls[2].headers.Authorization, undefined);
+  const doubleDelivery = await postBriefing(implicitProductionOrigin, productionLead, productionIntake);
+  assert.equal((await doubleDelivery.json()).duplicate, true);
+  assert.equal(crmCalls.length, 3);
+  assert.equal(makeCalls.length, 3);
+
+  const localLead = {
+    ...productionLead, email: "lead@example.invalid", formChallenge: localToken.token,
+    submissionId: "7ca04bae-2e98-4a14-887f-c9591878996c", Necesidades: "contenido"
+  };
+  assert.equal((await postBriefing(localhostOrigin, localLead, {
+    ...localIntake, PILOT_INTAKE_TEST_URL: productionCrmUrl
+  })).status, 503);
+  assert.equal((await postBriefing(localhostOrigin, localLead, {
+    ...localIntake, MAKE_ONBOARDING_WEBHOOK_URL: env.MAKE_ONBOARDING_WEBHOOK_URL
+  })).status, 503);
+  assert.equal(crmCalls.length, 3);
+  assert.equal(makeCalls.length, 3);
+  assert.equal((await postBriefing(localhostOrigin, localLead, localIntake)).status, 200);
+  assert.equal(crmCalls[3].url, localCrmUrl);
+  assert.equal(crmCalls[3].body.fixture, true);
+  assert.equal(crmCalls[3].body.service, "social");
+  assert.equal(makeCalls[3].redirect, "error");
 
   const noChatKey = await worker.fetch(new Request(`${origin}/api/chat`, {
     method: "POST", headers: requestHeaders("198.51.100.3", { "Content-Type": "application/json" }),
