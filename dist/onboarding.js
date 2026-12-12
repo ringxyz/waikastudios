@@ -332,6 +332,6 @@ document.addEventListener("waika:currency-change", () => {
 });
 restoreDraft();
 importQuoteSelection();
-showStep(0);
+showStep(0, false);
 getFormChallenge().catch(() => {});
 })();

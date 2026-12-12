@@ -500,6 +500,7 @@ p { line-height: 1.55; }
 .briefing-step.is-active { display: grid; gap: 1.25rem; animation: briefing-in .45s cubic-bezier(.2,.8,.2,1) both; }
 @keyframes briefing-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
 .briefing-step legend { max-width: 13ch; padding: 0; color: var(--acid); font-size: clamp(2.6rem, 4.5vw, 4.8rem); font-weight: 800; line-height: 1.06; letter-spacing: -.02em; }
+.briefing-step legend:focus { outline: none; }
 .step-help { max-width: 34rem; margin: .25rem 0 1.8rem; color: rgba(255,255,255,.7); line-height: 1.5; }
 .briefing-step label:not(.choice):not(.consent) { display: grid; gap: .55rem; color: var(--acid); font: 500 11px var(--sans); text-transform: uppercase; letter-spacing: .06em; }
 .briefing-step input:not([type="radio"]):not([type="checkbox"]), .briefing-step textarea { width: 100%; border: 1px solid rgba(255,255,255,.38); background: rgba(255,255,255,.04); color: var(--paper); padding: .95rem 1rem; font: 500 1rem var(--sans); outline: none; border-radius: var(--radius-control); }
@@ -518,10 +519,10 @@ p { line-height: 1.55; }
 .briefing-actions button:disabled { cursor: wait; opacity: .55; }
 .button-secondary { background: transparent; color: var(--paper); }
 .button-secondary:hover { background: rgba(255,255,255,.1); }
-.button-primary { min-width: 150px; background: var(--acid-deep); color: var(--paper); text-align: left; }
+.button-primary { display: inline-flex; align-items: center; justify-content: space-between; gap: 1rem; min-width: 150px; background: var(--acid-deep); color: var(--paper); text-align: left; }
 .button-primary:hover { background: var(--paper); color: var(--ink); }
 .briefing-actions button:focus-visible, .header-quiet-link:focus-visible, .choice:has(input:focus-visible) { outline: 3px solid var(--acid); outline-offset: 3px; }
-.briefing-actions button span { float: right; margin-left: 1rem; font-size: 1.25rem; }
+.briefing-actions .button-primary span:last-child:not(:first-child) { font-size: 1.25rem; line-height: 1; }
 .briefing-save { margin: 1.4rem 0 0; color: rgba(255,255,255,.5); font: 12px var(--sans); line-height: 1.45; }
 .briefing-form.is-complete { min-height: 520px; display: grid; align-content: center; }
 .briefing-success { max-width: 15ch; margin: 0; color: var(--acid); font-size: clamp(2.5rem, 5vw, 4.8rem); font-weight: 800; line-height: 1.06; letter-spacing: -.02em; }
@@ -825,8 +826,6 @@ footer a:focus-visible, footer button:focus-visible, .site-dock button:focus-vis
   .horizontal-intro h2 { font-size: clamp(3rem, 15vw, 4.6rem); }
   .rail-card { height: 320px; }
   .choice-grid, .choice-grid-wide { grid-template-columns: 1fr; }
-  .briefing-actions { position: sticky; bottom: max(.5rem, env(safe-area-inset-bottom)); z-index: 5; margin-left: -1.15rem; margin-right: -1.15rem; padding: .8rem 1.15rem; background: rgba(16,17,15,.95); }
-  body.cookie-banner-visible .briefing-actions { bottom: calc(var(--cookie-banner-height, 0px) + max(.5rem, env(safe-area-inset-bottom)) + .5rem); }
   .briefing-actions button { min-height: 56px; }
   .site-header { padding-left: max(1rem, env(safe-area-inset-left)); padding-right: max(1rem, env(safe-area-inset-right)); }
   .onboarding-header .header-quiet-link { font-size: 11px; }
