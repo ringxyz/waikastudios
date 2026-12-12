@@ -63,41 +63,6 @@ a.cta-button::after, a.header-cta::after {
   46% { transform: translate(-40%,40%); opacity: 0; }
   to { transform: translate(0); opacity: 1; }
 }
-.hero .hero-skip-inline {
-  background: transparent;
-  color: var(--ink);
-  text-transform: none;
-  text-decoration: underline;
-  text-underline-offset: .35em;
-  border: 0;
-  font-size: .79rem;
-  font-weight: 500;
-  letter-spacing: 0;
-  padding-inline: .2rem;
-}
-.hero .hero-skip-inline:focus-visible { outline-color: var(--acid-deep); }
-.hero .hero-work-link { font-size: .73rem; }
-.hero h1 em { display: block; }
-.hero h1 { text-wrap: balance; }
-.hero-film figcaption { display: flex; align-items: center; gap: .75rem; border-radius: var(--radius-pill); }
-.hero-film figcaption::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-right: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  transform: translateY(-2px) rotate(45deg);
-}
-.hero-sticky::after {
-  content: "";
-  position: absolute;
-  z-index: 4;
-  inset: auto 0 0;
-  height: 3px;
-  background: var(--acid);
-  transform: scaleX(var(--recorrido,0));
-  transform-origin: left;
-}
 .service, .app-item { position: relative; isolation: isolate; }
 .service h3, .app-item h2 { transition: transform .28s cubic-bezier(.2,.8,.2,1); }
 .service::before, .app-item::before {
