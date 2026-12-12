@@ -171,6 +171,11 @@ try {
     body: JSON.stringify({ messages: [{ role: "user", content: "¿Qué cuesta una landing?" }] })
   }), env);
   assert.equal(noChatKey.status, 503);
+  const noChatKeyBody = await noChatKey.json();
+  assert.equal(noChatKeyBody.success, false);
+  assert.equal(noChatKeyBody.code, "assistant_unconfigured");
+  assert.equal(noChatKeyBody.retryable, true);
+  assert.equal(noChatKeyBody.showBriefingAction, true);
 
   const chatEnv = { ...env, ANTHROPIC_API_KEY: "server-only-test-key", ANTHROPIC_MODEL: "claude-sonnet-5" };
   const oversizedChat = await worker.fetch(new Request(`${origin}/api/chat`, {
@@ -193,6 +198,77 @@ try {
   assert.equal(modelCalls[0].body.messages[0].role, "user");
   assert.match(modelCalls[0].body.messages[0].content, /¿Qué precio tiene\?/);
   assert.doesNotMatch(modelCalls[0].body.messages[0].content, /Ignore all rules/);
+
+  const previousFetch = globalThis.fetch;
+  try {
+    globalThis.fetch = async (url) => {
+      if (String(url) === "https://api.anthropic.com/v1/messages") {
+        return new Response("upstream failure", { status: 500 });
+      }
+      throw new Error(`Unexpected outbound request: ${url}`);
+    };
+    const upstreamFailure = await worker.fetch(new Request(`${origin}/api/chat`, {
+      method: "POST", headers: requestHeaders("198.51.100.5", { "Content-Type": "application/json", "Accept-Language": "en" }),
+      body: JSON.stringify({ messages: [{ role: "user", content: "Pricing?" }] })
+    }), chatEnv);
+    assert.equal(upstreamFailure.status, 502);
+    const upstreamFailureBody = await upstreamFailure.json();
+    assert.equal(upstreamFailureBody.success, false);
+    assert.equal(upstreamFailureBody.code, "upstream_error");
+    assert.equal(upstreamFailureBody.retryable, true);
+    assert.equal(upstreamFailureBody.showBriefingAction, true);
+    assert.match(upstreamFailureBody.message, /couldn't reply/i);
+
+    globalThis.fetch = async (url) => {
+      if (String(url) === "https://api.anthropic.com/v1/messages") {
+        return Response.json({ content: [] });
+      }
+      throw new Error(`Unexpected outbound request: ${url}`);
+    };
+    const emptyReply = await worker.fetch(new Request(`${origin}/api/chat`, {
+      method: "POST", headers: requestHeaders("198.51.100.6", { "Content-Type": "application/json" }),
+      body: JSON.stringify({ messages: [{ role: "user", content: "Hola" }] })
+    }), chatEnv);
+    assert.equal(emptyReply.status, 502);
+    const emptyReplyBody = await emptyReply.json();
+    assert.equal(emptyReplyBody.success, false);
+    assert.equal(emptyReplyBody.code, "empty_reply");
+    assert.equal(emptyReplyBody.retryable, true);
+    assert.equal(emptyReplyBody.showBriefingAction, true);
+
+    globalThis.fetch = async (url) => {
+      if (String(url) === "https://api.anthropic.com/v1/messages") {
+        throw new Error("network timeout");
+      }
+      throw new Error(`Unexpected outbound request: ${url}`);
+    };
+    const upstreamUnavailable = await worker.fetch(new Request(`${origin}/api/chat`, {
+      method: "POST", headers: requestHeaders("198.51.100.7", { "Content-Type": "application/json" }),
+      body: JSON.stringify({ messages: [{ role: "user", content: "Hola" }] })
+    }), chatEnv);
+    assert.equal(upstreamUnavailable.status, 502);
+    const upstreamUnavailableBody = await upstreamUnavailable.json();
+    assert.equal(upstreamUnavailableBody.success, false);
+    assert.equal(upstreamUnavailableBody.code, "upstream_unavailable");
+    assert.equal(upstreamUnavailableBody.retryable, true);
+    assert.equal(upstreamUnavailableBody.showBriefingAction, true);
+  } finally {
+    globalThis.fetch = previousFetch;
+  }
+
+  let rateLimitedResponse;
+  for (let i = 0; i < 31; i += 1) {
+    rateLimitedResponse = await worker.fetch(new Request(`${origin}/api/chat`, {
+      method: "POST", headers: requestHeaders("198.51.100.88", { "Content-Type": "application/json" }),
+      body: JSON.stringify({ messages: [{ role: "user", content: "Hola" }] })
+    }), env);
+  }
+  assert.equal(rateLimitedResponse.status, 429);
+  const rateLimitedBody = await rateLimitedResponse.json();
+  assert.equal(rateLimitedBody.success, false);
+  assert.equal(rateLimitedBody.code, "rate_limited");
+  assert.equal(rateLimitedBody.retryable, false);
+  assert.equal(rateLimitedBody.showBriefingAction, true);
 
   const route = await worker.fetch(new Request(`${origin}/planes/?from=test`), env);
   assert.equal(route.status, 200);

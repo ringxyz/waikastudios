@@ -372,22 +372,68 @@ async function handleBriefing(request, env) {
 const CHAT_SYSTEM = `Eres el asistente web de Waika Studios. Responde en el idioma indicado por el visitante, de forma breve, amable y concreta. Solo puedes afirmar estos datos: Waika diseña webs, contenido, herramientas digitales, aplicaciones, IA y automatizaciones; una landing interactiva sin administrador cuesta $250; una versión con administrador para editar el contenido acordado cuesta $350; la gestión de redes sociales empieza en $250; asesorías y paquetes de contenido aún no tienen tarifa publicada; apps y software a medida se cotizan después de estudiar el caso. Los impuestos aplicables y condiciones se confirman en la propuesta. Para landings, la primera versión se entrega en 24-48 horas laborables cuando el pago, briefing y materiales necesarios están completos; si se incumple ese plazo, se devuelve el 50% según esas condiciones. No prometas fecha de publicación, resultado comercial, precios adicionales o condiciones no listadas. Para conocer alcance y propuesta invita a completar /onboarding.html; menciona la ruta como referencia interna para activar el botón de briefing, no la muestres como texto Markdown. No pidas contraseñas, datos financieros ni información personal sensible. No eres soporte técnico de productos de terceros.`;
 
 async function handleChat(request, env) {
-  if (!allowedPageRequest(request, env)) return json({ success: false, message: apiMessage(request, "Origen no permitido.", "Origin not allowed.") }, 403);
-  if (!withinRateLimit(request)) return json({ success: false, message: apiMessage(request, "Has enviado varias consultas. Vuelve a intentarlo en unos minutos.", "You've sent several questions. Please try again in a few minutes.") }, 429, { "Retry-After": "900" });
-  if (!env.ANTHROPIC_API_KEY) return json({ success: false, message: apiMessage(request, "El asistente está terminando de configurarse. Puedes dejar tu pregunta en el briefing.", "The assistant is still being configured. You can leave your question in the project brief.") }, 503);
-  if (!request.headers.get("Content-Type")?.toLowerCase().startsWith("application/json")) return json({ success: false, message: apiMessage(request, "Tipo de contenido no permitido.", "Unsupported content type.") }, 415);
+  if (!allowedPageRequest(request, env)) {
+    return json({
+      success: false,
+      code: "origin_not_allowed",
+      retryable: false,
+      showBriefingAction: false,
+      message: apiMessage(request, "Origen no permitido.", "Origin not allowed.")
+    }, 403);
+  }
+  if (!withinRateLimit(request)) {
+    return json({
+      success: false,
+      code: "rate_limited",
+      retryable: false,
+      showBriefingAction: true,
+      message: apiMessage(request, "Has enviado varias consultas. Vuelve a intentarlo en unos minutos.", "You've sent several questions. Please try again in a few minutes.")
+    }, 429, { "Retry-After": "900" });
+  }
+  if (!env.ANTHROPIC_API_KEY) {
+    return json({
+      success: false,
+      code: "assistant_unconfigured",
+      retryable: true,
+      showBriefingAction: true,
+      message: apiMessage(request, "El asistente está terminando de configurarse. Puedes dejar tu pregunta en el briefing.", "The assistant is still being configured. You can leave your question in the project brief.")
+    }, 503);
+  }
+  if (!request.headers.get("Content-Type")?.toLowerCase().startsWith("application/json")) {
+    return json({
+      success: false,
+      code: "unsupported_media_type",
+      retryable: false,
+      showBriefingAction: false,
+      message: apiMessage(request, "Tipo de contenido no permitido.", "Unsupported content type.")
+    }, 415);
+  }
 
   let body;
   try {
     body = await readJsonBody(request, 12 * 1024);
   } catch (error) {
     const large = error instanceof RangeError;
-    return json({ success: false, message: large ? apiMessage(request, "La consulta es demasiado larga.", "The message is too long.") : apiMessage(request, "Solicitud no válida.", "Invalid request.") }, large ? 413 : 400);
+    return json({
+      success: false,
+      code: large ? "payload_too_large" : "invalid_request",
+      retryable: false,
+      showBriefingAction: large,
+      message: large ? apiMessage(request, "La consulta es demasiado larga.", "The message is too long.") : apiMessage(request, "Solicitud no válida.", "Invalid request.")
+    }, large ? 413 : 400);
   }
   const visitorMessages = Array.isArray(body?.messages)
     ? body.messages.filter((item) => item?.role === "user").slice(-4).map((item) => clean(item.content, 1200)).filter(Boolean)
     : [];
-  if (!visitorMessages.length) return json({ success: false, message: apiMessage(request, "Escribe una pregunta para continuar.", "Enter a question to continue.") }, 400);
+  if (!visitorMessages.length) {
+    return json({
+      success: false,
+      code: "empty_message",
+      retryable: false,
+      showBriefingAction: false,
+      message: apiMessage(request, "Escribe una pregunta para continuar.", "Enter a question to continue.")
+    }, 400);
+  }
   const messages = [{ role: "user", content: visitorMessages.join("\n\n") }];
 
   const controller = new AbortController();
@@ -411,15 +457,35 @@ async function handleChat(request, env) {
     clearTimeout(timer);
     if (!response.ok) {
       console.error("Anthropic chat failed", { status: response.status });
-      return json({ success: false, message: apiMessage(request, "No pudimos responder ahora. Inténtalo de nuevo o continúa por el briefing.", "We couldn't reply just now. Try again or continue with the project brief.") }, 502);
+      return json({
+        success: false,
+        code: "upstream_error",
+        retryable: true,
+        showBriefingAction: true,
+        message: apiMessage(request, "No pudimos responder ahora. Inténtalo de nuevo o continúa por el briefing.", "We couldn't reply just now. Try again or continue with the project brief.")
+      }, 502);
     }
     const data = await response.json();
     const answer = clean((data.content || []).filter((part) => part.type === "text").map((part) => part.text).join("\n"), 3000);
-    return answer ? json({ success: true, answer }) : json({ success: false, message: apiMessage(request, "No llegó una respuesta. Prueba otra vez.", "No reply came through. Please try again.") }, 502);
+    return answer
+      ? json({ success: true, answer })
+      : json({
+        success: false,
+        code: "empty_reply",
+        retryable: true,
+        showBriefingAction: true,
+        message: apiMessage(request, "No llegó una respuesta. Prueba otra vez.", "No reply came through. Please try again.")
+      }, 502);
   } catch (error) {
     clearTimeout(timer);
     console.error("Anthropic chat unavailable", { name: error?.name || "Error" });
-    return json({ success: false, message: apiMessage(request, "El asistente no está disponible ahora. Déjanos tu pregunta en el briefing.", "The assistant is unavailable right now. Leave your question in the project brief.") }, 502);
+    return json({
+      success: false,
+      code: "upstream_unavailable",
+      retryable: true,
+      showBriefingAction: true,
+      message: apiMessage(request, "El asistente no está disponible ahora. Déjanos tu pregunta en el briefing.", "The assistant is unavailable right now. Leave your question in the project brief.")
+    }, 502);
   }
 }
 

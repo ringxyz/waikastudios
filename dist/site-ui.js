@@ -255,9 +255,11 @@ const waikaCopy = {
   "chat.placeholder": { es: "Escribe tu pregunta…", en: "Ask a question…" },
   "chat.send": { es: "Enviar", en: "Send" },
   "chat.busy": { es: "Pensando…", en: "Thinking…" },
+  "chat.thinking": { es: "Pensando…", en: "Thinking…" },
   "chat.error": { es: "Ahora no puedo responder. Puedes continuar por el briefing.", en: "I can't reply right now. You can continue through the project briefing." },
   "chat.opening": { es: "Hola. ¿Qué te gustaría saber sobre Waika?", en: "Hi. What would you like to know about Waika?" },
   "chat.briefingAction": { es: "Completar el briefing ↗", en: "Complete the project brief ↗" },
+  "chat.retry": { es: "Reintentar", en: "Retry" },
   "cookie.title": { es: "Tu privacidad, primero.", en: "Your privacy comes first." },
   "cookie.message": { es: "Este sitio solo usa almacenamiento necesario para recordar tus preferencias. No activamos analítica ni publicidad sin permiso.", en: "This site only uses essential storage to remember your preferences. Analytics and advertising stay off unless you opt in." },
   "cookie.accept": { es: "Aceptar opcionales", en: "Accept optional" },
@@ -677,6 +679,8 @@ function applyLocale(locale) {
   if (chatIntro) chatIntro.textContent = waikaText("chat.intro", next);
   if (chatInput) chatInput.placeholder = waikaText("chat.placeholder", next);
   if (chatSubmit && !chatSubmit.disabled) chatSubmit.textContent = waikaText("chat.send", next);
+  document.querySelectorAll("[data-chat-retry]").forEach((button) => { button.textContent = waikaText("chat.retry", next); });
+  document.querySelectorAll("[data-chat-briefing]").forEach((link) => { link.textContent = waikaText("chat.briefingAction", next); });
   const cookieSet = {
     "[data-cookie-message]": "cookie.message", "[data-cookie-reject]": "cookie.reject", "[data-cookie-accept]": "cookie.accept",
     "[data-cookie-settings]": "cookie.settings", "#cookie-title": "cookie.title", "#cookie-dialog-title": "cookie.preferences",
@@ -903,7 +907,9 @@ function initChat() {
   const submit = form?.querySelector("button[type=submit]");
   if (!panel || !form || !input || !submit) return;
   const messages = [];
-  const addMessage = (text, role = "assistant", isError = false) => {
+  const addMessage = (text, role = "assistant", options = {}) => {
+    const opts = typeof options === "boolean" ? { isError: options } : (options || {});
+    const { isError = false, retryable = false, onRetry = null, showBriefingAction = false } = opts;
     const briefingMention = role === "assistant" && !isError && /(?:\*\*\s*)?(?:https?:\/\/[^\s/]+)?\/?onboarding(?:\.html)?(?:\s*\*\*)?/i.test(text);
     const visibleText = briefingMention
       ? text.replace(/\s*(?:para\s+)?(?:completar\s+)?(?:el\s+)?(?:formulario\s+)?(?:en\s+)?(?:\*\*\s*)?(?:https?:\/\/[^\s/]+)?\/?onboarding(?:\.html)?(?:\s*\*\*)?/i, "").replace(/\s{2,}/g, " ").trim()
@@ -912,12 +918,34 @@ function initChat() {
     bubble.className = `chat-message${role === "user" ? " user" : ""}${isError ? " error" : ""}`;
     bubble.textContent = visibleText;
     messagesElement.append(bubble);
-    if (briefingMention) {
-      const action = document.createElement("a");
-      action.className = "chat-message__action";
-      action.href = "/onboarding.html";
-      action.textContent = waikaText("chat.briefingAction");
-      messagesElement.append(action);
+    const shouldShowRetry = Boolean(retryable && typeof onRetry === "function");
+    const shouldShowBriefing = briefingMention || Boolean(showBriefingAction);
+    if (shouldShowRetry || shouldShowBriefing) {
+      const actionsRow = document.createElement("div");
+      actionsRow.className = "chat-message__actions";
+      if (shouldShowRetry) {
+        const retryButton = document.createElement("button");
+        retryButton.type = "button";
+        retryButton.className = "chat-message__retry";
+        retryButton.dataset.chatRetry = "true";
+        retryButton.textContent = waikaText("chat.retry");
+        retryButton.addEventListener("click", () => {
+          if (submit.disabled) return;
+          bubble.remove();
+          actionsRow.remove();
+          onRetry();
+        });
+        actionsRow.append(retryButton);
+      }
+      if (shouldShowBriefing) {
+        const action = document.createElement("a");
+        action.className = "chat-message__action";
+        action.href = "/onboarding.html";
+        action.dataset.chatBriefing = "true";
+        action.textContent = waikaText("chat.briefingAction");
+        actionsRow.append(action);
+      }
+      messagesElement.append(actionsRow);
     }
     messagesElement.scrollTop = messagesElement.scrollHeight;
     return bubble;
@@ -940,33 +968,88 @@ function initChat() {
   document.querySelector("[data-chat-open]")?.addEventListener("click", open);
   document.querySelector("[data-chat-close]")?.addEventListener("click", close);
   document.addEventListener("keydown", (event) => { if (event.key === "Escape" && !panel.hidden) close(); });
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const content = input.value.trim();
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+      event.preventDefault();
+      if (!submit.disabled && input.value.trim()) {
+        if (typeof form.requestSubmit === "function") form.requestSubmit(submit);
+        else form.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
+      }
+    }
+  });
+  const sendPrompt = async (content, { isRetry = false } = {}) => {
     if (!content || submit.disabled) return;
-    input.value = "";
-    addMessage(content, "user");
-    messages.push({ role: "user", content });
+    if (!isRetry) addMessage(content, "user");
+    const thinkingBubble = document.createElement("p");
+    thinkingBubble.className = "chat-message thinking";
+    thinkingBubble.setAttribute("role", "status");
+    thinkingBubble.textContent = waikaText("chat.thinking");
+    messagesElement.append(thinkingBubble);
+    messagesElement.scrollTop = messagesElement.scrollHeight;
+    input.disabled = true;
     submit.disabled = true;
     submit.textContent = waikaText("chat.busy");
+    const payloadMessages = [...messages, { role: "user", content }].slice(-10);
+    let succeeded = false;
+    let errorMessage = waikaText("chat.error");
+    let retryable = true;
+    let showBriefingAction = true;
     try {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json", "Accept-Language": document.documentElement.lang === "en" ? "en" : "es" },
-        body: JSON.stringify({ locale: document.documentElement.lang, messages: messages.slice(-10) }),
+        body: JSON.stringify({ locale: document.documentElement.lang, messages: payloadMessages }),
         signal: AbortSignal.timeout(18_000)
       });
-      const result = await response.json();
-      if (!response.ok || !result.success) throw new Error(result.message || waikaText("chat.error"));
-      messages.push({ role: "assistant", content: result.answer });
-      addMessage(result.answer);
-    } catch (error) {
-      addMessage(error.message || waikaText("chat.error"), "assistant", true);
+      let result = null;
+      try {
+        result = await response.json();
+      } catch {
+        result = null;
+      }
+      if (response.ok && result && result.success && typeof result.answer === "string" && result.answer.trim()) {
+        succeeded = true;
+        messages.push({ role: "user", content }, { role: "assistant", content: result.answer });
+        if (input.value.trim() === content) input.value = "";
+        thinkingBubble.remove();
+        addMessage(result.answer);
+      } else {
+        errorMessage = (result && typeof result.message === "string" && result.message.trim())
+          ? result.message.trim()
+          : waikaText("chat.error");
+        retryable = typeof result?.retryable === "boolean"
+          ? result.retryable
+          : (response.status >= 500 || response.status === 0);
+        showBriefingAction = typeof result?.showBriefingAction === "boolean"
+          ? result.showBriefingAction
+          : (response.status >= 500 || response.status === 429 || response.status === 0);
+      }
+    } catch {
+      errorMessage = waikaText("chat.error");
+      retryable = true;
+      showBriefingAction = true;
     } finally {
+      thinkingBubble.remove();
+      input.disabled = false;
       submit.disabled = false;
       submit.textContent = waikaText("chat.send");
+      if (!succeeded) {
+        if (!isRetry || !input.value.trim()) input.value = content;
+        addMessage(errorMessage, "assistant", {
+          isError: true,
+          retryable,
+          showBriefingAction,
+          onRetry: retryable ? () => sendPrompt(content, { isRetry: true }) : null
+        });
+      }
       input.focus();
     }
+  };
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const content = input.value.trim();
+    if (!content || submit.disabled) return;
+    sendPrompt(content, { isRetry: false });
   });
 }
 
