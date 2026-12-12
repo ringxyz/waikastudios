@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="es"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src https://calendar.google.com; form-action 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="description" content="Briefing inicial para construir tu proyecto digital con Waika Studios.">
 <meta name="robots" content="noindex,follow,noarchive">
@@ -10,7 +10,7 @@
 <title>Empezar proyecto · Waika Studios</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/satoshi/Satoshi-Variable.woff2" as="font" type="font/woff2" crossorigin="">
-<link rel="stylesheet" href="/styles.css?v=04bb2dff29e9">
+<link rel="stylesheet" href="/styles.css?v=a0a7668cddad">
 
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -23,9 +23,9 @@
 </header>
 <main id="briefing" class="briefing-shell">
   <div class="briefing-intro">
-    <p class="eyebrow" data-i18n="brief.antetitulo" data-es="Briefing inicial · 6-8 min" data-en="Project briefing · 6-8 min">Briefing inicial · 6-8 min</p>
+    <p class="eyebrow" data-i18n="brief.antetitulo" data-es="Empezar un proyecto" data-en="Start a project">Empezar un proyecto</p>
     <h1><span data-i18n="brief.titulo" data-es="Vamos a darle" data-en="Let's give it">Vamos a darle</span><br><em data-i18n="brief.tituloEnfasis" data-es="dirección." data-en="direction.">dirección.</em></h1>
-    <p data-i18n="brief.descripcion" data-es="Unas preguntas bien elegidas para entender tu negocio, ordenar la idea y llegar a una primera propuesta con criterio." data-en="A few thoughtful questions to understand your business, shape the idea and prepare a considered proposal.">Unas preguntas bien elegidas para entender tu negocio, ordenar la idea y llegar a una primera propuesta con criterio.</p>
+    <p data-i18n="brief.descripcion" data-es="Elige el servicio que te interesa. Te preguntaremos solo lo necesario para entender tu proyecto." data-en="Choose the service you need. We’ll ask only the questions relevant to your project.">Elige el servicio que te interesa. Te preguntaremos solo lo necesario para entender tu proyecto.</p>
     <div class="briefing-aside"><span>Waika Studios</span><span data-i18n="brief.nota" data-es="Sin compromiso · Puedes volver atrás" data-en="No commitment · You can go back">Sin compromiso · Puedes volver atrás</span></div>
   </div>
   <form id="briefing-form" class="briefing-form" novalidate="">
@@ -43,11 +43,19 @@
       <p class="briefing-quote-caption" id="briefing-quote-caption"></p>
     </section>
     <div class="briefing-progress" aria-label="Progreso del briefing">
-      <div class="briefing-progress-top"><span id="step-label">Paso 1 de 7</span><span id="progress-percent">14%</span></div>
+      <div class="briefing-progress-top"><span id="step-label">Elige un servicio</span><span id="progress-percent"></span></div>
       <div class="briefing-progress-track"><span id="progress-bar"></span></div>
     </div>
 
-    <fieldset class="briefing-step is-active" data-step="1">
+    <fieldset class="briefing-step is-active" data-route="start">
+      <legend tabindex="-1" data-i18n="intake.choose">¿Qué tienes en mente?</legend>
+      <p class="step-help" data-i18n="intake.chooseHelp">Elige por dónde empezar. Puedes volver y cambiar tu elección.</p>
+      <label class="service-option"><input type="radio" name="service" value="web" required=""><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v14H3z M3 9h18 M7 7h.1 M10 7h.1 M8 12v4 M11 12h6 M11 15h4"></path></svg><span><strong data-i18n="intake.web">Diseño web</strong><small data-i18n="intake.webDetail">Una web nueva, un rediseño o una tienda online.</small></span></label>
+      <label class="service-option"><input type="radio" name="service" value="social" required=""><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 1-8 8H5l1-3a8 8 0 1 1 14-5Z M8 11h.1 M12 11h.1 M16 11h.1"></path></svg><span><strong data-i18n="intake.social">Redes sociales</strong><small data-i18n="intake.socialDetail">Estrategia, creación de contenido y gestión de perfiles.</small></span></label>
+      <label class="service-option"><input type="radio" name="service" value="ai" required=""><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 3Q10 12 2 12Q10 12 10 21Q10 12 18 12Q10 12 10 3Z M19 2v6 M16 5h6"></path></svg><span><strong data-i18n="intake.ai">Inteligencia artificial</strong><small data-i18n="intake.aiDetail">Asistentes y automatizaciones. Al final podrás reservar una videollamada.</small></span></label>
+    </fieldset>
+
+    <fieldset class="briefing-step" data-step="1">
       <legend tabindex="-1" data-i18n="brief.paso1Titulo" data-es="Primero, pongamos nombre al proyecto." data-en="First, let's name the project.">Primero, pongamos nombre al proyecto.</legend>
       <p class="step-help" data-i18n="brief.paso1Ayuda" data-es="Así podremos leer tus respuestas con el contexto adecuado." data-en="This gives us the context to understand your answers.">Así podremos leer tus respuestas con el contexto adecuado.</p>
       <label><span data-i18n="brief.persona" data-es="Tu nombre" data-en="Your name">Tu nombre</span><input name="name" autocomplete="name" maxlength="120" placeholder="Nombre y apellidos" data-i18n-placeholder="onboarding.namePlaceholder" required=""></label>
@@ -58,10 +66,11 @@
       <legend tabindex="-1" data-i18n="brief.paso2Titulo" data-es="¿Qué haces y para quién?" data-en="What do you do, and for whom?">¿Qué haces y para quién?</legend>
       <p class="step-help" data-i18n="brief.paso2Ayuda" data-es="No hace falta que suene perfecto. Queremos entenderlo como lo explicarías a un cliente." data-en="It doesn't need to sound polished. Explain it as you would to a customer.">No hace falta que suene perfecto. Queremos entenderlo como lo explicarías a un cliente.</p>
       <label><span data-i18n="brief.negocio" data-es="Describe tu negocio" data-en="Describe your business">Describe tu negocio</span><textarea name="business" rows="5" maxlength="3000" placeholder="Qué vendes, qué haces y qué te hace diferente..." data-i18n-placeholder="onboarding.businessPlaceholder" required=""></textarea></label>
-      <label><span data-i18n="brief.publico" data-es="¿A quién quieres atraer?" data-en="Who do you want to reach?">¿A quién quieres atraer?</span><textarea name="audience" rows="4" maxlength="2000" placeholder="Tipo de cliente, sector, ubicación, nivel de conocimiento..." data-i18n-placeholder="onboarding.audiencePlaceholder" required=""></textarea></label>
+      <label data-unless-ai=""><span data-i18n="brief.publico" data-es="¿A quién quieres atraer?" data-en="Who do you want to reach?">¿A quién quieres atraer?</span><textarea name="audience" rows="4" maxlength="2000" placeholder="Tipo de cliente, sector, ubicación, nivel de conocimiento..." data-i18n-placeholder="onboarding.audiencePlaceholder" required=""></textarea></label>
+      <div data-only-ai=""><label><span data-i18n="intake.users">¿Quién usaría la solución?</span><textarea name="aiUsers" rows="2" maxlength="1500" data-i18n-placeholder="intake.usersHint" required="" placeholder="Nuestro equipo, los clientes o ambos."></textarea></label></div>
     </fieldset>
 
-    <fieldset class="briefing-step" data-step="3">
+    <fieldset class="briefing-step" data-step="3" data-route="web">
       <legend tabindex="-1" data-i18n="brief.paso3Titulo" data-es="¿Qué debería conseguir la web?" data-en="What should the website achieve?">¿Qué debería conseguir la web?</legend>
       <p class="step-help" data-i18n="brief.paso3Ayuda" data-es="Elige el resultado más importante ahora. Luego podrás añadir contexto." data-en="Choose the most important outcome. You can add context below.">Elige el resultado más importante ahora. Luego podrás añadir contexto.</p>
       <div class="choice-grid">
@@ -73,7 +82,7 @@
       <label><span data-i18n="brief.exito" data-es="¿Qué tendría que pasar para decir “ha funcionado”?" data-en="What would make you say “this worked”?">¿Qué tendría que pasar para decir “ha funcionado”?</span><textarea name="success" rows="3" maxlength="2000" placeholder="Más llamadas, más confianza, más ventas, ahorrar tiempo..." data-i18n-placeholder="onboarding.successPlaceholder" required=""></textarea></label>
     </fieldset>
 
-    <fieldset class="briefing-step" data-step="4">
+    <fieldset class="briefing-step" data-step="4" data-route="web">
       <legend tabindex="-1" data-i18n="brief.paso4Titulo" data-es="¿Qué necesitas construir?" data-en="What do you need to build?">¿Qué necesitas construir?</legend>
       <p class="step-help" data-i18n="brief.paso4Ayuda" data-es="Marca todo lo que aplique. Esto nos ayuda a medir el alcance desde el principio." data-en="Select everything that applies. This helps us scope the work early.">Marca todo lo que aplique. Esto nos ayuda a medir el alcance desde el principio.</p>
       <div class="choice-grid choice-grid-wide">
@@ -81,32 +90,78 @@
         <label class="choice"><input type="checkbox" name="needs" value="corporativa"><span data-i18n="brief.corporativa" data-es="Web corporativa" data-en="Business website">Web corporativa</span></label>
         <label class="choice"><input type="checkbox" name="needs" value="portfolio"><span data-i18n="brief.portafolio" data-es="Portfolio o catálogo" data-en="Portfolio or catalog">Portfolio o catálogo</span></label>
         <label class="choice"><input type="checkbox" name="needs" value="herramienta"><span data-i18n="brief.herramienta" data-es="Herramienta o formulario" data-en="Tool or form">Herramienta o formulario</span></label>
-        <label class="choice"><input type="checkbox" name="needs" value="contenido"><span data-i18n="brief.redes" data-es="Contenido y redes" data-en="Content and social media">Contenido y redes</span></label>
-        <label class="choice"><input type="checkbox" name="needs" value="ia"><span data-i18n="brief.ia" data-es="IA o automatización" data-en="AI or automation">IA o automatización</span></label>
+        <label class="choice"><input type="checkbox" name="needs" value="tienda"><span data-i18n="intake.store">Tienda online</span></label>
+        <label class="choice"><input type="checkbox" name="needs" value="otra"><span data-i18n="intake.otherWeb">Otra web o rediseño</span></label>
       </div>
       <label><span data-i18n="brief.imprescindible" data-es="¿Hay algo imprescindible que deba estar?" data-en="Is there anything that must be included?">¿Hay algo imprescindible que deba estar?</span><textarea name="mustHave" rows="3" maxlength="2000" placeholder="Una sección, integración, idioma, función o limitación..." data-i18n-placeholder="onboarding.mustPlaceholder" required=""></textarea></label>
     </fieldset>
 
-    <fieldset class="briefing-step" data-step="5">
+    <fieldset class="briefing-step" data-step="5" data-route="web">
       <legend tabindex="-1" data-i18n="brief.paso5Titulo" data-es="¿Qué debe contar la página?" data-en="What should the website communicate?">¿Qué debe contar la página?</legend>
       <p class="step-help" data-i18n="brief.paso5Ayuda" data-es="Piensa en las dudas que una persona necesita resolver antes de contactarte." data-en="Think about the questions someone needs answered before reaching out.">Piensa en las dudas que una persona necesita resolver antes de contactarte.</p>
       <label><span data-i18n="brief.secciones" data-es="¿Qué páginas o secciones imaginas?" data-en="Which pages or sections do you have in mind?">¿Qué páginas o secciones imaginas?</span><textarea name="sections" rows="4" maxlength="2000" placeholder="Inicio, servicios, quiénes somos, casos, contacto..." data-i18n-placeholder="onboarding.sectionsPlaceholder" required=""></textarea></label>
       <label><span data-i18n="brief.materiales" data-es="¿Qué materiales ya tienes?" data-en="What materials do you already have?">¿Qué materiales ya tienes?</span><textarea name="materials" rows="4" maxlength="2000" placeholder="Logo, fotos, textos, vídeos, testimonios, catálogo, redes..." data-i18n-placeholder="onboarding.materialsPlaceholder" required=""></textarea></label>
     </fieldset>
 
-    <fieldset class="briefing-step" data-step="6">
+    <fieldset class="briefing-step" data-step="6" data-route="web">
       <legend tabindex="-1" data-i18n="brief.paso6Titulo" data-es="Enséñanos el universo visual." data-en="Show us the visual direction.">Enséñanos el universo visual.</legend>
       <p class="step-help" data-i18n="brief.paso6Ayuda" data-es="Las referencias pueden ser webs, perfiles, marcas o cualquier cosa que explique el tono." data-en="References can be websites, profiles, brands or anything that conveys the tone.">Las referencias pueden ser webs, perfiles, marcas o cualquier cosa que explique el tono.</p>
       <label><span data-i18n="brief.referencias" data-es="Webs o referencias que te gustan" data-en="Websites or references you like">Webs o referencias que te gustan</span><textarea name="referenceUrls" rows="4" maxlength="2000" placeholder="Pega una o varias URLs, una por línea..." data-i18n-placeholder="onboarding.referencesPlaceholder"></textarea></label>
       <label><span data-i18n="brief.notas" data-es="¿Qué te gusta de ellas y qué quieres evitar?" data-en="What do you like about them, and what should we avoid?">¿Qué te gusta de ellas y qué quieres evitar?</span><textarea name="referenceNotes" rows="4" maxlength="2000" placeholder="Color, ritmo, tipografía, movimiento, fotografía, tono..." data-i18n-placeholder="onboarding.notesPlaceholder"></textarea></label>
     </fieldset>
 
+    <fieldset class="briefing-step" data-route="social">
+      <legend tabindex="-1" data-i18n="intake.channelsTitle">¿En qué redes te gustaría estar?</legend>
+      <p class="step-help" data-i18n="intake.channelsHelp">Puedes elegir varias, aunque todavía no tengas perfiles.</p>
+      <div class="choice-grid">
+        <label class="choice"><input type="checkbox" name="channels" value="Instagram"><span>Instagram</span></label>
+        <label class="choice"><input type="checkbox" name="channels" value="TikTok"><span>TikTok</span></label>
+        <label class="choice"><input type="checkbox" name="channels" value="LinkedIn"><span>LinkedIn</span></label>
+        <label class="choice"><input type="checkbox" name="channels" value="Facebook"><span>Facebook</span></label>
+        <label class="choice"><input type="checkbox" name="channels" value="YouTube"><span>YouTube</span></label>
+        <label class="choice"><input type="checkbox" name="channels" value="Otra"><span data-i18n="intake.other">Otra red</span></label>
+        <label class="choice"><input type="checkbox" name="channels" value="Por definir"><span data-i18n="intake.advise">Necesito orientación</span></label>
+      </div>
+      <label><span data-i18n="intake.profiles">Perfiles actuales o nombre de la otra red (opcional)</span><textarea name="profiles" rows="2" maxlength="1500"></textarea></label>
+      <label><span data-i18n="intake.socialGoal">¿Qué quieres conseguir con las redes?</span><textarea name="socialGoal" rows="3" maxlength="1500" data-i18n-placeholder="intake.socialExample" required="" placeholder="Por ejemplo, conseguir reservas locales a través de Instagram."></textarea></label>
+    </fieldset>
+
+    <fieldset class="briefing-step" data-route="social">
+      <legend tabindex="-1" data-i18n="intake.planTitle">¿Qué contenido necesitas?</legend>
+      <p class="step-help" data-i18n="intake.planHelp">Cuéntanos qué podemos hacer por tu equipo.</p>
+      <label><span data-i18n="intake.contentType">Formatos y tareas que quieres delegar</span><textarea name="contentType" rows="3" maxlength="1500" data-i18n-placeholder="intake.contentHint" required="" placeholder="Reels, carruseles, guiones, responder mensajes…"></textarea></label>
+      <label><span data-i18n="intake.frequency">¿Con qué frecuencia te gustaría publicar?</span><textarea name="frequency" rows="2" maxlength="1500" data-i18n-placeholder="intake.frequencyHint" required="" placeholder="Dos veces por semana, o prefiero que me asesoren."></textarea></label>
+      <label><span data-i18n="intake.resources">¿Con qué material cuentas?</span><textarea name="resources" rows="3" maxlength="1500" data-i18n-placeholder="intake.resourcesHint" required="" placeholder="Fotos, vídeos, equipo para grabar o empezar desde cero."></textarea></label>
+    </fieldset>
+
+    <fieldset class="briefing-step" data-route="ai">
+      <legend tabindex="-1" data-i18n="intake.aiTitle">¿Dónde te ayudaría la IA?</legend>
+      <p class="step-help" data-i18n="intake.aiHelp">Elige una primera idea. Puedes concretarla con nosotros en la videollamada.</p>
+      <div class="choice-grid">
+        <label class="choice"><input type="radio" name="useCase" value="Consultas" required=""><span data-i18n="intake.assistant">Atender consultas</span></label>
+        <label class="choice"><input type="radio" name="useCase" value="Automatización" required=""><span data-i18n="intake.automate">Automatizar una tarea</span></label>
+        <label class="choice"><input type="radio" name="useCase" value="Análisis" required=""><span data-i18n="intake.analyse">Analizar documentos o datos</span></label>
+        <label class="choice"><input type="radio" name="useCase" value="Contenido" required=""><span data-i18n="intake.create">Crear contenido</span></label>
+        <label class="choice"><input type="radio" name="useCase" value="Exploración" required=""><span data-i18n="intake.explore">Explorar posibilidades</span></label>
+      </div>
+      <label><span data-i18n="intake.task">Describe una tarea que quieras mejorar</span><textarea name="task" rows="3" maxlength="1500" data-i18n-placeholder="intake.taskHint" required="" placeholder="Cada día copiamos los datos de las consultas de WhatsApp al CRM."></textarea></label>
+    </fieldset>
+
+    <fieldset class="briefing-step" data-route="ai">
+      <legend tabindex="-1" data-i18n="intake.processTitle">¿Cómo lo haces hoy?</legend>
+      <p class="step-help" data-i18n="intake.processHelp">Describe el proceso sin incluir datos de clientes, contraseñas ni información confidencial.</p>
+      <label><span data-i18n="intake.tools">¿Qué herramientas o canales utilizas?</span><textarea name="tools" rows="2" maxlength="1500" data-i18n-placeholder="intake.toolsHint" required="" placeholder="Correo, formularios, Excel, WhatsApp o ninguna todavía."></textarea></label>
+      <label><span data-i18n="intake.volume">¿Cuántas veces lo haces y quién interviene? (opcional)</span><textarea name="volume" rows="2" maxlength="1500" data-i18n-placeholder="intake.volumeHint" placeholder="Dos personas revisan unas 30 solicitudes al día."></textarea></label>
+      <label><span data-i18n="intake.result">¿Qué resultado te gustaría obtener?</span><textarea name="result" rows="3" maxlength="1500" data-i18n-placeholder="intake.resultHint" required="" placeholder="Recibir un resumen y revisar la respuesta antes de enviarla."></textarea></label>
+    </fieldset>
+
     <fieldset class="briefing-step" data-step="7">
-      <legend tabindex="-1" data-i18n="brief.paso7Titulo" data-es="Último paso: cómo seguimos." data-en="Last step: how we follow up.">Último paso: cómo seguimos.</legend>
+      <legend tabindex="-1" data-i18n="brief.paso7Titulo" data-es="¿Cómo te contactamos?" data-en="How can we reach you?">¿Cómo te contactamos?</legend>
       <p class="step-help" data-i18n="brief.paso7Ayuda" data-es="Revisaremos tus respuestas y nos pondremos en contacto para aclarar el alcance y los siguientes pasos." data-en="We'll review your answers and get in touch to clarify the scope and next steps.">Revisaremos tus respuestas y nos pondremos en contacto para aclarar el alcance y los siguientes pasos.</p>
       <label><span data-i18n="brief.correo" data-es="Email de contacto" data-en="Contact email">Email de contacto</span><input name="email" type="email" autocomplete="email" maxlength="254" placeholder="tu@email.com" data-i18n-placeholder="onboarding.emailPlaceholder" required=""></label>
       <label><span data-i18n="brief.fecha" data-es="¿Hay una fecha o contexto importante?" data-en="Is there an important date or context?">¿Hay una fecha o contexto importante?</span><textarea name="timing" rows="3" maxlength="1000" placeholder="Lanzamiento, campaña, evento, urgencia o ninguna fecha concreta..." data-i18n-placeholder="onboarding.timingPlaceholder"></textarea></label>
-      <label class="consent"><input type="checkbox" name="consent" required=""><span><span data-i18n="brief.consentirInicio" data-es="He leído el" data-en="I have read the">He leído el</span> <a href="/privacidad" target="_blank" rel="noopener" data-i18n="brief.enlacePrivacidad" data-es="aviso de privacidad" data-en="privacy notice">aviso de privacidad</a><span data-i18n="brief.consentirFin" data-es="y entiendo cómo se usarán mis datos para responder a esta solicitud." data-en="and understand how my details will be used to respond to this request.">y entiendo cómo se usarán mis datos para responder a esta solicitud.</span></span></label>
+      <p data-only-ai="" class="call-hint" data-i18n="intake.invite">Después de enviar tu solicitud podrás elegir una hora para hablar por Google Meet.</p>
+      <label class="consent"><input type="checkbox" name="consent" required=""><span><span data-i18n="brief.consentirInicio" data-es="He leído el" data-en="I have read the">He leído el</span> <a href="/privacidad" target="_blank" rel="noopener" data-i18n="brief.enlacePrivacidad" data-es="aviso de privacidad" data-en="privacy notice">aviso de privacidad</a><span data-i18n="brief.consentirFin" data-es="y entiendo que Waika registrará mi solicitud en su CRM para responderme por correo y hacer seguimiento del proyecto." data-en="and understand that Waika will record my request in its CRM to reply by email and follow up on my project.">y entiendo que Waika registrará mi solicitud en su CRM para responderme por correo y hacer seguimiento del proyecto.</span></span></label>
     </fieldset>
 
     <div class="briefing-actions">
@@ -116,11 +171,19 @@
     <p id="briefing-status" class="form-status" role="status" aria-live="polite"></p>
     <p class="briefing-save" data-i18n="onboarding.saved">Tus respuestas se guardan en este dispositivo durante 48 horas. Puedes borrarlas cuando quieras.</p>
     <button type="button" class="clear-draft" id="clear-draft" data-i18n="onboarding.clear">Borrar respuestas guardadas</button>
+    <p id="follow-up" hidden="" data-i18n="intake.follow">Revisaremos tus respuestas y te escribiremos para comentar los próximos pasos.</p>
+    <section class="ai-booking" hidden="" aria-labelledby="book-title">
+      <h2 id="book-title" data-i18n="intake.bookedTitle">Hablemos de tu idea de IA</h2>
+      <p data-i18n="intake.bookedHelp">Reserva 30 minutos por Google Meet. Utiliza el mismo correo de tu solicitud. La cita quedará reservada cuando la confirmes en Google Calendar.</p>
+      <button type="button" class="button-primary" id="show-agenda" aria-controls="agenda" aria-expanded="false" data-i18n="intake.viewAgenda">Ver horarios disponibles</button>
+      <div id="agenda" hidden=""></div>
+      <a href="https://calendar.app.google/iwfnSFfiKWNZkeRf9" target="_blank" rel="noopener noreferrer"><span data-i18n="intake.external">Abrir en Google Calendar</span> ↗</a>
+    </section>
   </form>
 </main>
 <footer class="onboarding-footer"><a href="/privacidad" data-i18n="footer.privacy">Privacidad</a><a href="/terminos" data-i18n="footer.terms">Términos</a><a href="/cookies" data-i18n="footer.cookies">Cookies</a><button type="button" data-cookie-open="" data-i18n="footer.cookieSettings">Configurar cookies</button></footer>
-<script src="/app.js?v=00272cdaa0b3"></script><script src="/site-ui.js?v=0e1ed9e9d3cf"></script>
-<script src="/onboarding.js?v=3bc3d6f3e25c"></script>
+<script src="/app.js?v=00272cdaa0b3"></script><script src="/site-ui.js?v=18da3a8b9ca8"></script>
+<script src="/onboarding.js?v=e1186f61555e"></script>
 
 
 </body></html>
