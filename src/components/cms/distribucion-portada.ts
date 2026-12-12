@@ -5,14 +5,22 @@ import { seccionesPortada } from '../../content-web/secciones-portada.mjs';
 const opciones = Object.entries(seccionesPortada).map(([value, label]) => ({ value, label }));
 
 export const distribucionPortada = singleton({
-  label: 'Foto y orden de la portada',
+  label: 'Diseño y orden de la portada',
   path: 'src/config/distribucion-portada',
   format: { data: 'json' },
   previewUrl: '/',
   schema: {
+    estiloCabecera: fields.select({
+      label: '¿Qué aparece al entrar?',
+      options: [
+        { label: 'Titular animado en el centro', value: 'texto' },
+        { label: 'Portátil con proyectos o foto', value: 'proyectos' },
+      ],
+      defaultValue: 'texto',
+    }),
     fotoCabecera: imagenEditable({
-      label: 'Foto al inicio de la portada',
-      description: 'Sube una foto para sustituir la animación del bosque. Quita la foto para recuperar la animación.',
+      label: 'Foto opcional en lugar del portátil',
+      description: 'Sube una foto para sustituir el portátil. Quita la foto para mostrar de nuevo los proyectos seleccionados en Textos de la portada.',
       directory: 'dist/media/portada',
       publicPath: '/media/portada/',
     }, 'foto'),
