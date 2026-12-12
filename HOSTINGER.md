@@ -2,6 +2,14 @@
 
 Este repositorio está preparado para importarse como aplicación Node.js.
 
+## Preparar los cambios guardados en Keystatic
+
+En la rama `waika/trabajos-local`, `npm run dev` abre la web local y su [panel de Keystatic](http://127.0.0.1:4321/keystatic). Para preparar una versión con el contenido, los estilos y los logos guardados, ejecuta `npm run preparar:publicacion` desde la carpeta del proyecto. El comando compila Astro, comprueba las diez páginas y reúne el servidor Node, el Worker y los archivos públicos en `.publicacion-local/`. Este paso sólo escribe en el ordenador.
+
+La carpeta generada es una aplicación Node independiente. En Windows puedes ensayarla ejecutando `npm start` dentro de esa carpeta con `$env:WAIKA_BIND_ADDRESS='127.0.0.1'` y un puerto local disponible en `$env:PORT`. La interfaz de Keystatic pertenece al entorno de edición.
+
+Para publicar por Git desde main, usa `npm run build` con las dependencias de desarrollo instaladas. Este paso local genera y comprueba la versión de Astro y actualiza las páginas, estilos y scripts generados en `dist`. Las plantillas se editan en `src/plantillas/`, Proyectos en `src/pages/trabajos.astro` y los contenidos en Keystatic. Conserva los archivos multimedia de dist. Revisa y guarda en Git los fuentes y la salida juntos. El servidor sirve dist sin necesitar el editor. Tras el despliegue comprueba en el dominio la versión del CSS y los proyectos visibles.
+
 Configuración de Hostinger:
 
 - Repositorio: `ringxyz/waikastudios`

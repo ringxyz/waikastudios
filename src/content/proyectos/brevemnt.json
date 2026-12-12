@@ -1,0 +1,12 @@
+{
+  "nombre": "Brevemnt",
+  "descripcion": "Wellness hub · Panamá",
+  "descripcionEn": "Wellness hub · Panama",
+  "imagen": "/media/proyectos/brevemnt/imagen.webp",
+  "alt": "Vista previa de la web de Brevemnt",
+  "altEn": "Website preview of Brevemnt",
+  "enlace": "https://brevemnt.com/",
+  "credito": "agencia",
+  "orden": 10,
+  "oculto": true
+}
