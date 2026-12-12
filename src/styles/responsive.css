@@ -261,6 +261,15 @@
   .rail-card strong { font-size: clamp(2.35rem, 7vw, 3.2rem); }
 }
 
+@media (max-width: 680px) {
+  .briefing-step label.service-option:not(.choice):not(.consent) { padding: .9rem .7rem; gap: .65rem; grid-template-columns: 1.35rem minmax(0,1fr) 1rem; }
+  .onboarding-page .briefing-intro { margin-bottom: 1.75rem; }
+  .onboarding-page .briefing-intro h1 { margin: 1rem 0; }
+  .onboarding-page .briefing-aside { display: none; }
+  .onboarding-page .briefing-shell { padding-top: 1.35rem; }
+  #agenda { margin-inline: -1rem; }
+}
+
 @media (max-width: 520px) {
   .steps { grid-template-columns: 1fr; }
   .steps > div { min-height: 180px; border-right: 0; border-bottom: 1px solid var(--line); }
