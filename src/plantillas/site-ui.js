@@ -13,13 +13,10 @@ const waikaCopy = {
   "nav.startProject": { es: "Empezar un proyecto", en: "Start a project" },
   "cta.start": { es: "Empezar proyecto", en: "Start a project" },
   "cta.seeWork": { es: "Ver proyectos", en: "See our work" },
-  "hero.scroll": { es: "Desliza para explorar", en: "Scroll to explore" },
-  "hero.skip": { es: "Continuar sin intro", en: "Continue without intro" },
-  "hero.sequenceAlt": { es: "Recorrido por un bosque blanco que termina frente a un portátil con el mensaje Aunque nos estén olvidando, somos vitales.", en: "A journey through a pale forest ending at a laptop displaying: Though they may forget us, we are vital." },
-  "hero.titleOne": { es: "Que te encuentren.", en: "Be found." },
-  "hero.titleTwo": { es: "Que te recuerden.", en: "Be remembered." },
-  "hero.copy": { es: "Diseñamos webs, contenido y herramientas con IA para negocios que necesitan una presencia digital con criterio, movimiento y dirección.", en: "We design websites, content and AI-powered tools for businesses that need a digital presence with clarity, movement and direction." },
-  "hero.eyebrow": { es: "Estudio digital · trabajo internacional · desde 2016", en: "Digital studio · working internationally · since 2016" },
+  "hero.titleOne": {"es":"Webs y apps","en":"Websites & apps"},
+  "hero.titleTwo": {"es":"con carácter.","en":"with character."},
+  "hero.copy": {"es":"Diseñamos y desarrollamos webs y aplicaciones para que tus clientes puedan reservar, comprar o pedirte un presupuesto.","en":"We design and build websites and apps that let your customers book, buy or request a quote."},
+  "hero.eyebrow": {"es":"Waika Studios · Estudio digital desde 2016","en":"Waika Studios · Digital studio since 2016"},
   "marquee.strategy": { es: "ESTRATEGIA", en: "STRATEGY" },
   "marquee.design": { es: "DISEÑO WEB", en: "WEB DESIGN" },
   "marquee.ai": { es: "IA APLICADA", en: "APPLIED AI" },
@@ -630,7 +627,7 @@ function applyLocale(locale) {
   document.querySelectorAll(".portfolio-card-info b:not([data-i18n])").forEach((element) => {
     element.textContent = waikaText("work.open", next);
   });
-  document.querySelectorAll(".portfolio-card img, .work-card img, .app-visual img[data-alt-es], .hero-film-poster[data-alt-es]").forEach((element) => {
+  document.querySelectorAll(".portfolio-card img, .work-card img, .app-visual img[data-alt-es], .muestra img[data-alt-es]").forEach((element) => {
     const alt = next === "en" ? element.dataset.altEn : element.dataset.altEs;
     if (alt !== undefined) {
       element.alt = alt;
@@ -838,7 +835,7 @@ function initBrandStrips() {
   }
 
   const portfolio = document.querySelector(".portfolio");
-  if (document.body.hasAttribute("data-logos-cms") || !portfolio || !document.querySelector(".hero-film")) return;
+  if (document.body.hasAttribute("data-logos-cms") || !portfolio || !document.querySelector(".escaparate")) return;
   const section = document.createElement("section");
   section.className = "portfolio-tools-strip";
   section.dataset.i18nAria = "tools.eyebrow";
@@ -939,6 +936,8 @@ function initCookies() {
   const analytics = document.querySelector("[data-cookie-analytics]");
   const marketing = document.querySelector("[data-cookie-marketing]");
   if (!banner) return;
+  const intro = document.querySelector(".escaparate");
+  if (intro) intro.append(banner);
   const updateBannerLayout = () => {
     const visible = !banner.hidden;
     document.body.classList.toggle("cookie-banner-visible", visible);
@@ -1059,7 +1058,7 @@ function initChat() {
 
 function initDock() {
   const dock = document.querySelector(".site-dock");
-  const hero = document.querySelector(".hero");
+  const hero = document.querySelector(".escaparate");
   const footer = document.querySelector("footer");
   // Keep the floating quick actions clear of questions, totals and primary controls.
   const protectedAreas = [...document.querySelectorAll(".faq-list, .home-faq-list, .quote-summary, .page-cta, .coverflow-buttons")];
@@ -1075,9 +1074,7 @@ function initDock() {
   const update = () => {
     dock?.classList.toggle("is-scrolled", window.scrollY > 300);
     if (dock && hero) {
-      const travel = Math.max(hero.offsetHeight - window.innerHeight, 1);
-      const progress = Math.min(1, Math.max(0, -hero.getBoundingClientRect().top / travel));
-      dock.classList.toggle("is-intro-visible", progress < .08);
+      dock.classList.toggle("is-intro-visible", hero.getBoundingClientRect().bottom > window.innerHeight * .42);
     }
     if (dock && footer && !dock.closest(".briefing-intro")) {
       const footerRect = footer.getBoundingClientRect();
