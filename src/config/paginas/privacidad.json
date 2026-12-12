@@ -55,8 +55,12 @@
       },
       "parrafos": [
         {
-          "es": "El sitio remite el briefing al flujo de automatización de Make, que puede generar un documento en Google Drive y preparar un prompt con Anthropic. Las consultas al asistente también se envían a Anthropic para producir una respuesta. No introduzcas contraseñas, datos de pago ni información personal sensible.",
-          "en": "The site sends project briefs to the Make automation workflow, which may create a document in Google Drive and prepare a prompt with Anthropic. Questions to the assistant are also sent to Anthropic to generate a response. Do not enter passwords, payment details or sensitive personal information."
+          "es": "Waika registra tu nombre, correo, proyecto, servicio y fecha de consentimiento en su CRM alojado en Hostinger para atender tu solicitud. Make recibe el formulario para gestionar el seguimiento y los correos. Puede generar un documento en Google Drive y preparar un resumen con Anthropic. Las consultas al asistente también se envían a Anthropic. No incluyas contraseñas, datos de pago ni información personal sensible.",
+          "en": "Waika stores your name, email, project, service and consent date in its CRM hosted by Hostinger to respond to your request. Make receives the brief for follow-up and email. It may create a document in Google Drive and prepare a summary with Anthropic. Questions to the assistant are also sent to Anthropic. Do not include passwords, payment details or sensitive personal information."
+        },
+        {
+          "es": "Si solicitas un proyecto de IA, puedes abrir la agenda de Google Calendar después del envío. La agenda solo se carga si la abres. Google gestiona el nombre, el correo y la hora que indiques al reservar para enviar la invitación de Google Meet.",
+          "en": "After submitting an AI project you can open Google Calendar. The calendar loads only when you open it. Google uses the name, email and time you enter when booking to send the Google Meet invitation."
         },
         {
           "es": "Antes del lanzamiento deben verificarse los proveedores y subencargados concretos, ubicación del tratamiento y garantías aplicables a transferencias internacionales. La herramienta de chat puede permanecer desactivada hasta completar esa revisión.",
