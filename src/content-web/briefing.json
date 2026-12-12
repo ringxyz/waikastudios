@@ -5,8 +5,8 @@
       "en": "Back to the website"
     },
     "brief_antetitulo": {
-      "es": "Briefing inicial · 6-8 min",
-      "en": "Project briefing · 6-8 min"
+      "es": "Empezar un proyecto",
+      "en": "Start a project"
     },
     "brief_titulo": {
       "es": "Vamos a darle",
@@ -17,8 +17,8 @@
       "en": "direction."
     },
     "brief_descripcion": {
-      "es": "Unas preguntas bien elegidas para entender tu negocio, ordenar la idea y llegar a una primera propuesta con criterio.",
-      "en": "A few thoughtful questions to understand your business, shape the idea and prepare a considered proposal."
+      "es": "Elige el servicio que te interesa. Te preguntaremos solo lo necesario para entender tu proyecto.",
+      "en": "Choose the service you need. We’ll ask only the questions relevant to your project."
     },
     "brief_nota": {
       "es": "Sin compromiso · Puedes volver atrás",
@@ -160,14 +160,6 @@
       "es": "Herramienta o formulario",
       "en": "Tool or form"
     },
-    "brief_redes": {
-      "es": "Contenido y redes",
-      "en": "Content and social media"
-    },
-    "brief_ia": {
-      "es": "IA o automatización",
-      "en": "AI or automation"
-    },
     "brief_imprescindible": {
       "es": "¿Hay algo imprescindible que deba estar?",
       "en": "Is there anything that must be included?"
@@ -231,8 +223,8 @@
   },
   "contacto": {
     "brief_paso7Titulo": {
-      "es": "Último paso: cómo seguimos.",
-      "en": "Last step: how we follow up."
+      "es": "¿Cómo te contactamos?",
+      "en": "How can we reach you?"
     },
     "brief_paso7Ayuda": {
       "es": "Revisaremos tus respuestas y nos pondremos en contacto para aclarar el alcance y los siguientes pasos.",
@@ -277,8 +269,8 @@
       "en": "Clear saved answers"
     },
     "onboarding_received": {
-      "es": "Gracias. Tu briefing se ha enviado correctamente. Revisaremos la información y nos pondremos en contacto contigo lo antes posible.",
-      "en": "Thank you. Your briefing was sent successfully. We'll review it and get back to you as soon as we can."
+      "es": "Hemos recibido tu solicitud.",
+      "en": "We’ve received your request."
     },
     "onboarding_sending": {
       "es": "Enviando tu briefing…",
@@ -325,6 +317,214 @@
     "quote_briefCaption": {
       "es": "Estimación orientativa; confirmaremos el alcance antes de preparar la propuesta.",
       "en": "Indicative estimate; we will confirm the scope before preparing your proposal."
+    }
+  },
+  "selector": {
+    "intake_choose": {
+      "es": "¿Qué tienes en mente?",
+      "en": "What are you planning?"
+    },
+    "intake_chooseHelp": {
+      "es": "Elige por dónde empezar. Puedes volver y cambiar tu elección.",
+      "en": "Pick a starting point. You can go back and change your choice."
+    },
+    "intake_web": {
+      "es": "Diseño web",
+      "en": "Web design"
+    },
+    "intake_webDetail": {
+      "es": "Una web nueva, un rediseño o una tienda online.",
+      "en": "A new website, a redesign or an online store."
+    },
+    "intake_social": {
+      "es": "Redes sociales",
+      "en": "Social media"
+    },
+    "intake_socialDetail": {
+      "es": "Estrategia, creación de contenido y gestión de perfiles.",
+      "en": "Strategy, content creation and account management."
+    },
+    "intake_ai": {
+      "es": "Inteligencia artificial",
+      "en": "Artificial intelligence"
+    },
+    "intake_aiDetail": {
+      "es": "Asistentes y automatizaciones. Al final podrás reservar una videollamada.",
+      "en": "Assistants and automation. You can book a video call at the end."
+    },
+    "intake_store": {
+      "es": "Tienda online",
+      "en": "Online store"
+    },
+    "intake_otherWeb": {
+      "es": "Otra web o rediseño",
+      "en": "Other website or redesign"
+    }
+  },
+  "redes": {
+    "intake_channelsTitle": {
+      "es": "¿En qué redes te gustaría estar?",
+      "en": "Where would you like to be active?"
+    },
+    "intake_channelsHelp": {
+      "es": "Puedes elegir varias, aunque todavía no tengas perfiles.",
+      "en": "Pick as many as you like, even if you have no accounts yet."
+    },
+    "intake_advise": {
+      "es": "Necesito orientación",
+      "en": "I need advice"
+    },
+    "intake_other": {
+      "es": "Otra red",
+      "en": "Another platform"
+    },
+    "intake_profiles": {
+      "es": "Perfiles actuales o nombre de la otra red (opcional)",
+      "en": "Existing profiles or other network (optional)"
+    },
+    "intake_socialGoal": {
+      "es": "¿Qué quieres conseguir con las redes?",
+      "en": "What would you like to achieve on social media?"
+    },
+    "intake_socialExample": {
+      "es": "Por ejemplo, conseguir reservas locales a través de Instagram.",
+      "en": "For example, get local bookings through Instagram."
+    },
+    "intake_planTitle": {
+      "es": "¿Qué contenido necesitas?",
+      "en": "What content do you need?"
+    },
+    "intake_planHelp": {
+      "es": "Cuéntanos qué podemos hacer por tu equipo.",
+      "en": "Tell us how we can support your team."
+    },
+    "intake_contentType": {
+      "es": "Formatos y tareas que quieres delegar",
+      "en": "Formats and tasks you want to delegate"
+    },
+    "intake_contentHint": {
+      "es": "Reels, carruseles, guiones, responder mensajes…",
+      "en": "Reels, carousels, scripts, replying to messages…"
+    },
+    "intake_frequency": {
+      "es": "¿Con qué frecuencia te gustaría publicar?",
+      "en": "How often would you like to post?"
+    },
+    "intake_frequencyHint": {
+      "es": "Dos veces por semana, o prefiero que me asesoren.",
+      "en": "Twice a week, or I’d like advice."
+    },
+    "intake_resources": {
+      "es": "¿Con qué material cuentas?",
+      "en": "What materials do you have?"
+    },
+    "intake_resourcesHint": {
+      "es": "Fotos, vídeos, equipo para grabar o empezar desde cero.",
+      "en": "Photos, videos, someone to film or starting from scratch."
+    }
+  },
+  "inteligencia": {
+    "intake_aiTitle": {
+      "es": "¿Dónde te ayudaría la IA?",
+      "en": "Where could AI help you?"
+    },
+    "intake_aiHelp": {
+      "es": "Elige una primera idea. Puedes concretarla con nosotros en la videollamada.",
+      "en": "Pick a starting point. We can work out the details on a video call."
+    },
+    "intake_assistant": {
+      "es": "Atender consultas",
+      "en": "Answer enquiries"
+    },
+    "intake_automate": {
+      "es": "Automatizar una tarea",
+      "en": "Automate a task"
+    },
+    "intake_analyse": {
+      "es": "Analizar documentos o datos",
+      "en": "Analyse documents or data"
+    },
+    "intake_create": {
+      "es": "Crear contenido",
+      "en": "Create content"
+    },
+    "intake_explore": {
+      "es": "Explorar posibilidades",
+      "en": "Explore possibilities"
+    },
+    "intake_task": {
+      "es": "Describe una tarea que quieras mejorar",
+      "en": "Describe a task you want to improve"
+    },
+    "intake_taskHint": {
+      "es": "Cada día copiamos los datos de las consultas de WhatsApp al CRM.",
+      "en": "Every day we copy WhatsApp enquiries into our CRM."
+    },
+    "intake_processTitle": {
+      "es": "¿Cómo lo haces hoy?",
+      "en": "How do you do it today?"
+    },
+    "intake_processHelp": {
+      "es": "Describe el proceso sin incluir datos de clientes, contraseñas ni información confidencial.",
+      "en": "Describe the process without sharing customer data, passwords or confidential information."
+    },
+    "intake_tools": {
+      "es": "¿Qué herramientas o canales utilizas?",
+      "en": "Which tools or channels do you use?"
+    },
+    "intake_toolsHint": {
+      "es": "Correo, formularios, Excel, WhatsApp o ninguna todavía.",
+      "en": "Email, forms, Excel, WhatsApp or none yet."
+    },
+    "intake_volume": {
+      "es": "¿Cuántas veces lo haces y quién interviene? (opcional)",
+      "en": "How often does this happen and who is involved? (optional)"
+    },
+    "intake_volumeHint": {
+      "es": "Dos personas revisan unas 30 solicitudes al día.",
+      "en": "Two people review about 30 requests per day."
+    },
+    "intake_result": {
+      "es": "¿Qué resultado te gustaría obtener?",
+      "en": "What outcome would you like?"
+    },
+    "intake_resultHint": {
+      "es": "Recibir un resumen y revisar la respuesta antes de enviarla.",
+      "en": "Get a summary and review the reply before sending it."
+    },
+    "intake_users": {
+      "es": "¿Quién usaría la solución?",
+      "en": "Who would use the solution?"
+    },
+    "intake_usersHint": {
+      "es": "Nuestro equipo, los clientes o ambos.",
+      "en": "Our team, our customers or both."
+    }
+  },
+  "cita": {
+    "intake_invite": {
+      "es": "Después de enviar tu solicitud podrás elegir una hora para hablar por Google Meet.",
+      "en": "After submitting you can choose a time to talk on Google Meet."
+    },
+    "intake_bookedTitle": {
+      "es": "Hablemos de tu idea de IA",
+      "en": "Let’s talk about your AI idea"
+    },
+    "intake_bookedHelp": {
+      "es": "Reserva 30 minutos por Google Meet. Utiliza el mismo correo de tu solicitud. La cita quedará reservada cuando la confirmes en Google Calendar.",
+      "en": "Book 30 minutes on Google Meet. Use the same email address as your request. Your appointment is booked once you confirm it in Google Calendar."
+    },
+    "intake_viewAgenda": {
+      "es": "Ver horarios disponibles",
+      "en": "See available times"
+    },
+    "intake_external": {
+      "es": "Abrir en Google Calendar",
+      "en": "Open in Google Calendar"
+    },
+    "intake_follow": {
+      "es": "Revisaremos tus respuestas y te escribiremos para comentar los próximos pasos.",
+      "en": "We’ll review your answers and email you about the next steps."
     }
   }
 }
