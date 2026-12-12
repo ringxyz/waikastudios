@@ -341,19 +341,34 @@ function inferCurrency() {
   return euroRegions.has(region) || /^(Europe\/(Madrid|Paris|Berlin|Rome|Lisbon|Amsterdam|Brussels|Vienna|Dublin|Helsinki|Athens|Zagreb|Ljubljana|Bratislava|Tallinn|Riga|Vilnius|Luxembourg))/.test(timezone) ? "EUR" : "USD";
 }
 
-function setCurrency(next, { persist = true } = {}) {
+function formatCurrencyRateNote(locale = document.documentElement.lang) {
+  if (waikaCurrency !== "EUR") return "";
+  return locale === "en" ? " 1 USD ≈ 0.92 EUR" : " 1 USD ≈ 0,92 EUR";
+}
+
+function updateCurrencyButton(locale = document.documentElement.lang) {
+  const button = document.querySelector("button[data-currency-toggle]");
+  if (!button) return;
+  const currencyLabel = `${waikaText("dock.currency", locale)} (${waikaCurrency}).${formatCurrencyRateNote(locale)}`;
+  button.setAttribute("aria-label", currencyLabel);
+  button.title = currencyLabel;
+  button.querySelector(".site-dock-button-label")?.replaceChildren(document.createTextNode(waikaCurrency));
+}
+
+function setCurrency(next, { persist = true, announce = false } = {}) {
   waikaCurrency = next === "EUR" ? "EUR" : "USD";
   if (persist) {
     try { localStorage.setItem("waika-currency", waikaCurrency); } catch {}
   }
   document.documentElement.dataset.currency = waikaCurrency.toLowerCase();
-  const button = document.querySelector("button[data-currency]");
-  if (button) {
-    const rateNote = waikaCurrency === "EUR" ? " 1 USD ≈ 0,92 EUR" : "";
-    const currencyLabel = `${waikaText("dock.currency")} (${waikaCurrency}).${rateNote}`;
-    button.setAttribute("aria-label", currencyLabel);
-    button.title = currencyLabel;
-    button.querySelector(".site-dock-button-label")?.replaceChildren(document.createTextNode(waikaCurrency));
+  updateCurrencyButton();
+  if (announce) {
+    const status = document.querySelector("[data-currency-status]");
+    if (status) {
+      const locale = document.documentElement.lang === "en" ? "en" : "es";
+      const prefix = locale === "en" ? `Currency changed to ${waikaCurrency}.` : `Divisa cambiada a ${waikaCurrency}.`;
+      status.textContent = `${prefix}${formatCurrencyRateNote(locale)}`;
+    }
   }
   document.querySelectorAll("[data-i18n]").forEach((element) => {
     const key = element.dataset.i18n;
@@ -366,7 +381,7 @@ function initCurrency() {
   let saved = null;
   try { saved = localStorage.getItem("waika-currency"); } catch {}
   setCurrency(saved === "EUR" || saved === "USD" ? saved : inferCurrency(), { persist: false });
-  document.querySelector("button[data-currency]")?.addEventListener("click", () => setCurrency(waikaCurrency === "USD" ? "EUR" : "USD"));
+  document.querySelector("button[data-currency-toggle]")?.addEventListener("click", () => setCurrency(waikaCurrency === "USD" ? "EUR" : "USD", { announce: true }));
 }
 
 function addSharedControls() {
@@ -379,10 +394,11 @@ function addSharedControls() {
       <div class="site-dock-actions" id="site-dock-actions">
         <button type="button" data-chat-open aria-expanded="false" aria-controls="waika-chat" aria-label="Abrir el asistente" title="Abrir el asistente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.8 7.5 8.4 8.4 0 0 1-3.7-.9L4 19l1-4a7.3 7.3 0 0 1-.9-3.5A7.6 7.6 0 0 1 12 4a7.6 7.6 0 0 1 8 7.5Z"/><path d="M8.5 11.5h7M8.5 14.5h4"/></svg><span class="site-dock-button-label" data-i18n="dock.chatShort">Chat</span></button>
         <button type="button" data-language aria-label="Cambiar idioma" title="Cambiar idioma"><span class="site-dock-button-label" data-i18n="dock.languageShort">EN</span></button>
-        <button type="button" data-currency aria-label="Cambiar divisa" title="Cambiar divisa"><span class="site-dock-button-label" data-i18n="dock.currencyShort">USD</span></button>
+        <button type="button" data-currency-toggle aria-label="Cambiar divisa" title="Cambiar divisa"><span class="site-dock-button-label">USD</span></button>
         <button type="button" data-back-top aria-label="Volver arriba" title="Volver arriba"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 14 7-7 7 7M12 7v13"/></svg><span class="site-dock-button-label" data-i18n="dock.topShort">Arriba</span></button>
       </div>
     </div>
+    <div class="sr-only" role="status" aria-live="polite" aria-atomic="true" data-currency-status></div>
     <section class="chat-panel" id="waika-chat" aria-labelledby="chat-title" aria-modal="false" hidden>
       <header class="chat-head"><strong id="chat-title">Asistente Waika</strong><button type="button" data-chat-close aria-label="Cerrar asistente">×</button></header>
       <div class="chat-messages" role="log" aria-live="polite" aria-relevant="additions text"><p class="chat-message" data-chat-intro></p></div>
@@ -703,6 +719,7 @@ function applyLocale(locale) {
   if (chatOpen) chatOpen.setAttribute("aria-label", waikaText("dock.chatShort", next) + " · " + waikaText("dock.chat", next));
   if (chatClose) chatClose.setAttribute("aria-label", waikaText("chat.close", next));
   if (backTop) backTop.setAttribute("aria-label", waikaText("dock.top", next));
+  updateCurrencyButton(next);
   const chatTitle = document.getElementById("chat-title");
   const chatIntro = document.querySelector("[data-chat-intro]");
   const chatInput = document.getElementById("chat-input");
@@ -1048,7 +1065,7 @@ function initDock() {
     window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   });
   document.querySelector("[data-language]")?.addEventListener("click", close);
-  document.querySelector("button[data-currency]")?.addEventListener("click", close);
+  document.querySelector("button[data-currency-toggle]")?.addEventListener("click", close);
   document.querySelector("[data-chat-open]")?.addEventListener("click", close);
   document.addEventListener("pointerdown", (event) => {
     if (dock?.classList.contains("is-open") && !dock.contains(event.target)) close();
