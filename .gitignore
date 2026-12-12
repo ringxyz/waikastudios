@@ -7,3 +7,5 @@ node_modules/
 .publicacion-local/
 npm-debug.log*
 .DS_Store
+# Self-hosted Fontshare files installed by scripts/preparar-satoshi.mjs
+/dist/fonts/satoshi/
