@@ -2,7 +2,7 @@
 type Archivo = { type: string; path: string; sha: string };
 type Escritura = { path: string; contents: string };
 type Ficha = { oculto?: boolean; imagen?: string };
-type Inicio = { proyectosDestacados?: string[] };
+type Inicio = { proyectosDestacados?: string[]; proyectosCabecera?: string[] };
 type Proyecto = { slug: string; archivo: Archivo; ficha: Ficha };
 type Cambios = { escrituras: Escritura[]; borrados: string[]; vigilar?: string[]; comprobarCatalogo?: boolean };
 type Arbol = Map<string, Archivo>;
@@ -110,10 +110,12 @@ export function eliminarProyectos(slugs: readonly string[]) {
     if (portada) {
       const inicio = await leerJson<Inicio>(portada);
       const eliminados = new Set(proyectos.map(({ slug }) => slug));
-      const destacados = inicio.proyectosDestacados?.filter(slug => !eliminados.has(slug));
-      if (destacados?.length !== inicio.proyectosDestacados?.length) {
-        escrituras.push(escritura(rutaInicio, { ...inicio, proyectosDestacados: destacados }));
+      const limpio = { ...inicio };
+      for (const campo of ['proyectosDestacados', 'proyectosCabecera'] as const) {
+        const lista = inicio[campo];
+        if (lista) limpio[campo] = lista.filter(slug => !eliminados.has(slug));
       }
+      if (JSON.stringify(limpio) !== JSON.stringify(inicio)) escrituras.push(escritura(rutaInicio, limpio));
     }
     return { escrituras, borrados, vigilar: [rutaInicio], comprobarCatalogo: capturas.size > 0 };
   });

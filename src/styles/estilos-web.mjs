@@ -1,6 +1,5 @@
 const fuentes = new Map([
-  ['manrope', 'Manrope, Arial, sans-serif'],
-  ['playfair', '"Playfair Display", Georgia, serif'],
+  ['satoshi', 'Satoshi, sans-serif'],
   ['arial', 'Arial, sans-serif'],
   ['georgia', 'Georgia, serif'],
   ['sistema', 'system-ui, sans-serif'],
@@ -58,10 +57,7 @@ export function generarEstilosWeb(configuracion) {
     if (valor !== undefined) variables.push(`  --${nombre}: ${valor};`);
   }
 
-  asignar('sans', fuentes.get(config.fuenteCuerpo));
-  asignar('fuente-titulos', fuentes.get(config.fuenteTitulos));
-  asignar('fuente-h1', fuentes.get(config.fuenteH1));
-  asignar('fuente-h2', fuentes.get(config.fuenteH2));
+  asignar('sans', fuentes.get(config.fuente) || fuentes.get('satoshi'));
   asignar('escala-h1', escalas.get(config.tamanoH1));
   asignar('escala-h2', escalas.get(config.tamanoH2));
 
@@ -89,7 +85,5 @@ export function generarEstilosWeb(configuracion) {
     asignar('precio-opcion', textoSobre(secundarioCambiado ? secundario : '#506f00', suave, tinta));
   }
 
-  if (!variables.length) return '/* Estilos originales de Waika Studios. */\n';
-  const controles = fuentes.has(config.fuenteCuerpo) ? 'button, input, textarea, select { font-family: var(--sans); }\n' : '';
-  return `:root {\n${variables.join('\n')}\n}\n${controles}`;
+  return `:root {\n${variables.join('\n')}\n}\n`;
 }

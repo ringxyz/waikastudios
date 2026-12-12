@@ -25,6 +25,7 @@ const contentTypes = {
   ".webmanifest": "application/manifest+json; charset=utf-8",
   ".xml": "application/xml; charset=utf-8",
   ".txt": "text/plain; charset=utf-8",
+  ".woff2": "font/woff2",
   ".svg": "image/svg+xml",
   ".png": "image/png",
   ".jpg": "image/jpeg",
@@ -76,9 +77,14 @@ async function assetResponse(request) {
 }
 
 function envForHostinger() {
+  // The existing Hostinger key is missing the final L. Prefer the standard name.
+  const savedMakeUrl = process.env.MAKE_ONBOARDING_WEBHOOK_UR?.trim() || "";
   return {
     FORM_SIGNING_SECRET: process.env.FORM_SIGNING_SECRET,
-    MAKE_ONBOARDING_WEBHOOK_URL: process.env.MAKE_ONBOARDING_WEBHOOK_URL,
+    MAKE_ONBOARDING_WEBHOOK_URL: process.env.MAKE_ONBOARDING_WEBHOOK_URL ||
+      (/^https:\/\/hook(?:\.[a-z0-9-]+)?\.make\.com\/[^/]/i.test(savedMakeUrl) ? savedMakeUrl : undefined),
+    PILOT_INTAKE_TOKEN: process.env.PILOT_INTAKE_TOKEN,
+    PILOT_INTAKE_TEST_URL: process.env.PILOT_INTAKE_TEST_URL,
     ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY,
     ANTHROPIC_MODEL: process.env.ANTHROPIC_MODEL,
     TRUST_HOSTINGER_CDN: process.env.TRUST_HOSTINGER_CDN,

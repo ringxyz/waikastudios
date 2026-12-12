@@ -11,68 +11,9 @@ let prefersReducedMotion = motionPreference.matches;
 motionPreference.addEventListener("change", (event) => { prefersReducedMotion = event.matches; });
 const menuToggle = document.querySelector(".menu-toggle");
 const mobileNav = document.querySelector("#mobile-nav");
-const hero = document.querySelector(".hero");
-const heroSequence = document.querySelector("[data-frame-sequence]");
-const heroSequenceContext = heroSequence?.getContext("2d");
-const heroFrameCount = Number(heroSequence?.dataset.frameCount || 0);
-const heroFrames = new Map();
-let requestedHeroFrame = 0;
 
 function clamp(value, min, max) {
   return Math.min(Math.max(value, min), max);
-}
-
-function heroFrameUrl(index) {
-  return `/media/giro-frames/frame-${String(index + 1).padStart(3, "0")}.webp`;
-}
-
-function loadHeroFrame(index) {
-  if (!heroSequence || !heroSequenceContext || index < 0 || index >= heroFrameCount) return Promise.resolve(null);
-  if (heroFrames.has(index)) return heroFrames.get(index);
-  const frame = new Image();
-  const promise = new Promise((resolve) => {
-    frame.onload = () => resolve(frame);
-    frame.onerror = () => resolve(null);
-  });
-  frame.decoding = "async";
-  frame.src = heroFrameUrl(index);
-  heroFrames.set(index, promise);
-  return promise;
-}
-
-async function drawHeroFrame(index) {
-  requestedHeroFrame = index;
-  const frame = await loadHeroFrame(index);
-  if (!frame || index !== requestedHeroFrame || !heroSequenceContext) return;
-  const width = Math.max(heroSequence.clientWidth, 1);
-  const height = Math.max(heroSequence.clientHeight, 1);
-  const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
-  const pixelWidth = Math.round(width * ratio);
-  const pixelHeight = Math.round(height * ratio);
-  if (heroSequence.width !== pixelWidth || heroSequence.height !== pixelHeight) {
-    heroSequence.width = pixelWidth;
-    heroSequence.height = pixelHeight;
-  }
-  const scale = Math.max(pixelWidth / frame.naturalWidth, pixelHeight / frame.naturalHeight);
-  const frameWidth = frame.naturalWidth * scale;
-  const frameHeight = frame.naturalHeight * scale;
-  heroSequenceContext.clearRect(0, 0, pixelWidth, pixelHeight);
-  heroSequenceContext.imageSmoothingEnabled = true;
-  heroSequenceContext.imageSmoothingQuality = "high";
-  heroSequenceContext.drawImage(frame, (pixelWidth - frameWidth) / 2, (pixelHeight - frameHeight) / 2, frameWidth, frameHeight);
-  heroSequence.dataset.frame = String(index + 1);
-  heroSequence.classList.add("is-ready");
-}
-
-function initHeroSequence() {
-  if (!heroSequence || prefersReducedMotion || innerHeight <= 660 || heroFrameCount === 0) return;
-  drawHeroFrame(0);
-  if (navigator.connection?.saveData) return;
-  const preload = () => {
-    for (let index = 1; index < heroFrameCount; index += 1) loadHeroFrame(index);
-  };
-  if ("requestIdleCallback" in window) window.requestIdleCallback(preload, { timeout: 1200 });
-  else window.setTimeout(preload, 250);
 }
 
 function updateHeader() {
@@ -302,20 +243,100 @@ function initMarquee() {
   start();
 }
 
+function initProjectPreview() {
+  const box = document.querySelector(".muestra");
+  if (!box) return;
+  const screens = box.querySelectorAll(".muestra-web");
+  if (screens.length < 2) return;
+  const credits = box.querySelectorAll(".muestra-credito");
+  let active = 0;
+  function show(direction) {
+    const focused = screens[active] === document.activeElement;
+    const creditFocused = credits[active] === document.activeElement;
+    screens[active].hidden = credits[active].hidden = true;
+    active = (active + direction + screens.length) % screens.length;
+    const screen = screens[active];
+    screen.hidden = credits[active].hidden = false;
+    if (focused) screen.focus({ preventScroll: true });
+    if (creditFocused) credits[active].focus({ preventScroll: true });
+    if (!prefersReducedMotion && screen.animate) {
+      screen.animate([{ opacity: .46, transform: 'translateX(' + direction * 12 + 'px)' },
+        { opacity: 1, transform: 'translateX(0)' }], { duration: 280, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    }
+  }
+  box.querySelectorAll("[data-mover]").forEach(button => {
+    button.hidden = false;
+    button.addEventListener("click", () => show(Number(button.dataset.mover)));
+  });
+  box.addEventListener("keydown", event => {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    event.preventDefault();
+    show(event.key === "ArrowRight" ? 1 : -1);
+  });
+  let start;
+  const display = box.querySelector(".pantalla");
+  display.addEventListener("pointerdown", event => { if (event.isPrimary) start = event; });
+  display.addEventListener("pointercancel", () => { start = null; });
+  display.addEventListener("pointerup", event => {
+    if (event.pointerId !== start?.pointerId) return;
+    const dx = event.clientX - start.clientX;
+    const dy = event.clientY - start.clientY;
+    start = null;
+    if (Math.abs(dx) < 38 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+    show(dx > 0 ? -1 : 1);
+    // Ignore only the synthetic click following this swipe.
+    const suppress = e => e.preventDefault();
+    display.addEventListener("click", suppress, { capture: true, once: true });
+    setTimeout(() => display.removeEventListener("click", suppress, true), 350);
+  });
+}
+
+function initHeadline() {
+  const section = document.querySelector(".titular-animado");
+  if (!section) return;
+  const control = section.querySelector(".control-titular");
+  const words = [...section.querySelectorAll(".palabra")];
+  const marks = [...control.querySelectorAll(".marca")];
+  let index = 0;
+  let paused = false;
+  let onscreen = true;
+  let timer;
+  function refresh() {
+    clearInterval(timer);
+    control.hidden = motionPreference.matches;
+    if (paused || control.hidden || document.hidden || !onscreen) return;
+    timer = setInterval(() => {
+      const previous = index;
+      index = (index + 1) % words.length;
+      words.forEach((word, i) => {
+        word.classList.toggle("anterior", i === previous);
+        word.classList.toggle("actual", i === index);
+        marks[i].classList.toggle("actual", i === index);
+      });
+    }, 2900);
+  }
+  control.addEventListener("click", () => {
+    paused = !paused;
+    control.classList.toggle("en-pausa", paused);
+    const key = paused ? "headline.resume" : "headline.pause";
+    control.dataset.i18nAria = key;
+    control.setAttribute("aria-label", window.waikaTranslate(key));
+    refresh();
+  });
+  const visibility = new IntersectionObserver(entries => {
+    onscreen = entries[0].isIntersecting;
+    refresh();
+  });
+  visibility.observe(section.querySelector("h1"));
+  document.addEventListener("visibilitychange", refresh);
+  motionPreference.addEventListener("change", refresh);
+  refresh();
+}
+
+initHeadline();
+initProjectPreview();
 initCoverflow();
 initMarquee();
-initHeroSequence();
-
-document.querySelectorAll("[data-skip-intro]").forEach((link) => link.addEventListener("click", (event) => {
-  const destination = document.querySelector(link.getAttribute("href"));
-  if (!destination) return;
-  event.preventDefault();
-  history.pushState(null, "", link.getAttribute("href"));
-  window.scrollTo({ top: destination.getBoundingClientRect().top + window.scrollY, behavior: "auto" });
-  closeMobileNav();
-  onScroll();
-}));
-
 function updateHorizontalRail() {
   if (!horizontal || !rail) return;
   if (prefersReducedMotion || window.innerWidth <= 1180 || window.innerHeight <= 920) {
@@ -348,38 +369,6 @@ function updateNativeRailProgress() {
   const current = Math.min(5, Math.round(fraction * 4) + 1);
   railCurrent.textContent = String(current).padStart(2, "0");
   railProgress.style.transform = `scaleX(${current / 5})`;
-}
-
-function updateHeroScrub() {
-  const headline = document.querySelector("[data-scrub='headline']");
-  const heroGrid = document.querySelector(".hero-grid");
-  if (!hero) return;
-  if (prefersReducedMotion || window.innerHeight <= 660 || !heroSequence) {
-    hero.style.removeProperty("--hero-copy-opacity");
-    hero.style.removeProperty("--hero-cue-opacity");
-    hero.style.removeProperty("--recorrido");
-    if (heroGrid) {
-      heroGrid.style.visibility = "visible";
-      heroGrid.removeAttribute("aria-hidden");
-    }
-    if (headline) headline.style.transform = "none";
-    return;
-  }
-  const rect = hero.getBoundingClientRect();
-  const travel = Math.max(hero.offsetHeight - window.innerHeight, 1);
-  const progress = clamp(-rect.top / travel, 0, 1);
-  hero.style.setProperty("--recorrido", progress.toFixed(3));
-  const frameIndex = Math.round(progress * Math.max(heroFrameCount - 1, 0));
-  if (frameIndex !== requestedHeroFrame || !heroSequence.dataset.frame) drawHeroFrame(frameIndex);
-  if (headline) headline.style.transform = `translate3d(0, ${progress * -34}px, 0)`;
-  const copyOpacity = clamp(1 - progress / .46, 0, 1);
-  hero.style.setProperty("--hero-copy-opacity", copyOpacity.toFixed(3));
-  hero.style.setProperty("--hero-cue-opacity", String(progress < .18 ? 1 : 0));
-  if (heroGrid) {
-    const hidden = progress > .46;
-    heroGrid.style.visibility = hidden ? "hidden" : "visible";
-    heroGrid.setAttribute("aria-hidden", String(hidden));
-  }
 }
 
 function updateSpotlight(event) {
@@ -425,10 +414,9 @@ if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
 function onScroll() {
   updateHeader();
   updateHorizontalRail();
-  updateHeroScrub();
 }
 
 window.addEventListener("scroll", onScroll, { passive: true });
-window.addEventListener("resize", () => { updateHorizontalRail(); updateHeroScrub(); });
+window.addEventListener("resize", () => { updateHorizontalRail(); });
 rail?.addEventListener("scroll", updateNativeRailProgress, { passive: true });
 onScroll();
