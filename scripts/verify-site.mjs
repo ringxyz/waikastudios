@@ -214,7 +214,7 @@ const requiredRadii = [
   [".manifesto-card", "--radius-surface"],
   [".rail-card", "--radius-surface"],
   [".portfolio-cta", "--radius-surface"],
-  [".hero-film figcaption", "--radius-control"],
+  [".muestra-foto", "--radius-surface"],
   [".portfolio-card-tag", "--radius-control"],
   [".portfolio-card-no", "--radius-control"],
   [".work-card figure", "--radius-control"]

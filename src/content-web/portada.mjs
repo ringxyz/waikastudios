@@ -42,7 +42,7 @@ export function ajustarEnlacesDePortada(documento, distribucion) {
   for (const enlace of [...elementos(documento)].filter(nodo => nodo.tagName === 'a')) {
     const href = atributo(enlace, 'href');
     const fragmento = /^\/?#(servicios|portafolio|preguntas)$/.exec(href || '')?.[1];
-    if (!fragmento || visibles.includes(fragmento) || atributo(enlace, 'data-skip-intro') !== undefined) continue;
+    if (!fragmento || visibles.includes(fragmento)) continue;
     if (fragmento === 'servicios' && enlace.parentNode.tagName === 'nav') dom.detachNode(enlace);
     else asignar(enlace, 'href', { servicios: '/planes', portafolio: '/trabajos', preguntas: '/preguntas' }[fragmento]);
   }
@@ -137,21 +137,100 @@ function actualizarPortafolio(seccion, proyectos, destacados, textos) {
   }
 }
 
-export function prepararPortada(htmlOriginal, { distribucion, proyectos, destacados, textos = {} } = {}) {
+function llenarPantalla(marco, distribucion, proyectos, cabecera, textos) {
+  if (distribucion?.fotoCabecera) {
+    const alt = distribucion.altFotoEs || '';
+    dom.appendChild(marco, elemento('img', {
+      class: 'muestra-foto', src: distribucion.fotoCabecera, alt,
+      'data-alt-es': alt, 'data-alt-en': distribucion.altFotoEn || alt, fetchpriority: 'high', decoding: 'async',
+    }));
+    return;
+  }
+  const visibles = (proyectos || []).filter(p => !p.oculto && p.imagen).sort((a,b) => a.orden - b.orden);
+  const seleccion = [...new Set(cabecera || [])].map(slug => visibles.find(p => p.slug === slug)).filter(Boolean);
+  const lista = seleccion.length ? seleccion : visibles.slice(0, 3);
+  if (!lista.length) {
+    dom.detachNode(marco);
+    return;
+  }
+
+  const pantalla = elemento('div', { class: 'pantalla' });
+  const pie = elemento('div', { class: 'muestra-pie', 'aria-live': 'polite', 'aria-atomic': 'true' });
+  const numero = n => String(n).padStart(2, '0');
+  for (const [i, p] of lista.entries()) {
+    const oculto = i === 0 ? {} : { hidden: '' };
+    const vinculo = { href: p.enlace, target: '_blank', rel: 'noopener noreferrer', ...oculto };
+    dom.appendChild(pantalla, elemento('a', { class: 'muestra-web', ...vinculo },
+      elemento('img', { src: p.imagen, width: '1280', height: '800', alt: p.alt || p.nombre, draggable: 'false',
+        'data-alt-es': p.alt || p.nombre, 'data-alt-en': p.altEn || p.alt || p.nombre,
+        fetchpriority: i === 0 ? 'high' : 'low', decoding: 'async' })));
+    const detalle = p.credito === 'agencia' ? textos['work.agency'] : { es: p.descripcion, en: p.descripcionEn };
+    dom.appendChild(pie, elemento('a', { class: 'muestra-credito', ...vinculo },
+      elemento('span', { class: 'muestra-numero' }, numero(i+1) + ' / ' + numero(lista.length)),
+      elemento('span', { class: 'muestra-datos' },
+        elemento('strong', {}, p.nombre, elemento('span', { 'aria-hidden': 'true' }, ' ↗')),
+        elemento('small', { 'data-es': detalle.es, 'data-en': detalle.en || detalle.es }, detalle.es))));
+  }
+  const controles = elemento('div', { class: 'muestra-controles' }, pie);
+  if (lista.length > 1) {
+    for (const [dir, key] of [['-1','hero.previous'],['1','hero.next']]) {
+      dom.appendChild(controles, elemento('button', { type: 'button', 'data-mover': dir, 'data-i18n-aria': key, hidden: '' },
+        elemento('span', { 'aria-hidden': 'true' }, dir === '1' ? '→' : '←')));
+    }
+  }
+  dom.appendChild(marco, elemento('div', { class: 'portatil' },
+    elemento('div', { class: 'portatil-fondo', 'aria-hidden': 'true' }), pantalla,
+    elemento('div', { class: 'base-portatil', 'aria-hidden': 'true' })));
+  dom.appendChild(marco, controles);
+}
+
+function titularAnimado(nodos, textos) {
+  const portada = nodos.find(n => tieneClase(n, 'escaparate'));
+  const titular = nodos.find(n => atributo(n, 'id') === 'titular-portada');
+  const descripcion = nodos.find(n => tieneClase(n, 'escaparate-descripcion'));
+  if (!portada || !titular || !descripcion) return;
+  asignar(portada, 'class', 'escaparate titular-animado');
+  asignar(descripcion, 'data-i18n', 'headline.intro');
+  const frases = ['headline.first','headline.second','headline.third','headline.fourth'];
+  titular.childNodes = [];
+  dom.appendChild(titular, elemento('span', { 'data-i18n': 'headline.fixed' }, textos['headline.fixed'].es));
+  const palabras = elemento('em', { class: 'palabras' });
+  for (const [indice,clave] of frases.entries()) {
+    dom.appendChild(palabras, elemento('span', { 'data-i18n': clave, class: indice ? 'palabra' : 'palabra actual' }, textos[clave].es));
+  }
+  dom.appendChild(titular, palabras);
+  const control = elemento('button', { type: 'button', class: 'control-titular', hidden: '',
+    'data-i18n-aria': 'headline.pause', 'aria-label': textos['headline.pause'].es },
+    elemento('span', { class: 'icono-pausa', 'aria-hidden': 'true' }),
+    ...frases.map((_,i) => elemento('span', { class: i ? 'marca' : 'marca actual', 'aria-hidden': 'true' })));
+  dom.appendChild(titular.parentNode, control);
+  const fondo = elemento('div', { class: 'ondas', 'aria-hidden': 'true' },
+    elemento('span', {}), elemento('span', {}));
+  dom.appendChild(portada, fondo);
+}
+
+export function prepararPortada(htmlOriginal, { distribucion, proyectos, destacados, cabecera, textos = {} } = {}) {
   const documento = parse(htmlOriginal);
   const nodos = [...elementos(documento)];
   const principal = nodos.find(nodo => nodo.tagName === 'main');
   if (!principal) return htmlOriginal;
-  if (distribucion?.fotoCabecera) {
-    const marco = nodos.find(nodo => tieneClase(nodo, 'hero-sequence-viewport'));
-    if (marco) {
-      const alt = distribucion.altFotoEs || '';
-      marco.childNodes = [];
-      dom.appendChild(marco, elemento('img', {
-        class: 'hero-film-poster', src: distribucion.fotoCabecera, alt,
-        'data-alt-es': alt, 'data-alt-en': distribucion.altFotoEn || alt, fetchpriority: 'high', decoding: 'async',
-      }));
+  const marco = nodos.find(nodo => tieneClase(nodo, 'muestra'));
+  if (marco) {
+    llenarPantalla(marco, distribucion, proyectos, cabecera, textos);
+    const imagen = [...elementos(marco)].find(nodo => nodo.tagName === 'img');
+    if (imagen) {
+      for (const meta of nodos.filter(n => n.tagName === 'meta')) {
+        const tipo = atributo(meta, 'property') || atributo(meta, 'name');
+        if (tipo === 'og:image:width' || tipo === 'og:image:height') dom.detachNode(meta);
+        if (tipo === 'og:image' || tipo === 'twitter:image') {
+          asignar(meta, 'content', new URL(atributo(imagen, 'src'), 'https://waikastudios.com').href);
+        } else if (tipo === 'og:image:alt') asignar(meta, 'content', atributo(imagen, 'alt'));
+      }
     }
+  }
+  if (marco && distribucion?.estiloCabecera === 'texto' && textos['headline.fixed']) {
+    if (marco.parentNode) dom.detachNode(marco);
+    titularAnimado(nodos, textos);
   }
   const porId = new Map();
   for (const hijo of principal.childNodes.filter(nodo => nodo.tagName)) {
@@ -180,11 +259,6 @@ export function prepararPortada(htmlOriginal, { distribucion, proyectos, destaca
       }
       textoLocalizado(rotulo, par);
     }
-    const salto = nodos.find(nodo => atributo(nodo, 'data-skip-intro') !== undefined);
-    const destino = visibles.find(id => id !== 'cinta') || visibles[0];
-    const pie = nodos.find(nodo => nodo.tagName === 'footer');
-    if (!destino && pie) asignar(pie, 'id', 'pie');
-    if (salto) asignar(salto, 'href', '#' + (destino || 'pie'));
     ajustarEnlacesDePortada(documento, distribucion);
   }
   const portafolio = porId.get('portafolio');
