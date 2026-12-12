@@ -1,36 +1,70 @@
 {
+  "titular": {
+    "headline_fixed": {
+      "es": "Diseñamos",
+      "en": "We design"
+    },
+    "headline_first": {
+      "es": "páginas web.",
+      "en": "websites."
+    },
+    "headline_second": {
+      "es": "aplicaciones.",
+      "en": "apps."
+    },
+    "headline_third": {
+      "es": "tiendas online.",
+      "en": "online stores."
+    },
+    "headline_fourth": {
+      "es": "soluciones con IA.",
+      "en": "AI tools."
+    },
+    "headline_intro": {
+      "es": "Un solo equipo para diseñar y desarrollar tu web o aplicación, desde la primera idea hasta el lanzamiento.",
+      "en": "One team to design and build your website or app, from the first idea to launch."
+    },
+    "headline_pause": {
+      "es": "Pausar titular",
+      "en": "Pause headline"
+    },
+    "headline_resume": {
+      "es": "Reanudar titular",
+      "en": "Resume headline"
+    }
+  },
   "presentacion": {
     "hero_eyebrow": {
-      "es": "Estudio digital · trabajo internacional · desde 2016",
-      "en": "Digital studio · working internationally · since 2016"
+      "es": "Waika Studios · Estudio digital desde 2016",
+      "en": "Waika Studios · Digital studio since 2016"
     },
     "hero_titleOne": {
-      "es": "Que te encuentren.",
-      "en": "Be found."
+      "es": "Webs y apps",
+      "en": "Websites & apps"
     },
     "hero_titleTwo": {
-      "es": "Que te recuerden.",
-      "en": "Be remembered."
+      "es": "con carácter.",
+      "en": "with character."
     },
     "hero_copy": {
-      "es": "Diseñamos webs, contenido y herramientas con IA para negocios que necesitan una presencia digital con criterio, movimiento y dirección.",
-      "en": "We design websites, content and AI-powered tools for businesses that need a digital presence with clarity, movement and direction."
-    },
-    "hero_scroll": {
-      "es": "Desliza para explorar",
-      "en": "Scroll to explore"
-    },
-    "hero_skip": {
-      "es": "Continuar sin intro",
-      "en": "Continue without intro"
-    },
-    "hero_sequenceAlt": {
-      "es": "Recorrido por un bosque blanco que termina frente a un portátil con el mensaje Aunque nos estén olvidando, somos vitales.",
-      "en": "A journey through a pale forest ending at a laptop displaying: Though they may forget us, we are vital."
+      "es": "Diseñamos y desarrollamos webs y aplicaciones para que tus clientes puedan reservar, comprar o pedirte un presupuesto.",
+      "en": "We design and build websites and apps that let your customers book, buy or request a quote."
     },
     "cta_seeWork": {
       "es": "Ver proyectos",
       "en": "See our work"
+    },
+    "hero_previous": {
+      "es": "Proyecto anterior",
+      "en": "Previous project"
+    },
+    "hero_next": {
+      "es": "Proyecto siguiente",
+      "en": "Next project"
+    },
+    "hero_selection": {
+      "es": "Proyectos seleccionados",
+      "en": "Selected projects"
     }
   },
   "cintas": {
@@ -251,5 +285,10 @@
       "en": "Browse all questions"
     }
   },
-  "proyectosDestacados": []
+  "proyectosDestacados": [],
+  "proyectosCabecera": [
+    "oscar-dleon",
+    "tuplatto",
+    "claudia-rivas"
+  ]
 }
