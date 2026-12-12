@@ -272,6 +272,27 @@ try {
   assert.equal(noChatKey.status, 503);
 
   const chatEnv = { ...env, ANTHROPIC_API_KEY: "server-only-test-key", ANTHROPIC_MODEL: "claude-sonnet-5" };
+  const routes = [
+    ["ai", "ai", { Tarea: "Clasificar consultas", Herramientas: "CRM", Volumen: "5 al día" }],
+    ["social", "social", { Redes: "Instagram", Formatos: "Reels", Frecuencia: "Semanal" }],
+    ["web", "website", { Necesidades: "tienda", Idioma: "en" }]
+  ];
+  const tokens = await Promise.all(routes.map((_, i) => getChallenge("198.51.100." + (21 + i), productionIntake, implicitProductionOrigin)));
+  await new Promise(resolve => setTimeout(resolve, tokens[0].minWaitMs + 100));
+  for (const [i, [Servicio, target, extra]] of routes.entries()) {
+    const request = { ...productionLead, Servicio, ...extra, submissionId: crypto.randomUUID(), formChallenge: tokens[i].token };
+    if (Servicio === "social") assert.equal((await postBriefing(implicitProductionOrigin, { ...request, Frecuencia: "" }, productionIntake)).status, 400);
+    const response = await postBriefing(implicitProductionOrigin, request, productionIntake);
+    assert.equal(response.status, 200);
+    assert.equal(crmCalls.at(-1).body.service, target);
+    const delivered = makeCalls.at(-1).body;
+    assert.equal(delivered.Servicio, Servicio);
+    assert.equal(delivered.Respuesta_cliente.includes("calendar.app.google"), Servicio === "ai");
+    assert.equal(delivered.Resumen_equipo.includes("Secciones"), Servicio === "web");
+    assert.equal(delivered.Resumen_equipo.includes("Instagram"), Servicio === "social");
+    assert.equal(delivered.Resumen_equipo.includes("Clasificar consultas"), Servicio === "ai");
+    if (Servicio === "web") assert.match(delivered.Asunto_cliente, /We received/);
+  }
   const oversizedChat = await worker.fetch(new Request(`${origin}/api/chat`, {
     method: "POST", headers: requestHeaders("198.51.100.4", { "Content-Type": "application/json", "Content-Length": "13000" }), body: "{}"
   }), chatEnv);

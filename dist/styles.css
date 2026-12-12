@@ -1214,6 +1214,54 @@ a.cta-button::after, a.header-cta::after {
   }
 }
 .briefing-intro { position: static; }
+.briefing-form [hidden] { display: none !important; }
+.briefing-step[data-route="start"] { gap: .75rem; }
+.briefing-form:has([data-route="start"].is-active) .briefing-progress { margin-bottom: 2rem; }
+.briefing-step[data-route="start"] .step-help { margin-bottom: .6rem; }
+.briefing-step label.service-option:not(.choice):not(.consent) {
+  display: grid;
+  grid-template-columns: 1.65rem minmax(0,1fr) 1.15rem;
+  gap: 1rem;
+  align-items: center;
+  border: 1px solid rgb(255 255 255 / .26);
+  border-radius: var(--radius-control);
+  padding: 1.05rem 1.2rem;
+  cursor: pointer;
+  color: var(--paper);
+  font: 500 1rem/1.35 var(--sans);
+  letter-spacing: normal;
+  text-transform: none;
+  transition: background-color .18s ease, border-color .18s ease;
+}
+.service-option svg { grid-area: 1 / 1; width: 100%; fill: none; stroke: var(--principal-en-oscuro); stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round; }
+.service-option input { grid-area: 1 / 3; width: 1.1rem; height: 1.1rem; accent-color: var(--acid); margin: 0; color-scheme: dark; }
+.service-option strong { display: block; font-size: 1.14rem; letter-spacing: -.015em; }
+.service-option small { display: block; margin-top: .2rem; color: rgb(255 255 255 / .75); font-size: .91rem; }
+.briefing-form .briefing-step label.service-option:not(.choice):not(.consent):is(:hover,:has(input:checked)) {
+  border-color: var(--acid);
+  background-color: color-mix(in srgb,var(--acid) 9%, transparent);
+}
+.service-option:has(input:focus-visible), .ai-booking :focus-visible { outline: 2px solid var(--acid); outline-offset: 3px; }
+.onboarding-page .briefing-progress { margin-bottom: 2.2rem; }
+.onboarding-page .briefing-step legend { max-width: 24ch; font-size: clamp(1.7rem,2.4vw,2.3rem); }
+.onboarding-page .briefing-actions { margin-top: 1.75rem; }
+.briefing-step textarea[rows="2"] { min-height: 5.5rem; }
+.call-hint, #follow-up, .ai-booking p { line-height: 1.5; color: rgb(255 255 255 / .8); }
+.call-hint { border-left: 2px solid var(--acid); padding-left: 1rem; }
+.ai-booking { display: grid; gap: 1rem; border-top: 1px solid rgb(255 255 255 / .24); margin-top: 2rem; padding-top: 2rem; }
+.ai-booking h2 { font-size: clamp(1.6rem,2.7vw,2.3rem); line-height: 1.1; }
+.ai-booking a { color: var(--principal-en-oscuro); text-decoration: underline; text-underline-offset: .25em; }
+#show-agenda { justify-self: start; border: 0; border-radius: var(--radius-pill); font: 700 1rem var(--sans); padding: 1rem 1.35rem; cursor: pointer; }
+#agenda iframe { display: block; border: 0; width: 100%; height: clamp(520px,75vh,720px); background: white; }
+.briefing-shell:has(#agenda:not([hidden])) { grid-template-columns: minmax(240px,.5fr) minmax(0,1.5fr); gap: 2rem; }
+@media(max-width: 680px) {
+  .briefing-step label.service-option:not(.choice):not(.consent) { padding: .9rem .7rem; gap: .65rem; grid-template-columns: 1.35rem minmax(0,1fr) 1rem; }
+  .onboarding-page .briefing-intro { margin-bottom: 1.75rem; }
+  .onboarding-page .briefing-intro h1 { margin: 1rem 0; }
+  .onboarding-page .briefing-aside { display: none; }
+  .onboarding-page .briefing-shell { padding-top: 1.35rem; }
+  #agenda { margin-inline: -1rem; }
+}
 .briefing-aside { margin-top: 2.25rem; }
 .briefing-shell { padding-top: clamp(2.2rem,6vw,6rem); }
 .briefing-intro .site-dock.is-footer-visible { display: flex; }
