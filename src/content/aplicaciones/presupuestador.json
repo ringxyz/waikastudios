@@ -1,0 +1,11 @@
+{
+  "nombre": "Presupuestador",
+  "tipo": "Herramienta interna · Construcción",
+  "descripcion": "Herramienta para preparar y revisar presupuestos con partidas, costes y control de cambios adaptados al trabajo de reformas.",
+  "orden": 50,
+  "ingles": {
+    "nombre": "",
+    "tipo": "Internal tool · Construction",
+    "descripcion": "A tool for preparing and reviewing renovation estimates, line items, costs and changes."
+  }
+}
