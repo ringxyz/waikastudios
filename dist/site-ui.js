@@ -974,6 +974,7 @@ function initDock() {
   const dock = document.querySelector(".site-dock");
   const hero = document.querySelector(".hero");
   const footer = document.querySelector("footer");
+  const coverflowControls = document.querySelector(".coverflow-controls");
   const toggle = dock?.querySelector("[data-dock-toggle]");
   const close = () => {
     dock?.classList.remove("is-open");
@@ -994,8 +995,16 @@ function initDock() {
       const footerRect = footer.getBoundingClientRect();
       dock.classList.toggle("is-footer-visible", footerRect.top < window.innerHeight && footerRect.bottom > 0);
     }
+    if (dock && coverflowControls) {
+      const narrow = window.matchMedia("(max-width: 760px)").matches;
+      const controlsRect = coverflowControls.getBoundingClientRect();
+      const lowerBandTop = window.innerHeight - 140;
+      const intersectsLowerBand = narrow && controlsRect.bottom > lowerBandTop && controlsRect.top < window.innerHeight;
+      dock.classList.toggle("is-controls-visible", intersectsLowerBand);
+    }
   };
   window.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update, { passive: true });
   update();
   document.querySelector("[data-back-top]")?.addEventListener("click", () => {
     close();
