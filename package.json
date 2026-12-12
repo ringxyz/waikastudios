@@ -5,11 +5,24 @@
   "description": "Waika Studios website",
   "type": "module",
   "scripts": {
-    "build": "node scripts/verify-site.mjs",
+    "dev": "astro dev",
+    "build:trabajos": "astro build",
+    "preparar:publicacion": "astro build --outDir .publicacion-local/dist && node scripts/verify-site.mjs .publicacion-local/dist && node scripts/preparar-publicacion.mjs",
+    "build": "npm run preparar:publicacion && node scripts/actualizar-dist.mjs && node scripts/verify-site.mjs dist",
     "start": "node server.js",
     "test": "node tests/worker.test.mjs"
   },
   "engines": {
     "node": ">=22 <25"
+  },
+  "devDependencies": {
+    "@astrojs/react": "^7.1.9",
+    "@keystatic/astro": "^6.0.0",
+    "@keystatic/core": "^0.6.10",
+    "astro": "^7.4.14",
+    "parse5": "^7.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sirv": "^3.0.2"
   }
 }

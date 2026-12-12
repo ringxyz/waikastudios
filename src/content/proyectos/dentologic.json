@@ -1,0 +1,12 @@
+{
+  "nombre": "Dentologic Panamá",
+  "descripcion": "Clínica dental · Panamá",
+  "descripcionEn": "Dental clinic · Panama",
+  "imagen": "/media/proyectos/dentologic/imagen.webp",
+  "alt": "Vista previa de la web de Dentologic Panamá",
+  "altEn": "Website preview of Dentologic Panamá",
+  "enlace": "https://dentologicpanama.com/",
+  "credito": "agencia",
+  "orden": 20,
+  "oculto": true
+}

@@ -1,0 +1,11 @@
+{
+  "nombre": "CRM interno",
+  "tipo": "Herramienta interna · Gestión",
+  "descripcion": "Un sistema de gestión de clientes, oportunidades, agenda y seguimiento, diseñado alrededor del proceso de un equipo de reformas.",
+  "orden": 40,
+  "ingles": {
+    "nombre": "",
+    "tipo": "Internal tool · Management",
+    "descripcion": "A customer, opportunity, calendar and follow-up system shaped around a home renovation team's workflow."
+  }
+}
