@@ -398,11 +398,11 @@ function addSharedControls() {
         <button type="button" data-back-top aria-label="Volver arriba" title="Volver arriba"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 14 7-7 7 7M12 7v13"/></svg><span class="site-dock-button-label" data-i18n="dock.topShort">Arriba</span></button>
       </div>
     </div>
-    <section class="chat-panel" id="waika-chat" aria-labelledby="chat-title" aria-modal="false" hidden>
-      <header class="chat-head"><strong id="chat-title">Asistente Waika</strong><button type="button" data-chat-close aria-label="Cerrar asistente">×</button></header>
+    <div class="chat-panel" id="waika-chat" role="dialog" aria-labelledby="chat-title" aria-modal="false" hidden>
+      <div class="chat-head"><strong id="chat-title">Asistente Waika</strong><button type="button" data-chat-close aria-label="Cerrar asistente">×</button></div>
       <div class="chat-messages" role="log" aria-live="polite" aria-relevant="additions text"><p class="chat-message" data-chat-intro></p></div>
       <form class="chat-form" data-chat-form><label class="sr-only" for="chat-input">Escribe tu pregunta</label><textarea id="chat-input" name="message" maxlength="1200" required></textarea><button type="submit">Enviar</button></form>
-    </section>
+    </div>
     <aside class="cookie-banner" role="region" aria-labelledby="cookie-title" hidden>
       <p><strong id="cookie-title">Tu privacidad, primero.</strong><br><span data-cookie-message></span></p>
       <div class="cookie-actions"><button type="button" data-cookie-reject></button><button type="button" data-cookie-accept></button><button type="button" data-cookie-settings></button></div>
