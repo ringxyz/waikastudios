@@ -356,6 +356,14 @@
       "es": "Asistentes y automatizaciones. Al final podrás reservar una videollamada.",
       "en": "Assistants and automation. You can book a video call at the end."
     },
+    "intake_apps": {
+      "es": "Aplicaciones a medida",
+      "en": "Custom apps"
+    },
+    "intake_appsDetail": {
+      "es": "Herramientas internas, portales y software adaptado a tu proceso.",
+      "en": "Internal tools, portals and software built around your workflow."
+    },
     "intake_store": {
       "es": "Tienda online",
       "en": "Online store"
@@ -503,6 +511,80 @@
     "intake_usersHint": {
       "es": "Nuestro equipo, los clientes o ambos.",
       "en": "Our team, our customers or both."
+    }
+  },
+  "aplicaciones": {
+    "intake_appsTitle": {
+      "es": "¿Qué tipo de aplicación necesitas?",
+      "en": "What kind of app do you need?"
+    },
+    "intake_appsHelp": {
+      "es": "Marca una o varias opciones para ubicar el alcance desde el principio.",
+      "en": "Select one or more options to help us scope the project early."
+    },
+    "intake_appInternal": {
+      "es": "Herramienta interna",
+      "en": "Internal tool"
+    },
+    "intake_appPortal": {
+      "es": "Portal de clientes",
+      "en": "Client portal"
+    },
+    "intake_appCrm": {
+      "es": "CRM o gestión operativa",
+      "en": "CRM or operations"
+    },
+    "intake_appQuotes": {
+      "es": "Presupuestador o reservas",
+      "en": "Quoting or booking tool"
+    },
+    "intake_appProduct": {
+      "es": "Producto digital o SaaS",
+      "en": "Digital product or SaaS"
+    },
+    "intake_appDefine": {
+      "es": "Necesito orientación",
+      "en": "I need advice"
+    },
+    "intake_appUsers": {
+      "es": "¿Quién usará la aplicación?",
+      "en": "Who will use the app?"
+    },
+    "intake_appUsersHint": {
+      "es": "Equipo interno, clientes, proveedores o varios perfiles.",
+      "en": "Internal team, customers, suppliers or multiple roles."
+    },
+    "intake_appWorkflow": {
+      "es": "¿Qué proceso o problema quieres resolver?",
+      "en": "What workflow or problem do you want to solve?"
+    },
+    "intake_appWorkflowHint": {
+      "es": "Por ejemplo: preparar presupuestos, seguir pedidos o centralizar clientes.",
+      "en": "For example: building quotes, tracking orders or centralising client work."
+    },
+    "intake_appsStackTitle": {
+      "es": "Integraciones y resultado esperado",
+      "en": "Integrations and expected outcome"
+    },
+    "intake_appsStackHelp": {
+      "es": "Cuéntanos con qué convive la herramienta y cómo sabremos que funciona.",
+      "en": "Tell us what the tool connects with and how we’ll know it worked."
+    },
+    "intake_appTools": {
+      "es": "¿Qué herramientas usas hoy o qué debe integrarse?",
+      "en": "What tools do you use today or need to integrate?"
+    },
+    "intake_appToolsHint": {
+      "es": "Excel, correo, WhatsApp, CRM, pasarela de pago o ninguna todavía.",
+      "en": "Excel, email, WhatsApp, CRM, payment gateway or none yet."
+    },
+    "intake_appOutcome": {
+      "es": "¿Qué resultado esperas conseguir?",
+      "en": "What outcome do you want to achieve?"
+    },
+    "intake_appOutcomeHint": {
+      "es": "Menos trabajo manual, menos errores, control de entregas o lanzar un producto.",
+      "en": "Less manual work, fewer errors, delivery visibility or launching a new product."
     }
   },
   "cita": {

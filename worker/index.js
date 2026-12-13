@@ -12,7 +12,8 @@ const BRIEFING_SERVICES = new Map([
 const ROUTES = {
   web: { crm: "website", label: "Diseño web", fields: [] },
   social: { crm: "social", label: "Redes sociales", fields: ["Redes", "Perfiles", "Frecuencia", "Formatos"] },
-  ai: { crm: "ai", label: "Inteligencia artificial", fields: ["Tarea", "Herramientas", "Volumen"] }
+  ai: { crm: "ai", label: "Inteligencia artificial", fields: ["Tarea", "Herramientas", "Volumen"] },
+  apps: { crm: "apps", label: "Aplicaciones a medida", fields: ["Tipo_app", "Proceso", "Integraciones"] }
 };
 
 const MAX_BODY_BYTES = 64 * 1024;
@@ -325,6 +326,9 @@ function briefingEmails(fields, reference) {
   ] : type === "social" ? [
     ["Público", fields.Audiencia], ["Redes", fields.Redes], ["Perfiles", fields.Perfiles],
     ["Formatos y gestión", fields.Formatos], ["Frecuencia", fields.Frecuencia], ["Recursos", fields.Materiales]
+  ] : type === "apps" ? [
+    ["Usuarios", fields.Audiencia], ["Tipo de aplicación", fields.Tipo_app],
+    ["Proceso a resolver", fields.Proceso], ["Herramientas e integraciones", fields.Integraciones]
   ] : [
     ["Público", fields.Audiencia], ["Objetivo", fields.Objetivo], ["Tipo de web", fields.Necesidades],
     ["Imprescindible", fields.Imprescindible], ["Secciones", fields.Secciones], ["Materiales", fields.Materiales],
@@ -338,7 +342,8 @@ function briefingEmails(fields, reference) {
   const replies = {
     web: ["Revisaremos las páginas, las funciones y los materiales que nos has indicado para proponerte los próximos pasos.", "We’ll review the pages, features and materials you described and get back to you with next steps."],
     social: ["Revisaremos tus canales, los formatos y la frecuencia de publicación para proponerte un plan de contenidos.", "We’ll review your channels, formats and posting frequency to suggest a content plan."],
-    ai: ["Revisaremos la tarea y las herramientas que utilizas. Si aún no tienes cita, puedes reservar 30 minutos por Google Meet con el mismo correo de tu solicitud.", "We’ll review your workflow and tools. If you haven’t booked yet, choose a 30-minute Google Meet call using the email from your request."]
+    ai: ["Revisaremos la tarea y las herramientas que utilizas. Si aún no tienes cita, puedes reservar 30 minutos por Google Meet con el mismo correo de tu solicitud.", "We’ll review your workflow and tools. If you haven’t booked yet, choose a 30-minute Google Meet call using the email from your request."],
+    apps: ["Revisaremos el proceso, los usuarios y las integraciones que nos has indicado para proponerte los próximos pasos.", "We’ll review the workflow, users and integrations you described and get back to you with next steps."]
   };
   return {
     Asunto_equipo: "Nueva solicitud · " + service + " · " + fields.Proyecto,
@@ -403,9 +408,14 @@ function briefingCrmDestination(request, env) {
 }
 
 async function sendBriefingToCrm(destination, token, fields, idempotencyKey) {
-  const service = fields.Necesidades.split(",")
+  const mappedNeeds = fields.Necesidades.split(",")
     .map((need) => BRIEFING_SERVICES.get(need.trim()))
-    .find(Boolean);
+    .filter(Boolean);
+  const needService = mappedNeeds.includes("apps") ? "apps" : mappedNeeds[0];
+  const routeService = ROUTES[fields.Servicio]?.crm;
+  const crmService = fields.Servicio === "web" && needService === "apps"
+    ? "apps"
+    : (routeService || needService || "website");
   const response = await fetch(destination.url, {
     method: "POST",
     headers: {
@@ -419,7 +429,7 @@ async function sendBriefingToCrm(destination, token, fields, idempotencyKey) {
       name: fields.name.replace(/[\r\n\t]+/g, " "),
       email: fields.email,
       project: fields.Proyecto.replace(/\t+/g, " "),
-      service: ROUTES[fields.Servicio]?.crm || service || "website"
+      service: crmService
     }),
     redirect: "error",
     signal: AbortSignal.timeout(8_000)
@@ -486,7 +496,13 @@ async function handleBriefing(request, env) {
       fields.Notas_visuales = fields.Volumen;
       fields.Agenda = "https://calendar.app.google/iwfnSFfiKWNZkeRf9";
     }
-    if (!fields.Necesidades || !fields.Resultado_esperado || (key === "social" && !fields.Frecuencia)) {
+    if (key === "apps") {
+      fields.Necesidades = "herramienta";
+      fields.Secciones = fields.Tipo_app;
+      fields.Imprescindible = fields.Proceso;
+      fields.Materiales = fields.Integraciones;
+    }
+    if (!fields.Necesidades || !fields.Resultado_esperado || (key === "social" && !fields.Frecuencia) || (key === "apps" && (!fields.Tipo_app || !fields.Proceso || !fields.Integraciones))) {
       return json({ success:false, message:apiMessage(request, "Revisa las respuestas de tu proyecto.", "Check your project details.") }, 400);
     }
   }

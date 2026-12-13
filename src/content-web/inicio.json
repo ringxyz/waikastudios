@@ -122,6 +122,10 @@
       "es": "Landings y sitios corporativos con narrativa, velocidad y contenido editable.",
       "en": "Landing pages and corporate sites with a clear story, speed and editable content."
     },
+    "service_webCta": {
+      "es": "Empezar proyecto web ↗",
+      "en": "Start a web project ↗"
+    },
     "service_aiTitle": {
       "es": "Estrategia de IA",
       "en": "AI strategy"
@@ -129,6 +133,10 @@
     "service_aiCopy": {
       "es": "Decisiones prácticas para incorporar IA donde reduce trabajo o mejora la venta.",
       "en": "Practical ways to use AI where it reduces busywork or supports sales."
+    },
+    "service_aiCta": {
+      "es": "Explorar proyecto de IA ↗",
+      "en": "Explore an AI project ↗"
     },
     "service_toolsTitle": {
       "es": "Herramientas a medida",
@@ -138,6 +146,10 @@
       "es": "Aplicaciones, formularios y automatizaciones que convierten información en acción.",
       "en": "Apps, forms and automations that turn information into action."
     },
+    "service_toolsCta": {
+      "es": "Solicitar app a medida ↗",
+      "en": "Request a custom app ↗"
+    },
     "service_contentTitle": {
       "es": "Contenido y redes",
       "en": "Content and social"
@@ -145,6 +157,10 @@
     "service_contentCopy": {
       "es": "Piezas visuales, video, imagen y publicaciones con una voz reconocible.",
       "en": "Visual assets, video, imagery and posts with a distinctive voice."
+    },
+    "service_contentCta": {
+      "es": "Planificar redes sociales ↗",
+      "en": "Plan social media ↗"
     }
   },
   "portafolio": {

@@ -284,13 +284,16 @@ try {
   const routes = [
     ["ai", "ai", { Tarea: "Clasificar consultas", Herramientas: "CRM", Volumen: "5 al día" }],
     ["social", "social", { Redes: "Instagram", Formatos: "Reels", Frecuencia: "Semanal" }],
-    ["web", "website", { Necesidades: "tienda", Idioma: "en" }]
+    ["apps", "apps", { Tipo_app: "Herramienta interna, CRM o gestión operativa", Proceso: "Gestionar presupuestos de obra", Integraciones: "Google Sheets y Stripe" }],
+    ["web", "website", { Necesidades: "tienda", Idioma: "en" }],
+    ["web", "apps", { Necesidades: "corporativa, herramienta" }]
   ];
   const tokens = await Promise.all([...routes, null].map((_, i) => getChallenge("198.51.100." + (21 + i), productionIntake, implicitProductionOrigin)));
   await new Promise(resolve => setTimeout(resolve, tokens[0].minWaitMs + 100));
   for (const [i, [Servicio, target, extra]] of routes.entries()) {
     const request = { ...productionLead, Servicio, ...extra, submissionId: crypto.randomUUID(), formChallenge: tokens[i].token };
     if (Servicio === "social") assert.equal((await postBriefing(implicitProductionOrigin, { ...request, Frecuencia: "" }, productionIntake)).status, 400);
+    if (Servicio === "apps") assert.equal((await postBriefing(implicitProductionOrigin, { ...request, Proceso: "" }, productionIntake)).status, 400);
     const response = await postBriefing(implicitProductionOrigin, request, productionIntake);
     assert.equal(response.status, 200);
     assert.equal(crmCalls.at(-1).body.service, target);
@@ -303,11 +306,18 @@ try {
     assert.equal(delivered.Resumen_equipo.includes("Secciones"), Servicio === "web");
     assert.equal(delivered.Resumen_equipo.includes("Instagram"), Servicio === "social");
     assert.equal(delivered.Resumen_equipo.includes("Clasificar consultas"), Servicio === "ai");
-    if (Servicio === "web") assert.match(delivered.Asunto_cliente, /We received/);
+    assert.equal(delivered.Resumen_equipo.includes("Gestionar presupuestos de obra"), Servicio === "apps");
+    if (Servicio === "apps") {
+      assert.match(delivered.Asunto_equipo, /Aplicaciones a medida/);
+      assert.ok(delivered.Resumen_equipo.includes("Herramientas e integraciones"));
+      assert.ok(delivered.Resumen_equipo.includes("Google Sheets y Stripe"));
+      assert.match(delivered.Respuesta_cliente, /proceso, los usuarios y las integraciones/i);
+    }
+    if (Servicio === "web" && extra.Idioma === "en") assert.match(delivered.Asunto_cliente, /We received/);
   }
   // A webhook may have delivered the email even if the response is lost.
   const interrupted = { ...productionLead, Servicio: "web", submissionId: crypto.randomUUID(),
-    formChallenge: tokens[3].token };
+    formChallenge: tokens[routes.length].token };
   const makeCount = makeCalls.length, leadCount = crmAccepted.size;
   makeStatus = 0;
   const lost = await postBriefing(implicitProductionOrigin, interrupted, productionIntake);

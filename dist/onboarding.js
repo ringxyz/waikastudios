@@ -22,7 +22,9 @@ function selectRoute() {
     return !step.disabled;
   });
   form.querySelectorAll("[data-only-ai],[data-unless-ai]").forEach(block => {
-    block.hidden = block.hasAttribute("data-only-ai") !== (route === "ai");
+    block.hidden = block.hasAttribute("data-only-ai")
+      ? route !== "ai"
+      : (route === "ai" || route === "apps");
     block.querySelectorAll("textarea").forEach(field => { field.disabled = block.hidden; });
   });
   renderQuoteSelection();
@@ -123,7 +125,7 @@ function readData() {
   const data = {};
   new FormData(form).forEach((value, key) => {
     if (key === "website") return;
-    if (key === "needs" || key === "channels") {
+    if (key === "needs" || key === "channels" || key === "appTypes") {
       (data[key] ??= []).push(value);
     } else if (key !== "consent") data[key] = value;
   });
@@ -177,7 +179,7 @@ function restoreDraft() {
   quoteSelection = normalizeQuoteSelection(saved.quoteSelection);
   renderQuoteSelection();
   Object.entries(saved.data).forEach(([key, value]) => {
-    if (key === "needs" || key === "channels") {
+    if (key === "needs" || key === "channels" || key === "appTypes") {
       if (Array.isArray(value)) form.querySelectorAll(`[name="${key}"]`).forEach(input => { input.checked = value.includes(input.value); });
     } else if (key === "quick" || key === "website") return;
     else if (key === "consent") {
@@ -193,14 +195,14 @@ function restoreDraft() {
 function importQuoteSelection() {
   const url = new URL(window.location.href);
   const raw = url.searchParams.get("quote");
-  if (!raw || raw.length > 1000) return;
+  if (!raw || raw.length > 1000) return false;
 
   try {
     const selection = JSON.parse(raw);
     restoredStep = 0;
     currentStep = 0;
     quoteSelection = normalizeQuoteSelection(selection);
-    if (!quoteSelection) return;
+    if (!quoteSelection) return false;
     form.elements.namedItem("service").value = "web";
     selectRoute();
     renderQuoteSelection();
@@ -232,11 +234,29 @@ function importQuoteSelection() {
       saveDraft();
     }
     url.searchParams.delete("quote");
-    history.replaceState(null, "", `${url.pathname}${url.hash}`);
+    url.searchParams.delete("service");
+    history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+    return true;
   } catch {
     url.searchParams.delete("quote");
-    history.replaceState(null, "", `${url.pathname}${url.hash}`);
+    history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+    return false;
   }
+}
+
+function importServiceSelection(quoteApplied = false) {
+  const url = new URL(window.location.href);
+  const raw = url.searchParams.get("service");
+  if (!raw) return;
+  url.searchParams.delete("service");
+  history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+  if (quoteApplied) return;
+  const option = [...form.querySelectorAll('input[name="service"]')].find(input => input.value === raw);
+  if (!option) return;
+  option.checked = true;
+  restoredStep = 0;
+  currentStep = 0;
+  selectRoute();
 }
 
 function setNextButtonLabel(text) {
@@ -281,7 +301,7 @@ function validateStep() {
   const required = fields.filter((field) => field.required);
   const radioGroups = [...new Set(required.filter((field) => field.type === "radio").map((field) => field.name))];
   const missingRadio = radioGroups.some((name) => !form.querySelector(`input[name="${name}"]:checked`));
-  const checks = fields.filter(field => ["channels","needs"].includes(field.name));
+  const checks = fields.filter(field => ["channels","needs","appTypes"].includes(field.name));
   const invalid = (checks.length && !checks.some(field => field.checked) && checks[0]) ||
     required.find(field => field.type !== "radio" && (!field.checkValidity() || !field.value.trim()));
   if (missingRadio || invalid) {
@@ -374,6 +394,12 @@ function answersFor(data) {
     Necesidades: "ia", Imprescindible: data.task, Secciones: data.useCase,
     Materiales: data.tools, Notas_visuales: data.volume, Tarea: data.task,
     Herramientas: data.tools, Volumen: data.volume
+  };
+  if (data.service === "apps") return {
+    Audiencia: data.appUsers, Objetivo: "Aplicaciones a medida", Resultado_esperado: data.appOutcome,
+    Necesidades: "herramienta", Imprescindible: data.appWorkflow, Secciones: data.appTypes.join(", "),
+    Materiales: data.appTools, Tipo_app: data.appTypes.join(", "),
+    Proceso: data.appWorkflow, Integraciones: data.appTools
   };
   if (data.quick === "on") return {
     Audiencia: data.audience, Objetivo: data.goal, Resultado_esperado: data.success,
@@ -504,7 +530,8 @@ document.addEventListener("waika:currency-change", () => {
 });
 restoreDraft();
 selectRoute();
-importQuoteSelection();
+const quoteApplied = importQuoteSelection();
+importServiceSelection(quoteApplied);
 showStep(service() && restoredStep < steps.length ? restoredStep : 0, false);
 if (lastReceipt?.notificationPending && currentStep === steps.length - 1) showProblem(lastReceipt);
 else lastReceipt = null;
