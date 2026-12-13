@@ -8,10 +8,11 @@ interface Props {
 }
 
 const { id, proyecto, prioridad } = Astro.props;
+const demo = proyecto.credito === 'demo';
 const agencia = proyecto.credito === 'agencia';
 ---
 <a id={`proyecto-${id}`} class="work-card" href={proyecto.enlace} target="_blank" rel="noopener noreferrer"
-  aria-label={`${proyecto.nombre}, ${agencia ? "proyecto realizado para Lymbicorp" : "cliente de Waika"}. Abrir sitio externo.`}>
+  aria-label={`${proyecto.nombre}, ${demo ? "proyecto de demostración" : agencia ? "proyecto realizado para Lymbicorp" : "cliente de Waika"}. Abrir sitio externo.`}>
   <figure>
     <img src={proyecto.imagen} width="1280" height="800" alt={proyecto.alt}
       data-alt-es={proyecto.alt} data-alt-en={proyecto.altEn || proyecto.alt}
@@ -22,8 +23,8 @@ const agencia = proyecto.credito === 'agencia';
     <strong>{proyecto.nombre}</strong>
     <small data-descripcion-es={proyecto.descripcion} data-descripcion-en={proyecto.descripcionEn || proyecto.descripcion}>{proyecto.descripcion}</small>
     <b data-i18n="work.open">Visitar web ↗</b>
-    <span class="work-disclosure" data-i18n={agencia ? "work.agency" : "work.client"}>
-      {agencia ? "Colaboración para Lymbicorp" : "Cliente Waika"}
+    <span class="work-disclosure" data-i18n={demo ? "work.demo" : agencia ? "work.agency" : "work.client"}>
+      {demo ? "Proyecto de demostración" : agencia ? "Colaboración para Lymbicorp" : "Cliente Waika"}
     </span>
   </div>
 </a>
