@@ -116,6 +116,7 @@ export const paginasDeTexto = {
       selector: ['Inicio · Servicio principal', {
         'intake.choose': '¿Qué tienes en mente?',
         'intake.chooseHelp': 'Elige por dónde empezar. Puedes volver y cambiar tu elección.',
+        'intake.quick': 'Opción de briefing web breve',
         'intake.web': 'Diseño web',
         'intake.webDetail': 'Una web nueva, un rediseño o una tienda online.',
         'intake.social': 'Redes sociales',
@@ -226,7 +227,7 @@ export const paginasDeTexto = {
     secciones: {
       presentacion: ['Encabezado, fichas y final de la página', {
         'work.title': 'Título de la página', 'work.intro': 'Introducción', 'work.cta': 'Texto sobre el botón del final',
-        'work.client': 'Texto de las fichas de clientes directos', 'work.agency': 'Texto de las fichas en colaboración', 'work.open': 'Enlace al proyecto',
+        'work.demo': 'Etiqueta para demostraciones', 'work.client': 'Texto de las fichas de clientes directos', 'work.agency': 'Texto de las fichas en colaboración', 'work.open': 'Enlace al proyecto',
       }],
     },
   },
