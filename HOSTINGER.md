@@ -24,12 +24,15 @@ Variables que deben añadirse en el panel de Hostinger, nunca en GitHub:
 
 - `FORM_SIGNING_SECRET`: cadena aleatoria larga para firmar los desafíos del formulario.
 - `MAKE_ONBOARDING_WEBHOOK_URL`: URL del webhook de Make que recibe el briefing.
+- `PILOT_INTAKE_TOKEN` debe coincidir en la web y el CRM de operaciones. Al publicar cualquiera de los dos, conserva la variable en Hostinger. Si falta en el CRM, el servidor desactiva la recepción y devuelve 404 antes de crear la oportunidad.
 - `ANTHROPIC_API_KEY`: clave privada para el chatbot; solo se usa en el servidor.
 - `ANTHROPIC_MODEL`: modelo activo de Claude, por defecto `claude-sonnet-5`.
 - `PUBLIC_SITE_ORIGIN`: origen público exacto, por ejemplo `https://tudominio.com`.
 - `TRUST_HOSTINGER_CDN`: cambiar a `true` solo cuando el tráfico entre al servidor a través del CDN de Hostinger; entonces se usa la IP que Hostinger añade al final de `X-Forwarded-For`.
 
-No subas `.env` ni claves reales. `.env.example` solo documenta los nombres necesarios. El briefing se entrega a Make; el correo de confirmación debe enviarlo el escenario únicamente después de guardar el documento en Drive. Esa última etapa requiere revisar la conexión al escenario antes de activar el flujo público.
+No subas `.env` ni claves reales. `.env.example` solo documenta los nombres necesarios. La web registra el contacto y el proyecto en el CRM antes de entregar las respuestas a Make. El escenario envía el aviso y el acuse antes del análisis y del archivo en Drive. El 200 de la web confirma la aceptación del webhook, no la llegada al buzón.
+
+Tras cada despliegue revisa los accesos del CRM a `POST /api/intake/lead` y los registros de ejecución de la web. Un alta nueva devuelve 201 y un reintento de la misma oportunidad devuelve 200. Las incidencias usan referencias WK sin datos de contacto. Si la web responde 202, conserva el borrador. Reintenta el aviso solo si figura como rechazado. Si se perdió la respuesta o se reinició el servidor, comprueba Make y el buzón antes de reprocesar. El CRM solo recibe datos de contacto y clasificación, así que las respuestas completas dependen de la entrega a Make.
 
 ## Cierre SEO antes del lanzamiento
 

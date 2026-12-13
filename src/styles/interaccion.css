@@ -234,3 +234,20 @@ body.cookie-banner-visible .briefing-intro .site-dock { display: none; }
 }
 
 body:not(.chat-open) .site-dock.is-obstructing:not(:focus-within) { visibility: hidden; pointer-events: none; }
+.briefing-form .web-short[hidden] { display: none; }
+.briefing-form .web-short { margin: -.5rem 0 0; min-height: 48px; font-size: .94rem; line-height: 1.4; }
+.briefing-form :is(input,textarea,button,.form-status) { scroll-margin-block: 6rem; }
+.briefing-form .form-status:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.briefing-form :is(#briefing-contact,#briefing-reference,.form-status) { overflow-wrap: anywhere; }
+#briefing-reference, #briefing-contact { margin-top: .8rem; }
+#briefing-contact a { text-decoration: underline; text-underline-offset: .2em; }
+#briefing-status.error { margin-top: 1.25rem; line-height: 1.55; }
+.onboarding-page :is(.clear-draft,.consent) { min-height: 44px; }
+.onboarding-page .briefing-step :is(input,textarea) { min-width: 0; }
+@media (max-width: 480px) {
+  .briefing-actions button { flex: 1 1 auto; min-width: 0; }
+  .briefing-form { padding-bottom: max(2rem, env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .briefing-step.is-active { animation: none; }
+}
