@@ -10,6 +10,12 @@ let restoredStep = 0;
 let lastReceipt = null;
 const booking = form.querySelector(".ai-booking");
 const openAgenda = document.querySelector("#show-agenda");
+const agenda = document.querySelector("#agenda");
+const agendaStatus = document.querySelector("#agenda-status");
+const agendaUrl = "https://calendar.google.com/calendar/appointments/schedules/AcZssZ2hDu4TZQU8_whnSnlRZNhz7TAEDz2wJwAcU-m8Tq947hxdECViwrm17xxNYvA1Riat2t1CUg16?gv=true";
+const agendaLoadTimeoutMs = 10000;
+let agendaState = "idle";
+let agendaLoadTimer = 0;
 function selectRoute() {
   const route = service();
   quick.disabled = route !== "web" || Boolean(quoteSelection);
@@ -347,19 +353,90 @@ function showCompletion(result) {
   form.scrollIntoView({block:"start"});
 }
 
+function syncAgendaUI() {
+  if (!openAgenda || !agenda) return;
+  const isOpen = !agenda.hidden;
+  const buttonKey = isOpen ? "intake.hideAgenda" : "intake.viewAgenda";
+  openAgenda.dataset.i18n = buttonKey;
+  openAgenda.textContent = isOpen
+    ? t("intake.hideAgenda", "Ocultar horarios", "Hide available times")
+    : t("intake.viewAgenda", "Ver horarios disponibles", "See available times");
+  openAgenda.setAttribute("aria-expanded", String(isOpen));
+  agenda.dataset.state = agendaState;
+  agenda.setAttribute("aria-busy", String(isOpen && agendaState === "loading"));
+  if (!agendaStatus) return;
+  if (agendaState === "loading") {
+    agendaStatus.hidden = false;
+    agendaStatus.dataset.i18n = "intake.agendaLoading";
+    agendaStatus.textContent = t("intake.agendaLoading", "Cargando horarios disponibles…", "Loading available times…");
+  } else if (agendaState === "error") {
+    agendaStatus.hidden = false;
+    agendaStatus.dataset.i18n = "intake.agendaError";
+    agendaStatus.textContent = t(
+      "intake.agendaError",
+      "No hemos podido cargar el calendario aquí. Puedes abrirlo directamente en Google Calendar.",
+      "We couldn't load the calendar here. You can open it directly in Google Calendar."
+    );
+  } else {
+    agendaStatus.hidden = true;
+    delete agendaStatus.dataset.i18n;
+    agendaStatus.textContent = "";
+  }
+}
+
+function loadAgendaFrame() {
+  if (!agenda) return;
+  window.clearTimeout(agendaLoadTimer);
+  agenda.querySelector("iframe")?.remove();
+  agendaState = "loading";
+  const frame = document.createElement("iframe");
+  frame.title = "Google Calendar · Waika Studios";
+  frame.referrerPolicy = "no-referrer";
+  frame.setAttribute("aria-hidden", "true");
+  frame.tabIndex = -1;
+  frame.addEventListener("load", () => {
+    window.clearTimeout(agendaLoadTimer);
+    if (agendaState !== "loading") return;
+    agendaState = "loaded";
+    frame.removeAttribute("aria-hidden");
+    frame.removeAttribute("tabindex");
+    syncAgendaUI();
+  });
+  frame.addEventListener("error", () => {
+    window.clearTimeout(agendaLoadTimer);
+    if (agendaState !== "loading") return;
+    agendaState = "error";
+    syncAgendaUI();
+  });
+  agendaLoadTimer = window.setTimeout(() => {
+    if (agendaState !== "loading") return;
+    agendaState = "error";
+    syncAgendaUI();
+  }, agendaLoadTimeoutMs);
+  frame.src = agendaUrl;
+  agenda.append(frame);
+  syncAgendaUI();
+}
+
+function resetAgenda() {
+  if (!agenda) return;
+  window.clearTimeout(agendaLoadTimer);
+  agenda.querySelector("iframe")?.remove();
+  agendaState = "idle";
+  agenda.hidden = true;
+  syncAgendaUI();
+}
+
 openAgenda.addEventListener("click", () => {
   if (booking.hidden || service() !== "ai" || !(lastReceipt?.success || lastReceipt?.crmAccepted)) return;
-  const agenda = document.querySelector("#agenda");
-  if (!agenda.firstElementChild) {
-    const frame = document.createElement("iframe");
-    frame.title = "Google Calendar · Waika Studios";
-    frame.referrerPolicy = "no-referrer";
-    frame.src = "https://calendar.google.com/calendar/appointments/schedules/AcZssZ2hDu4TZQU8_whnSnlRZNhz7TAEDz2wJwAcU-m8Tq947hxdECViwrm17xxNYvA1Riat2t1CUg16?gv=true";
-    agenda.append(frame);
+  const willOpen = agenda.hidden;
+  agenda.hidden = !willOpen;
+  if (willOpen && (agendaState === "idle" || agendaState === "error")) {
+    loadAgendaFrame();
+  } else {
+    syncAgendaUI();
   }
-  agenda.hidden = !agenda.hidden;
-  openAgenda.setAttribute("aria-expanded", String(!agenda.hidden));
-  if (!agenda.hidden) agenda.scrollIntoView({block:"nearest"});
+  if (willOpen) agenda.scrollIntoView({ block: "nearest" });
 });
 
 function answersFor(data) {
@@ -476,10 +553,7 @@ clearDraftButton?.addEventListener("click", () => {
   renderQuoteSelection();
   lastReceipt = null;
   nextButton.hidden = false;
-  const agenda = document.querySelector("#agenda");
-  agenda.replaceChildren();
-  agenda.hidden = true;
-  openAgenda.setAttribute("aria-expanded", "false");
+  resetAgenda();
   form.reset();
   allSteps.forEach(step => { step.inert = false; });
   form.querySelectorAll("[aria-invalid]").forEach(field => {
@@ -497,6 +571,7 @@ document.addEventListener("waika:locale-change", () => {
   if (lastReceipt?.success) showReceipt(lastReceipt);
   else if (lastReceipt?.notificationPending) showProblem(lastReceipt);
   else showStep(currentStep, false);
+  syncAgendaUI();
 });
 document.addEventListener("waika:currency-change", () => {
   renderQuoteSelection();
