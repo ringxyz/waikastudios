@@ -1281,6 +1281,23 @@ body.cookie-banner-visible .briefing-intro .site-dock { display: none; }
 }
 
 body:not(.chat-open) .site-dock.is-obstructing:not(:focus-within) { visibility: hidden; pointer-events: none; }
+.briefing-form .web-short[hidden] { display: none; }
+.briefing-form .web-short { margin: -.5rem 0 0; min-height: 48px; font-size: .94rem; line-height: 1.4; }
+.briefing-form :is(input,textarea,button,.form-status) { scroll-margin-block: 6rem; }
+.briefing-form .form-status:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.briefing-form :is(#briefing-contact,#briefing-reference,.form-status) { overflow-wrap: anywhere; }
+#briefing-reference, #briefing-contact { margin-top: .8rem; }
+#briefing-contact a { text-decoration: underline; text-underline-offset: .2em; }
+#briefing-status.error { margin-top: 1.25rem; line-height: 1.55; }
+.onboarding-page :is(.clear-draft,.consent) { min-height: 44px; }
+.onboarding-page .briefing-step :is(input,textarea) { min-width: 0; }
+@media (max-width: 480px) {
+  .briefing-actions button { flex: 1 1 auto; min-width: 0; }
+  .briefing-form { padding-bottom: max(2rem, env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .briefing-step.is-active { animation: none; }
+}
 /* Portada de Waika. El ejemplo se puede explorar sin interferir con el scroll. */
 .escaparate {
   --papel: color-mix(in srgb, var(--paper-2) 53%, var(--paper));
@@ -1312,7 +1329,7 @@ body:has(.escaparate) .site-header:not(.is-scrolled) {
   margin: 0;
 }
 .escaparate .live-dot { width: .68rem; height: .68rem; flex-shrink: 0; box-shadow: 0 0 0 4px color-mix(in srgb, var(--acid) 21%, transparent); }
-.escaparate h1 {
+.escaparate :where(h1:not(.sr-only), .titular-visual) {
   font-size: calc(clamp(2.85rem, 5.5vw, 5.7rem) * var(--escala-h1));
   max-width: none;
   line-height: 1.03;
@@ -1320,9 +1337,9 @@ body:has(.escaparate) .site-header:not(.is-scrolled) {
   margin: clamp(1.35rem, 2.45vw, 2.5rem) 0 1.65rem;
   overflow-wrap: anywhere;
 }
-.escaparate h1 > * { display: block; }
-.escaparate h1 em { font-size: 1em; letter-spacing: -.043em; color: var(--secundario-en-claro); }
-html:lang(en) .escaparate h1 { font-size: calc(clamp(2.3rem, 4.6vw, 4.75rem) * var(--escala-h1)); }
+.escaparate :where(h1:not(.sr-only), .titular-visual) > * { display: block; }
+.escaparate :where(h1:not(.sr-only), .titular-visual) em { font-size: 1em; letter-spacing: -.043em; color: var(--secundario-en-claro); }
+html:lang(en) .escaparate :where(h1:not(.sr-only), .titular-visual) { font-size: calc(clamp(2.3rem, 4.6vw, 4.75rem) * var(--escala-h1)); }
 .escaparate-descripcion {
   max-width: 39ch;
   font-size: clamp(1rem, 1.32vw, 1.35rem);
@@ -1439,7 +1456,7 @@ html:lang(en) .escaparate h1 { font-size: calc(clamp(2.3rem, 4.6vw, 4.75rem) * v
 }
 @media (prefers-reduced-motion:no-preference) {
   .escaparate-texto > *, .muestra { animation: entrada .55s cubic-bezier(.2,.8,.2,1) backwards; }
-  .escaparate h1 { animation-delay: 50ms; }
+  .escaparate :where(h1:not(.sr-only), .titular-visual) { animation-delay: 50ms; }
   .escaparate-descripcion, .muestra { animation-delay: 110ms; }
   .escaparate-acciones { animation-delay: 155ms; }
 }
@@ -1458,8 +1475,8 @@ html:lang(en) .escaparate h1 { font-size: calc(clamp(2.3rem, 4.6vw, 4.75rem) * v
     min-height: auto;
   }
   .escaparate .eyebrow { font-size: .62rem; }
-  .escaparate h1 { margin: 1.1rem 0 1rem; font-size: calc(clamp(2.75rem, 11.5vw, 4.15rem) * var(--escala-h1)); }
-  html:lang(en) .escaparate h1 { font-size: calc(clamp(2.1rem, 9.9vw, 3.85rem) * var(--escala-h1)); }
+  .escaparate :where(h1:not(.sr-only), .titular-visual) { margin: 1.1rem 0 1rem; font-size: calc(clamp(2.75rem, 11.5vw, 4.15rem) * var(--escala-h1)); }
+  html:lang(en) .escaparate :where(h1:not(.sr-only), .titular-visual) { font-size: calc(clamp(2.1rem, 9.9vw, 3.85rem) * var(--escala-h1)); }
   .escaparate-descripcion { line-height: 1.45; font-size: clamp(.95rem, 3.8vw, 1.15rem); }
   .escaparate-acciones { margin-top: 1.2rem; }
   .escaparate .hero-work-link { font-size: .68rem; }
@@ -1501,14 +1518,17 @@ html:lang(en) .escaparate h1 { font-size: calc(clamp(2.3rem, 4.6vw, 4.75rem) * v
   line-height: 1.3;
 }
 .titular-animado .live-dot { height: .5rem; width: .5rem; }
-.titular-animado h1, html:lang(en) .titular-animado h1 {
+.titular-animado .titular-visual, html:lang(en) .titular-animado .titular-visual {
   margin: clamp(1.5rem, 3.8svh, 3rem) auto clamp(1.35rem, 3.1svh, 2.5rem);
   font-size: calc(clamp(3.75rem, min(7.8vw, 11.6svh), 6.5rem) * var(--escala-h1));
   line-height: 1.01;
   letter-spacing: -.055em;
+  font-weight: 800;
+  text-wrap: balance;
 }
 .titular-animado .palabras {
   display: grid;
+  font-style: normal;
   padding-block: .015em .11em;
   letter-spacing: -.048em;
   font-size: .94em;
@@ -1597,7 +1617,7 @@ html:lang(en) .escaparate h1 { font-size: calc(clamp(2.3rem, 4.6vw, 4.75rem) * v
 }
 @media (max-width:780px) {
   .titular-animado .escaparate-interior { padding: clamp(7.5rem,17svh,10rem) 4.5% 2rem; min-height: min(89svh,780px); }
-  .titular-animado h1, html:lang(en) .titular-animado h1 { font-size: calc(clamp(2.65rem, 12.8vw, 4.65rem) * var(--escala-h1)); margin-block: 1.8rem 1.45rem; }
+  .titular-animado .titular-visual, html:lang(en) .titular-animado .titular-visual { font-size: calc(clamp(2.65rem, 12.8vw, 4.65rem) * var(--escala-h1)); margin-block: 1.8rem 1.45rem; }
   .titular-animado .palabras { font-size: .79em; line-height: 1.23; }
   .titular-animado .escaparate-descripcion { max-width: 38ch; font-size: clamp(1rem, 3.6vw, 1.12rem); }
   .titular-animado .escaparate-acciones { gap: .58rem; }

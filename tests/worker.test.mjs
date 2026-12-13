@@ -18,6 +18,7 @@ let lastAssetPath = "";
 globalThis.fetch = async (url, options = {}) => {
   if (url === "https://hook.us1.make.com/test-webhook" || url === localMakeUrl) {
     makeCalls.push({ headers: options.headers, body: JSON.parse(options.body), redirect: options.redirect });
+    if (makeStatus === 0) throw new Error("Response lost after delivery");
     return new Response("Make response", { status: makeStatus });
   }
   if (url === productionCrmUrl || url === localCrmUrl) {
@@ -220,12 +221,20 @@ try {
   assert.equal(makeCalls.length, 1);
   crmAvailable = true;
   makeStatus = 503;
-  assert.equal((await postBriefing(implicitProductionOrigin, productionLead, productionIntake)).status, 502);
+  const partial = await postBriefing(implicitProductionOrigin, productionLead, productionIntake);
+  assert.equal(partial.status, 202);
+  const partialData = await partial.json();
+  assert.equal(partialData.crmAccepted, true);
+  assert.equal(partialData.notificationPending, true);
+  assert.equal(partialData.retryable, true);
+  assert.match(partialData.reference, /^WK-[A-F0-9]{12}$/);
   assert.equal(crmAccepted.size, 1);
   makeStatus = 202;
   const savedLead = await postBriefing(implicitProductionOrigin, productionLead, productionIntake);
   assert.equal(savedLead.status, 200);
-  assert.equal((await savedLead.json()).crmAccepted, true);
+  const savedData = await savedLead.json();
+  assert.equal(savedData.crmAccepted, true);
+  assert.equal(savedData.reference, partialData.reference);
   assert.equal(crmAccepted.size, 1);
   assert.equal(crmCalls.length, 3);
   assert.equal(makeCalls.length, 3);
@@ -282,7 +291,7 @@ try {
     ["social", "social", { Redes: "Instagram", Formatos: "Reels", Frecuencia: "Semanal" }],
     ["web", "website", { Necesidades: "tienda", Idioma: "en" }]
   ];
-  const tokens = await Promise.all(routes.map((_, i) => getChallenge("198.51.100." + (21 + i), productionIntake, implicitProductionOrigin)));
+  const tokens = await Promise.all([...routes, null].map((_, i) => getChallenge("198.51.100." + (21 + i), productionIntake, implicitProductionOrigin)));
   await new Promise(resolve => setTimeout(resolve, tokens[0].minWaitMs + 100));
   for (const [i, [Servicio, target, extra]] of routes.entries()) {
     const request = { ...productionLead, Servicio, ...extra, submissionId: crypto.randomUUID(), formChallenge: tokens[i].token };
@@ -291,6 +300,9 @@ try {
     assert.equal(response.status, 200);
     assert.equal(crmCalls.at(-1).body.service, target);
     const delivered = makeCalls.at(-1).body;
+    const receipt = await response.json();
+    assert.ok(delivered.Resumen_equipo.includes(receipt.reference));
+    assert.ok(delivered.Respuesta_cliente.includes(receipt.reference));
     assert.equal(delivered.Servicio, Servicio);
     assert.equal(delivered.Respuesta_cliente.includes("calendar.app.google"), Servicio === "ai");
     assert.equal(delivered.Resumen_equipo.includes("Secciones"), Servicio === "web");
@@ -298,6 +310,19 @@ try {
     assert.equal(delivered.Resumen_equipo.includes("Clasificar consultas"), Servicio === "ai");
     if (Servicio === "web") assert.match(delivered.Asunto_cliente, /We received/);
   }
+  // A webhook may have delivered the email even if the response is lost.
+  const interrupted = { ...productionLead, Servicio: "web", submissionId: crypto.randomUUID(),
+    formChallenge: tokens[3].token };
+  const makeCount = makeCalls.length, leadCount = crmAccepted.size;
+  makeStatus = 0;
+  const lost = await postBriefing(implicitProductionOrigin, interrupted, productionIntake);
+  assert.equal(lost.status, 202);
+  assert.equal((await lost.json()).retryable, false);
+  makeStatus = 202;
+  const retry = await postBriefing(implicitProductionOrigin, interrupted, productionIntake);
+  assert.equal(retry.status, 202);
+  assert.equal(makeCalls.length, makeCount + 1);
+  assert.equal(crmAccepted.size, leadCount + 1);
   const oversizedChat = await worker.fetch(new Request(`${origin}/api/chat`, {
     method: "POST", headers: requestHeaders("198.51.100.4", { "Content-Type": "application/json", "Content-Length": "13000" }), body: "{}"
   }), chatEnv);
