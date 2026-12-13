@@ -23,6 +23,7 @@ const rateLimits = new Map();
 const usedChallenges = new Map();
 const inFlightSubmissions = new Map();
 const completedSubmissions = new Map();
+const rejectedNotifications = new Map();
 const CLEAN_ROUTES = new Map([
   ["/onboarding", "/onboarding.html"], ["/planes", "/planes.html"], ["/trabajos", "/trabajos.html"],
   ["/aplicaciones", "/aplicaciones.html"], ["/preguntas", "/preguntas.html"],
@@ -309,8 +310,12 @@ async function readJsonBody(request, maxBytes = MAX_BODY_BYTES) {
   return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
 }
 
+function submissionReference(key) {
+  return "WK-" + key.slice(0, 12).toUpperCase();
+}
+
 // Make can map the same four plain-text email fields for every service.
-function briefingEmails(fields) {
+function briefingEmails(fields, reference) {
   const en = fields.Idioma === "en";
   const type = fields.Servicio || "web";
   const service = ROUTES[type].label;
@@ -326,7 +331,7 @@ function briefingEmails(fields) {
     ["Referencias", fields.Referencias], ["Preferencias", fields.Notas_visuales]
   ];
   const summary = [
-    ["Servicio", service], ["Proyecto", fields.Proyecto], ["Contacto", fields.name],
+    ["Referencia", reference], ["Servicio", service], ["Proyecto", fields.Proyecto], ["Contacto", fields.name],
     ["Correo", fields.email], ["Negocio", fields.Negocio], ...answers,
     ["Resultado esperado", fields.Resultado_esperado], ["Fechas", fields.Timing]
   ].filter(([, value]) => value).map(([label, value]) => label + "\n" + value).join("\n\n");
@@ -341,7 +346,11 @@ function briefingEmails(fields) {
     Asunto_cliente: en ? "We received your request · Waika Studios" : "Recibimos tu solicitud · Waika Studios",
     Respuesta_cliente: [
       en ? "Thanks for getting in touch with Waika Studios." : "Gracias por contactar con Waika Studios.",
-      replies[type][en ? 1 : 0], fields.Agenda,
+      fields.Necesidades === "Consulta inicial"
+        ? (en ? "We’ll review your goals and help you define the scope of your website." : "Revisaremos tus objetivos y te ayudaremos a definir el alcance de tu web.")
+        : replies[type][en ? 1 : 0],
+      fields.Agenda,
+      (en ? "Reference " : "Referencia ") + reference,
       en ? "You can reply to this email to add any details." : "Si quieres añadir algo, responde a este correo.",
       "Waika Studios"
     ].filter(Boolean).join("\n\n")
@@ -360,7 +369,7 @@ async function sendBriefingToMake(env, fields, idempotencyKey, fixture) {
       },
       body: JSON.stringify({
         ...fields,
-        ...briefingEmails(fields),
+        ...briefingEmails(fields, submissionReference(idempotencyKey)),
         submissionId: idempotencyKey,
         submittedAt: new Date().toISOString()
       }),
@@ -415,10 +424,10 @@ async function sendBriefingToCrm(destination, token, fields, idempotencyKey) {
     redirect: "error",
     signal: AbortSignal.timeout(8_000)
   });
-  if (response.status !== 200 && response.status !== 201) return false;
+  if (response.status !== 200 && response.status !== 201) return { accepted: false, status: response.status };
   const result = await response.json();
-  return typeof result?.id === "string" && result.id.length > 0
-    && result.duplicate === (response.status === 200);
+  return { accepted: typeof result?.id === "string" && result.id.length > 0
+    && result.duplicate === (response.status === 200), duplicate: result.duplicate, status: response.status };
 }
 
 async function handleBriefing(request, env) {
@@ -500,44 +509,61 @@ async function handleBriefing(request, env) {
   if (!consumeChallenge(challenge, idempotencyKey)) {
     return json({ success: false, message: apiMessage(request, "La validación del formulario ha caducado. Recarga la página.", "Form validation has expired. Reload the page and try again.") }, 403);
   }
-  if (completedSubmissions.has(idempotencyKey)) return json({ success: true, webhookAccepted: true, duplicate: true });
-
+  const reference = submissionReference(idempotencyKey);
+  const now = Date.now();
+  for (const entries of [completedSubmissions, rejectedNotifications]) {
+    for (const [key, time] of entries) if (now - time > 48 * 60 * 60 * 1000) entries.delete(key);
+  }
+  if (completedSubmissions.has(idempotencyKey)) {
+    return json({ success: true, reference, crmAccepted: Boolean(crm), webhookAccepted: true, duplicate: true });
+  }
+  const pending = (retryable) => ({
+    success: false, status: 202, crmAccepted: true, webhookAccepted: false, notificationPending: true, retryable,
+    message: apiMessage(request, "Solicitud registrada. La confirmación por correo está pendiente.", "Request recorded. Email confirmation is pending.")
+  });
+  const unconfirmed = () => ({
+    success: false, status: 502, crmAccepted: false, webhookAccepted: false,
+    message: apiMessage(request, "No hemos podido confirmar el registro. Vuelve a intentarlo en unos minutos.", "We couldn't confirm receipt. Try again in a few minutes.")
+  });
   const deliveryJob = inFlightSubmissions.get(idempotencyKey) || (async () => {
     if (crm) {
+      let receipt;
       try {
-        // The CRM deduplicates this key persistently if Make later fails or a response is lost.
-        if (!await sendBriefingToCrm(crm, env.PILOT_INTAKE_TOKEN, fields, idempotencyKey)) {
-          throw new Error("CRM did not acknowledge the briefing");
-        }
+        receipt = await sendBriefingToCrm(crm, env.PILOT_INTAKE_TOKEN, fields, idempotencyKey);
       } catch {
-        console.error("CRM briefing delivery failed");
-        return { success: false, status: 502, message: apiMessage(request, "El briefing no pudo procesarse. Inténtalo de nuevo en unos minutos.", "We couldn't process the brief. Please try again in a few minutes.") };
+        console.error("CRM acknowledgement unavailable", { reference });
+        return unconfirmed();
       }
+      if (!receipt.accepted) {
+        console.error("CRM rejected briefing", { reference, status: receipt.status });
+        return unconfirmed();
+      }
+      // A restart or lost acknowledgement must not cause another pair of emails.
+      if (receipt.duplicate && !rejectedNotifications.has(idempotencyKey)) return pending(false);
     }
+    rejectedNotifications.delete(idempotencyKey);
     try {
       const response = await sendBriefingToMake(env, fields, idempotencyKey, crm?.fixture);
       if (!response.ok) {
-        console.error("Make rejected briefing", { status: response.status });
-        return { success: false, status: 502, message: apiMessage(request, "El briefing no pudo procesarse. Inténtalo de nuevo en unos minutos.", "We couldn't process the brief. Please try again in a few minutes.") };
+        console.error("Make rejected briefing", { reference, status: response.status });
+        if (!crm) return unconfirmed();
+        rejectedNotifications.set(idempotencyKey, Date.now());
+        return pending(true);
       }
+      completedSubmissions.set(idempotencyKey, Date.now());
       return { success: true, status: 200, webhookAccepted: true, crmAccepted: Boolean(crm) };
-    } catch (error) {
-      console.error("Make delivery failed", { name: error?.name || "Error" });
-      return { success: false, status: 502, message: apiMessage(request, "No pudimos enviar el briefing. Inténtalo de nuevo en unos minutos.", "We couldn't send the brief. Please try again in a few minutes.") };
+    } catch {
+      console.error("Make acknowledgement unavailable", { reference });
+      return crm ? pending(false) : unconfirmed();
     }
   })();
   inFlightSubmissions.set(idempotencyKey, deliveryJob);
-  const delivery = await deliveryJob;
-  inFlightSubmissions.delete(idempotencyKey);
-  if (delivery.success) {
-    completedSubmissions.set(idempotencyKey, Date.now());
-    if (completedSubmissions.size > 1000) {
-      for (const [key, timestamp] of completedSubmissions) {
-        if (Date.now() - timestamp > 24 * 60 * 60 * 1000) completedSubmissions.delete(key);
-      }
-    }
+  try {
+    const delivery = await deliveryJob;
+    return json({ ...delivery, reference }, delivery.status);
+  } finally {
+    inFlightSubmissions.delete(idempotencyKey);
   }
-  return json(delivery, delivery.status);
 }
 
 const CHAT_SYSTEM = `Eres el asistente web de Waika Studios. Responde en el idioma indicado por el visitante, de forma breve, amable y concreta. Solo puedes afirmar estos datos: Waika diseña webs, contenido, herramientas digitales, aplicaciones, IA y automatizaciones; una landing interactiva sin administrador cuesta $250; una versión con administrador para editar el contenido acordado cuesta $350; la gestión de redes sociales empieza en $250; asesorías y paquetes de contenido aún no tienen tarifa publicada; apps y software a medida se cotizan después de estudiar el caso. Los impuestos aplicables y condiciones se confirman en la propuesta. Para landings, la primera versión se entrega en 24-48 horas laborables cuando el pago, briefing y materiales necesarios están completos; si se incumple ese plazo, se devuelve el 50% según esas condiciones. No prometas fecha de publicación, resultado comercial, precios adicionales o condiciones no listadas. Para conocer alcance y propuesta invita a completar /onboarding.html; menciona la ruta como referencia interna para activar el botón de briefing, no la muestres como texto Markdown. No pidas contraseñas, datos financieros ni información personal sensible. No eres soporte técnico de productos de terceros.`;
