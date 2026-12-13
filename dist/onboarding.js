@@ -3,13 +3,21 @@ const form = document.querySelector("#briefing-form");
 const allSteps = [...form.querySelectorAll(".briefing-step")];
 let steps = [];
 const service = () => form.elements.namedItem("service").value;
+const quick = form.elements.namedItem("quick");
+const reference = document.querySelector("#briefing-reference");
+const contact = document.querySelector("#briefing-contact");
+let restoredStep = 0;
+let lastReceipt = null;
 const booking = form.querySelector(".ai-booking");
 const openAgenda = document.querySelector("#show-agenda");
 function selectRoute() {
   const route = service();
+  quick.disabled = route !== "web" || Boolean(quoteSelection);
+  quick.closest("label").hidden = quick.disabled;
   steps = allSteps.filter(step => {
     const key = step.dataset.route;
-    step.disabled = Boolean(key && key !== "start" && key !== route);
+    const skipped = !quick.disabled && quick.checked && ["4","5","6"].includes(step.dataset.step);
+    step.disabled = skipped || Boolean(key && key !== "start" && key !== route);
     step.classList.remove("is-active");
     return !step.disabled;
   });
@@ -102,6 +110,7 @@ async function getFormChallenge() {
     method: "GET",
     headers: { Accept: "application/json", "Accept-Language": document.documentElement.lang === "en" ? "en" : "es" },
     credentials: "same-origin",
+    signal: AbortSignal.timeout(12000),
     cache: "no-store"
   });
   const result = await response.json();
@@ -113,6 +122,7 @@ async function getFormChallenge() {
 function readData() {
   const data = {};
   new FormData(form).forEach((value, key) => {
+    if (key === "website") return;
     if (key === "needs" || key === "channels") {
       (data[key] ??= []).push(value);
     } else if (key !== "consent") data[key] = value;
@@ -140,7 +150,10 @@ function scheduleDraftExpiry(expiresAt) {
 function saveDraft() {
   try {
     const savedAt = Date.now();
-    localStorage.setItem(storageKey, JSON.stringify({ version: 2, savedAt, submissionId, data: readData(), quoteSelection }));
+    const pending = lastReceipt?.notificationPending
+      ? { reference: lastReceipt.reference, retryable: lastReceipt.retryable === true }
+      : null;
+    localStorage.setItem(storageKey, JSON.stringify({ version: 3, savedAt, step: currentStep, submissionId, data: readData(), quoteSelection, pending }));
     scheduleDraftExpiry(savedAt + draftLifetimeMs);
   } catch {}
 }
@@ -149,18 +162,25 @@ function restoreDraft() {
   let saved;
   try { saved = JSON.parse(localStorage.getItem(storageKey) || "null"); } catch {}
   if (!saved) return;
-  if (!saved.version || !saved.savedAt || Date.now() - saved.savedAt > draftLifetimeMs || !saved.data) {
+  if (!saved.version || !Number.isFinite(saved.savedAt) || saved.savedAt > Date.now() || Date.now() - saved.savedAt >= draftLifetimeMs || !saved.data) {
     try { localStorage.removeItem(storageKey); } catch {}
     return;
   }
   scheduleDraftExpiry(saved.savedAt + draftLifetimeMs);
+  if (Number.isInteger(saved.step) && saved.step > 0) restoredStep = saved.step;
+  if (/^WK-[A-F0-9]{12}$/.test(saved.pending?.reference)) {
+    lastReceipt = { reference: saved.pending.reference, retryable: saved.pending.retryable === true,
+      crmAccepted: true, notificationPending: true };
+  }
+  quick.checked = saved.data.quick === "on";
   if (/^[0-9a-f-]{36}$/i.test(saved.submissionId || "")) submissionId = saved.submissionId;
   quoteSelection = normalizeQuoteSelection(saved.quoteSelection);
   renderQuoteSelection();
   Object.entries(saved.data).forEach(([key, value]) => {
     if (key === "needs" || key === "channels") {
       if (Array.isArray(value)) form.querySelectorAll(`[name="${key}"]`).forEach(input => { input.checked = value.includes(input.value); });
-    } else if (key === "consent") {
+    } else if (key === "quick" || key === "website") return;
+    else if (key === "consent") {
       const consent = form.elements.namedItem("consent");
       if (consent) consent.checked = value;
     } else {
@@ -177,6 +197,8 @@ function importQuoteSelection() {
 
   try {
     const selection = JSON.parse(raw);
+    restoredStep = 0;
+    currentStep = 0;
     quoteSelection = normalizeQuoteSelection(selection);
     if (!quoteSelection) return;
     form.elements.namedItem("service").value = "web";
@@ -229,6 +251,10 @@ function setNextButtonLabel(text) {
 function showStep(index, focusHeading = true) {
   if (form.classList.contains("is-complete")) return;
   currentStep = index;
+  if (focusHeading && service()) saveDraft();
+  contact.hidden = reference.hidden = true;
+  booking.hidden = true;
+  status.className = "form-status";
   steps.forEach((step, stepIndex) => step.classList.toggle("is-active", stepIndex === index));
   const percent = service() ? Math.round(((index + 1) / steps.length) * 100) : 0;
   const en = document.documentElement.lang === "en";
@@ -261,13 +287,50 @@ function validateStep() {
   if (missingRadio || invalid) {
     status.textContent = t("onboarding.required", "Completa este paso para continuar.", "Complete this step to continue.");
     status.className = "form-status error";
-    (invalid || required.find((field) => field.type === "radio"))?.focus();
+    const field = invalid || required.find((field) => field.type === "radio");
+    field?.setAttribute("aria-invalid", "true");
+    field?.setAttribute("aria-describedby", "briefing-status");
+    field?.focus();
+    field?.scrollIntoView({block:"center"});
     return false;
   }
   return true;
 }
 
-function showCompletion() {
+function showReceipt(result) {
+  const en = document.documentElement.lang === "en";
+  const code = /^WK-[A-F0-9]{12}$/.test(result?.reference) ? result.reference : "";
+  reference.hidden = !code;
+  reference.textContent = code ? (en ? "Reference " : "Referencia ") + code : "";
+  contact.hidden = result?.success === true;
+  contact.querySelector("a").href = "mailto:waikastudios@gmail.com" + (code ? "?subject=" + code : "");
+}
+
+function showProblem(result = {}) {
+  const en = document.documentElement.lang === "en";
+  const pending = result.crmAccepted && result.notificationPending;
+  lastReceipt = result;
+  showReceipt(result);
+  status.className = "form-status error";
+  const message = pending
+    ? (en ? "Request recorded. Email confirmation is pending." : "Solicitud registrada. La confirmación por correo está pendiente.")
+    : result.message || (en ? "We couldn't confirm receipt. Check your connection." : "No hemos podido confirmar el registro. Revisa tu conexión.");
+  status.textContent = message +
+    (en ? " If you need help, email us." : " Si necesitas ayuda, escríbenos por correo.");
+  steps[currentStep].inert = Boolean(pending);
+  if (pending) {
+    booking.hidden = service() !== "ai";
+    nextButton.hidden = !result.retryable;
+    if (result.retryable) setNextButtonLabel(en ? "Retry notification" : "Reintentar aviso");
+    backButton.hidden = true;
+  }
+  status.focus({preventScroll:true});
+  status.scrollIntoView({block:"center"});
+}
+
+function showCompletion(result) {
+  lastReceipt = result;
+  showReceipt(result);
   allSteps.forEach((step) => { step.classList.remove("is-active"); step.hidden = true; });
   progress.hidden = true;
   actions.hidden = true;
@@ -285,7 +348,7 @@ function showCompletion() {
 }
 
 openAgenda.addEventListener("click", () => {
-  if (booking.hidden || !form.classList.contains("is-complete")) return;
+  if (booking.hidden || service() !== "ai" || !(lastReceipt?.success || lastReceipt?.crmAccepted)) return;
   const agenda = document.querySelector("#agenda");
   if (!agenda.firstElementChild) {
     const frame = document.createElement("iframe");
@@ -312,6 +375,10 @@ function answersFor(data) {
     Materiales: data.tools, Notas_visuales: data.volume, Tarea: data.task,
     Herramientas: data.tools, Volumen: data.volume
   };
+  if (data.quick === "on") return {
+    Audiencia: data.audience, Objetivo: data.goal, Resultado_esperado: data.success,
+    Necesidades: "Consulta inicial", Imprescindible: "Por definir", Secciones: "Por definir", Materiales: "Por definir"
+  };
   return {
     Audiencia: data.audience, Objetivo: data.goal, Resultado_esperado: data.success,
     Necesidades: data.needs.join(", "), Imprescindible: data.mustHave, Secciones: data.sections,
@@ -323,6 +390,7 @@ async function submitBriefing() {
   if (nextButton.disabled) return;
   nextButton.disabled = backButton.disabled = clearDraftButton.disabled = true;
   const data = readData();
+  steps[currentStep].inert = true;
   let challenge;
   try {
     challenge = await getFormChallenge();
@@ -330,12 +398,11 @@ async function submitBriefing() {
     if (remainingWait > 0) await new Promise((resolve) => window.setTimeout(resolve, remainingWait + 100));
   } catch {
     nextButton.disabled = backButton.disabled = clearDraftButton.disabled = false;
-    status.textContent = t("onboarding.invalid", "No pudimos validar el formulario. Recarga la página e inténtalo de nuevo.", "We couldn't validate the form. Reload the page and try again.");
-    status.className = "form-status error";
+    showProblem(lastReceipt?.notificationPending ? lastReceipt : {message: t("onboarding.invalid", "No pudimos validar el formulario.", "We couldn't validate the form.")});
     return;
   }
   const payload = {
-    website: data.website || "",
+    website: form.elements.namedItem("website").value,
     formChallenge: challenge.token,
     submissionId,
     name: data.name,
@@ -360,32 +427,43 @@ async function submitBriefing() {
     const response = await fetch(deliveryEndpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json", "Accept-Language": document.documentElement.lang === "en" ? "en" : "es" },
+      signal: AbortSignal.timeout(30000),
       body: JSON.stringify(payload)
     });
     const result = await response.json();
-    if (!response.ok || result.success !== true) throw new Error(result.message || "No se pudo entregar el briefing.");
+    if (!response.ok || result.success !== true) {
+      if (result.notificationPending || !lastReceipt?.notificationPending) lastReceipt = result;
+      if (result.notificationPending) saveDraft();
+      throw new Error("Unconfirmed");
+    }
     try { localStorage.removeItem(storageKey); } catch {}
-    showCompletion();
-  } catch (error) {
+    window.clearTimeout(draftExpiryTimer);
+    showCompletion(result);
+  } catch {
     formChallenge = null;
     nextButton.disabled = clearDraftButton.disabled = false;
     backButton.disabled = false;
     setNextButtonLabel(t("onboarding.send", "Enviar briefing", "Send briefing"));
-    status.textContent = error?.message || t("onboarding.error", "No pudimos enviarlo. Revisa la conexión e inténtalo de nuevo; tus respuestas siguen guardadas.", "We couldn't send it. Check your connection and try again; your answers are still saved.");
-    status.className = "form-status error";
+    showProblem(lastReceipt || {});
   }
 }
 
 nextButton.addEventListener("click", () => {
+  if (lastReceipt?.notificationPending) {
+    if (lastReceipt.retryable) submitBriefing();
+    return;
+  }
+  lastReceipt = null;
   if (!validateStep()) return;
-  saveDraft();
-  if (currentStep === steps.length - 1) submitBriefing();
+  if (currentStep === steps.length - 1) { saveDraft(); submitBriefing(); }
   else showStep(currentStep + 1);
 });
 backButton.addEventListener("click", () => showStep(Math.max(0, currentStep - 1)));
 form.addEventListener("submit", event => event.preventDefault());
 form.addEventListener("input", event => {
-  if (event.target.name === "service") {
+  event.target.removeAttribute("aria-invalid");
+  event.target.removeAttribute("aria-describedby");
+  if (["service","quick"].includes(event.target.name)) {
     selectRoute();
     showStep(0, false);
   }
@@ -396,7 +474,18 @@ clearDraftButton?.addEventListener("click", () => {
   try { localStorage.removeItem(storageKey); } catch {}
   quoteSelection = null;
   renderQuoteSelection();
+  lastReceipt = null;
+  nextButton.hidden = false;
+  const agenda = document.querySelector("#agenda");
+  agenda.replaceChildren();
+  agenda.hidden = true;
+  openAgenda.setAttribute("aria-expanded", "false");
   form.reset();
+  allSteps.forEach(step => { step.inert = false; });
+  form.querySelectorAll("[aria-invalid]").forEach(field => {
+    field.removeAttribute("aria-invalid");
+    field.removeAttribute("aria-describedby");
+  });
   selectRoute();
   submissionId = createSubmissionId();
   formChallenge = null;
@@ -405,7 +494,9 @@ clearDraftButton?.addEventListener("click", () => {
 });
 document.addEventListener("waika:locale-change", () => {
   renderQuoteSelection();
-  showStep(currentStep, false);
+  if (lastReceipt?.success) showReceipt(lastReceipt);
+  else if (lastReceipt?.notificationPending) showProblem(lastReceipt);
+  else showStep(currentStep, false);
 });
 document.addEventListener("waika:currency-change", () => {
   renderQuoteSelection();
@@ -414,6 +505,8 @@ document.addEventListener("waika:currency-change", () => {
 restoreDraft();
 selectRoute();
 importQuoteSelection();
-showStep(0, false);
+showStep(service() && restoredStep < steps.length ? restoredStep : 0, false);
+if (lastReceipt?.notificationPending && currentStep === steps.length - 1) showProblem(lastReceipt);
+else lastReceipt = null;
 getFormChallenge().catch(() => {});
 })();
