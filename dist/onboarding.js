@@ -119,14 +119,30 @@ async function getFormChallenge() {
   return result;
 }
 
-function readData() {
+function readData({ includeDisabled = false } = {}) {
   const data = {};
-  new FormData(form).forEach((value, key) => {
-    if (key === "website") return;
-    if (key === "needs" || key === "channels") {
-      (data[key] ??= []).push(value);
-    } else if (key !== "consent") data[key] = value;
-  });
+  if (includeDisabled) {
+    form.querySelectorAll("input, textarea").forEach((field) => {
+      const key = field.name;
+      if (!key || key === "website" || key === "consent") return;
+      if (field.type === "radio") {
+        if (field.checked) data[key] = field.value;
+      } else if (field.type === "checkbox") {
+        if (!field.checked) return;
+        if (key === "needs" || key === "channels") (data[key] ??= []).push(field.value);
+        else data[key] = field.value;
+      } else {
+        data[key] = field.value;
+      }
+    });
+  } else {
+    new FormData(form).forEach((value, key) => {
+      if (key === "website") return;
+      if (key === "needs" || key === "channels") {
+        (data[key] ??= []).push(value);
+      } else if (key !== "consent") data[key] = value;
+    });
+  }
   data.consent = form.elements.namedItem("consent")?.checked === true;
   return data;
 }
@@ -153,7 +169,7 @@ function saveDraft() {
     const pending = lastReceipt?.notificationPending
       ? { reference: lastReceipt.reference, retryable: lastReceipt.retryable === true }
       : null;
-    localStorage.setItem(storageKey, JSON.stringify({ version: 3, savedAt, step: currentStep, submissionId, data: readData(), quoteSelection, pending }));
+    localStorage.setItem(storageKey, JSON.stringify({ version: 3, savedAt, step: currentStep, submissionId, data: readData({ includeDisabled: true }), quoteSelection, pending }));
     scheduleDraftExpiry(savedAt + draftLifetimeMs);
   } catch {}
 }
@@ -389,6 +405,10 @@ function answersFor(data) {
 async function submitBriefing() {
   if (nextButton.disabled) return;
   nextButton.disabled = backButton.disabled = clearDraftButton.disabled = true;
+  const sending = t("onboarding.sending", "Enviando tu briefing…", "Sending your briefing…");
+  nextButton.textContent = sending;
+  status.textContent = sending;
+  status.className = "form-status";
   const data = readData();
   steps[currentStep].inert = true;
   let challenge;
@@ -398,6 +418,7 @@ async function submitBriefing() {
     if (remainingWait > 0) await new Promise((resolve) => window.setTimeout(resolve, remainingWait + 100));
   } catch {
     nextButton.disabled = backButton.disabled = clearDraftButton.disabled = false;
+    setNextButtonLabel(t("onboarding.send", "Enviar briefing", "Send briefing"));
     showProblem(lastReceipt?.notificationPending ? lastReceipt : {message: t("onboarding.invalid", "No pudimos validar el formulario.", "We couldn't validate the form.")});
     return;
   }
@@ -417,12 +438,6 @@ async function submitBriefing() {
     Origen: window.location.origin + window.location.pathname
   };
 
-  nextButton.disabled = true;
-  backButton.disabled = true;
-  nextButton.textContent = t("onboarding.sending", "Enviando tu briefing…", "Sending your briefing…");
-  status.textContent = t("onboarding.sending", "Enviando tu briefing…", "Sending your briefing…");
-  status.className = "form-status";
-
   try {
     const response = await fetch(deliveryEndpoint, {
       method: "POST",
@@ -430,17 +445,20 @@ async function submitBriefing() {
       signal: AbortSignal.timeout(30000),
       body: JSON.stringify(payload)
     });
-    const result = await response.json();
-    if (!response.ok || result.success !== true) {
-      if (result.notificationPending || !lastReceipt?.notificationPending) lastReceipt = result;
-      if (result.notificationPending) saveDraft();
+    if (response.status === 403) formChallenge = null;
+    let result = null;
+    try {
+      result = await response.json();
+    } catch {}
+    if (!response.ok || result?.success !== true) {
+      if (result && (result.notificationPending || !lastReceipt?.notificationPending)) lastReceipt = result;
+      if (result?.notificationPending) saveDraft();
       throw new Error("Unconfirmed");
     }
     try { localStorage.removeItem(storageKey); } catch {}
     window.clearTimeout(draftExpiryTimer);
     showCompletion(result);
   } catch {
-    formChallenge = null;
     nextButton.disabled = clearDraftButton.disabled = false;
     backButton.disabled = false;
     setNextButtonLabel(t("onboarding.send", "Enviar briefing", "Send briefing"));
