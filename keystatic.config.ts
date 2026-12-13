@@ -84,6 +84,7 @@ export default config({
         credito: fields.select({
           label: 'Para quién se hizo',
           options: [
+            { label: 'Proyecto de demostración', value: 'demo' },
             { label: 'Cliente de Waika', value: 'directo' },
             { label: 'Colaboración para Lymbicorp', value: 'agencia' },
           ],

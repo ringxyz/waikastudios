@@ -34,7 +34,7 @@
   .en-vista { animation: entrada .46s cubic-bezier(.2, .8, .2, 1) backwards; }
   .work-card.en-vista figure { animation: recorte .58s cubic-bezier(.2, .8, .2, 1) backwards; }
   .escaparate-texto > *, .muestra { animation: entrada .55s cubic-bezier(.2, .8, .2, 1) backwards; }
-  .escaparate h1 { animation-delay: 50ms; }
+  .escaparate :where(h1:not(.sr-only), .titular-visual) { animation-delay: 50ms; }
   .escaparate-descripcion, .muestra { animation-delay: 110ms; }
   .escaparate-acciones { animation-delay: 155ms; }
   .palabra.actual { animation: entra-palabra .42s .075s cubic-bezier(.2, .8, .2, 1) backwards; }
@@ -209,8 +209,8 @@
     min-height: auto;
   }
   .escaparate .eyebrow { font-size: .62rem; }
-  .escaparate h1 { margin: 1.1rem 0 1rem; font-size: calc(clamp(2.75rem, 11.5vw, 4.15rem) * var(--escala-h1)); }
-  html:lang(en) .escaparate h1 { font-size: calc(clamp(2.1rem, 9.9vw, 3.85rem) * var(--escala-h1)); }
+  .escaparate :where(h1:not(.sr-only), .titular-visual) { margin: 1.1rem 0 1rem; font-size: calc(clamp(2.75rem, 11.5vw, 4.15rem) * var(--escala-h1)); }
+  html:lang(en) .escaparate :where(h1:not(.sr-only), .titular-visual) { font-size: calc(clamp(2.1rem, 9.9vw, 3.85rem) * var(--escala-h1)); }
   .escaparate-descripcion { line-height: 1.45; font-size: clamp(.95rem, 3.8vw, 1.15rem); }
   .escaparate-acciones { margin-top: 1.2rem; }
   .escaparate .hero-work-link { font-size: .68rem; }
@@ -219,7 +219,7 @@
   .muestra-controles button { width: 44px; height: 44px; }
   .muestra-datos small, .muestra-numero { font-size: .71rem; }
   .titular-animado .escaparate-interior { padding: clamp(7.5rem, 17svh, 10rem) 4.5% 2rem; min-height: min(89svh, 780px); }
-  .titular-animado h1, html:lang(en) .titular-animado h1 { font-size: calc(clamp(2.65rem, 12.8vw, 4.65rem) * var(--escala-h1)); margin-block: 1.8rem 1.45rem; }
+  .titular-animado .titular-visual, html:lang(en) .titular-animado .titular-visual { font-size: calc(clamp(2.65rem, 12.8vw, 4.65rem) * var(--escala-h1)); margin-block: 1.8rem 1.45rem; }
   .titular-animado .palabras { font-size: .79em; line-height: 1.23; }
   .titular-animado .escaparate-descripcion { max-width: 38ch; font-size: clamp(1rem, 3.6vw, 1.12rem); }
   .titular-animado .escaparate-acciones { gap: .58rem; }
@@ -322,6 +322,11 @@
   .home-faq-item summary { min-height: 64px; padding-right: 2.4rem; }
   .google-rating { gap: .6rem; }
   .about-map figcaption { font-size: .72rem; }
+}
+
+@media (max-width: 480px) {
+  .briefing-actions button { flex: 1 1 auto; min-width: 0; }
+  .briefing-form { padding-bottom: max(2rem, env(safe-area-inset-bottom)); }
 }
 
 @media (max-width: 365px) {
