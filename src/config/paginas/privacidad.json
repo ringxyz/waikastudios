@@ -8,8 +8,8 @@
     "en": "What data we receive when you contact Waika Studios and how we use it to respond to a project enquiry."
   },
   "aviso": {
-    "es": "Antes del lanzamiento público hay que confirmar la identidad legal registrada de Waika Studios, domicilio de contacto, plazo de conservación y condiciones contractuales definitivas.",
-    "en": "Before public launch, confirm Waika Studios' registered legal identity, contact address, retention period and final contractual terms."
+    "es": "Están pendientes de confirmación el nombre legal y el domicilio del responsable, el plazo de conservación de las solicitudes recibidas y las garantías aplicables a las transferencias internacionales.",
+    "en": "The controller’s legal name and postal address, the retention period for submitted requests and the safeguards for international transfers are pending confirmation."
   },
   "secciones": [
     {
@@ -19,8 +19,8 @@
       },
       "parrafos": [
         {
-          "es": "Waika Studios. Contacto de privacidad: waikastudios@gmail.com. La razón social y dirección postal del responsable se incorporarán antes de publicar el sitio en el dominio definitivo.",
-          "en": "Waika Studios. Privacy contact: waikastudios@gmail.com. The controller's legal name and postal address will be added before the site is published on its final domain."
+          "es": "Waika Studios. Para consultas de privacidad, escribe a waikastudios@gmail.com.",
+          "en": "Waika Studios. For privacy questions, email waikastudios@gmail.com."
         }
       ]
     },
@@ -55,16 +55,16 @@
       },
       "parrafos": [
         {
-          "es": "Waika registra tu nombre, correo, proyecto, servicio y fecha de consentimiento en su CRM alojado en Hostinger para atender tu solicitud. Make recibe el formulario para gestionar el seguimiento y los correos. Puede generar un documento en Google Drive y preparar un resumen con Anthropic. Las consultas al asistente también se envían a Anthropic. No incluyas contraseñas, datos de pago ni información personal sensible.",
-          "en": "Waika stores your name, email, project, service and consent date in its CRM hosted by Hostinger to respond to your request. Make receives the brief for follow-up and email. It may create a document in Google Drive and prepare a summary with Anthropic. Questions to the assistant are also sent to Anthropic. Do not include passwords, payment details or sensitive personal information."
+          "es": "Waika registra tu nombre, correo, proyecto, servicio y fecha de consentimiento en su CRM alojado en Hostinger. Make recibe el formulario para enviar un aviso al equipo y una confirmación a tu correo mediante Gmail. El flujo utiliza Claude de Anthropic para analizar la solicitud y Google Drive para guardar el documento de trabajo. Si usas el asistente, tus consultas se envían a Anthropic. Evita incluir contraseñas, datos de pago o información sensible.",
+          "en": "Waika stores your name, email, project, service and consent date in its CRM hosted by Hostinger. Make receives the brief to notify our team and send you a confirmation via Gmail. The workflow uses Anthropic’s Claude to analyse the request and Google Drive to store the working document. If you use the assistant, your questions are sent to Anthropic. Please leave out passwords, payment details and sensitive information."
         },
         {
           "es": "Si solicitas un proyecto de IA, puedes abrir la agenda de Google Calendar después del envío. La agenda solo se carga si la abres. Google gestiona el nombre, el correo y la hora que indiques al reservar para enviar la invitación de Google Meet.",
           "en": "After submitting an AI project you can open Google Calendar. The calendar loads only when you open it. Google uses the name, email and time you enter when booking to send the Google Meet invitation."
         },
         {
-          "es": "Antes del lanzamiento deben verificarse los proveedores y subencargados concretos, ubicación del tratamiento y garantías aplicables a transferencias internacionales. La herramienta de chat puede permanecer desactivada hasta completar esa revisión.",
-          "en": "Before public launch, the specific providers and subprocessors, processing locations and safeguards for international transfers must be verified. The chat tool may remain disabled until this review is complete."
+          "es": "Queda pendiente verificar los subencargados, las ubicaciones de tratamiento y las garantías aplicables a las transferencias internacionales de datos.",
+          "en": "Subprocessors, processing locations and safeguards for international data transfers are pending verification."
         }
       ]
     },
@@ -75,8 +75,8 @@
       },
       "parrafos": [
         {
-          "es": "El borrador del briefing se guarda en el navegador con una caducidad de 48 horas y puedes borrarlo manualmente. Si el navegador permanece abierto, se elimina al vencer ese plazo; si se cierra antes, la caducidad se limpia cuando el formulario vuelve a cargarse. El periodo definitivo de conservación de las solicitudes recibidas por Waika debe fijarse en el calendario interno antes del lanzamiento.",
-          "en": "A draft brief is stored in your browser for up to 48 hours and you can delete it manually. If the browser remains open, it is removed when that period expires; if it is closed earlier, expiry is cleaned up when the form is loaded again. Waika must set the final retention period for received enquiries in its internal schedule before launch."
+          "es": "El borrador guardado en este navegador caduca 48 horas después del último guardado. Puedes borrarlo antes. Si el formulario está cerrado al vencer el plazo, el borrador se elimina cuando vuelvas a abrirlo. Si la solicitud está registrada y el correo sigue pendiente, se conserva el borrador para el seguimiento durante ese mismo plazo. Borrar las respuestas del navegador no elimina una solicitud ya registrada. El plazo de conservación de las solicitudes recibidas está pendiente de confirmación.",
+          "en": "The draft stored in this browser expires 48 hours after it was last saved. You can delete it earlier. If the form is closed when the draft expires, it is removed the next time you open it. If your request has been recorded but email confirmation is pending, the draft remains available for follow-up for the same period. Clearing saved answers does not delete a previously recorded request. The retention period for submitted requests is pending confirmation."
         }
       ]
     },
@@ -94,13 +94,13 @@
     },
     {
       "titulo": {
-        "es": "Alcance de esta versión",
-        "en": "Scope of this version"
+        "es": "Seguimiento de tu solicitud",
+        "en": "Following up on your request"
       },
       "parrafos": [
         {
-          "es": "Este aviso describe el flujo previsto para el briefing y el asistente. La versión definitiva debe identificar al responsable con sus datos registrales y confirmar los detalles de proveedores, conservación y transferencias antes de abrir el formulario al público.",
-          "en": "This notice describes the planned workflow for the project brief and assistant. The final version must identify the controller with its registered details and confirm provider, retention and transfer information before the form is opened to the public."
+          "es": "Si el formulario muestra una referencia que comienza por WK-, puedes indicarla al escribirnos para consultar el estado de tu solicitud sin volver a enviar el formulario.",
+          "en": "If the form displays a reference starting with WK-, you can include it when emailing us to check your request without submitting the form again."
         }
       ]
     }
