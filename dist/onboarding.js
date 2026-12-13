@@ -8,6 +8,9 @@ const allFullSteps = [...document.querySelectorAll(".briefing-full-step")];
 let steps = [];
 const stepTabs = [...document.querySelectorAll(".briefing-step-tab")];
 const service = () => form.elements.namedItem("service")?.value || "";
+const reference = document.querySelector("#briefing-reference");
+const contact = document.querySelector("#briefing-contact");
+let lastReceipt = null;
 const booking = form.querySelector(".ai-booking");
 const openAgenda = document.querySelector("#show-agenda");
 const followUp = document.querySelector("#follow-up");
@@ -166,6 +169,7 @@ async function getFormChallenge() {
     method: "GET",
     headers: { Accept: "application/json", "Accept-Language": document.documentElement.lang === "en" ? "en" : "es" },
     credentials: "same-origin",
+    signal: AbortSignal.timeout(12000),
     cache: "no-store"
   });
   const result = await response.json();
@@ -177,6 +181,7 @@ async function getFormChallenge() {
 function readData() {
   const data = {};
   new FormData(form).forEach((value, key) => {
+    if (key === "website") return;
     if (key === "needs" || key === "channels") {
       (data[key] ??= []).push(value);
     } else if (key !== "consent" && key !== "quickConsent") {
@@ -207,6 +212,9 @@ function scheduleDraftExpiry(expiresAt) {
 function saveDraft() {
   try {
     const savedAt = Date.now();
+    const pending = lastReceipt?.notificationPending
+      ? { reference: lastReceipt.reference, retryable: lastReceipt.retryable === true }
+      : null;
     localStorage.setItem(storageKey, JSON.stringify({
       version: 3,
       savedAt,
@@ -215,7 +223,8 @@ function saveDraft() {
       currentStep,
       maxVisitedStep,
       data: readData(),
-      quoteSelection
+      quoteSelection,
+      pending
     }));
     scheduleDraftExpiry(savedAt + draftLifetimeMs);
   } catch {}
@@ -225,11 +234,15 @@ function restoreDraft() {
   let saved;
   try { saved = JSON.parse(localStorage.getItem(storageKey) || "null"); } catch {}
   if (!saved) return;
-  if (!saved.version || !saved.savedAt || Date.now() - saved.savedAt > draftLifetimeMs || !saved.data) {
+  if (!saved.version || !Number.isFinite(saved.savedAt) || saved.savedAt > Date.now() || Date.now() - saved.savedAt >= draftLifetimeMs || !saved.data) {
     try { localStorage.removeItem(storageKey); } catch {}
     return;
   }
   scheduleDraftExpiry(saved.savedAt + draftLifetimeMs);
+  if (/^WK-[A-F0-9]{12}$/.test(saved.pending?.reference)) {
+    lastReceipt = { reference: saved.pending.reference, retryable: saved.pending.retryable === true,
+      crmAccepted: true, notificationPending: true };
+  }
   if (/^[0-9a-f-]{36}$/i.test(saved.submissionId || "")) submissionId = saved.submissionId;
   quoteSelection = normalizeQuoteSelection(saved.quoteSelection);
   renderQuoteSelection();
@@ -239,6 +252,8 @@ function restoreDraft() {
       if (Array.isArray(value)) {
         form.querySelectorAll(`[name="${key}"]`).forEach((input) => { input.checked = value.includes(input.value); });
       }
+    } else if (key === "quick" || key === "website") {
+      return;
     } else if (key === "consent" || key === "quickConsent") {
       const box = fieldByName(key);
       if (box) box.checked = Boolean(value);
@@ -248,8 +263,9 @@ function restoreDraft() {
     }
   });
   selectRoute();
-  if (Number.isInteger(saved.currentStep)) {
-    currentStep = Math.max(0, Math.min(steps.length - 1, saved.currentStep));
+  const savedStep = Number.isInteger(saved.currentStep) ? saved.currentStep : saved.step;
+  if (Number.isInteger(savedStep)) {
+    currentStep = Math.max(0, Math.min(steps.length - 1, savedStep));
   }
   if (Number.isInteger(saved.maxVisitedStep)) {
     maxVisitedStep = Math.max(currentStep, Math.min(steps.length - 1, saved.maxVisitedStep));
@@ -267,6 +283,7 @@ function importQuoteSelection() {
 
   try {
     const selection = JSON.parse(raw);
+    currentStep = 0;
     quoteSelection = normalizeQuoteSelection(selection);
     if (!quoteSelection) return;
     activeMode = "full";
@@ -479,6 +496,7 @@ function validateStep() {
     status.textContent = "";
     status.className = "form-status";
     firstInvalid.focus();
+    firstInvalid.scrollIntoView({ block: "center" });
     return false;
   }
   return true;
@@ -513,6 +531,9 @@ function showStep(index, focusHeading = true) {
   const clamped = Math.max(0, Math.min(steps.length - 1, index));
   currentStep = clamped;
   maxVisitedStep = Math.max(maxVisitedStep, clamped);
+  if (contact) contact.hidden = true;
+  if (reference) reference.hidden = true;
+  if (booking) booking.hidden = true;
   steps.forEach((step, stepIndex) => step.classList.toggle("is-active", stepIndex === clamped));
   const percent = Math.round(((clamped + 1) / steps.length) * 100);
   const en = document.documentElement.lang === "en";
@@ -552,6 +573,9 @@ function setMode(nextMode, { focus = false, persist = true } = {}) {
     fullPanel.hidden = activeMode !== "full";
   }
 
+  if (contact) contact.hidden = true;
+  if (reference) reference.hidden = true;
+  if (booking) booking.hidden = true;
   backButton.hidden = activeMode === "quick" || currentStep === 0;
   updatePrimaryActionLabel();
   status.textContent = "";
@@ -575,7 +599,46 @@ function resetClearConfirmation() {
   clearDraftButton.textContent = t("onboarding.clear", "Borrar respuestas guardadas", "Clear saved answers");
 }
 
-function showCompletion() {
+function showReceipt(result) {
+  const en = document.documentElement.lang === "en";
+  const code = /^WK-[A-F0-9]{12}$/.test(result?.reference) ? result.reference : "";
+  if (reference) {
+    reference.hidden = !code;
+    reference.textContent = code ? (en ? "Reference " : "Referencia ") + code : "";
+  }
+  if (contact) {
+    contact.hidden = result?.success === true;
+    const link = contact.querySelector("a");
+    if (link) link.href = "mailto:waikastudios@gmail.com" + (code ? "?subject=" + code : "");
+  }
+}
+
+function showProblem(result = {}) {
+  const en = document.documentElement.lang === "en";
+  const pending = result.crmAccepted && result.notificationPending;
+  lastReceipt = result;
+  showReceipt(result);
+  status.className = "form-status error";
+  const message = pending
+    ? (en ? "Request recorded. Email confirmation is pending." : "Solicitud registrada. La confirmación por correo está pendiente.")
+    : result.message || (en ? "We couldn't confirm receipt. Check your connection." : "No hemos podido confirmar el registro. Revisa tu conexión.");
+  status.textContent = message +
+    (en ? " If you need help, email us." : " Si necesitas ayuda, escríbenos por correo.");
+  const activeContainer = activeMode === "quick" ? quickStep : steps[currentStep];
+  if (activeContainer) activeContainer.inert = Boolean(pending);
+  if (pending) {
+    if (booking) booking.hidden = !(activeMode === "full" && service() === "ai");
+    nextButton.hidden = !result.retryable;
+    if (result.retryable) setNextButtonLabel(en ? "Retry notification" : "Reintentar aviso");
+    backButton.hidden = true;
+  }
+  status.focus({ preventScroll: true });
+  status.scrollIntoView({ block: "center" });
+}
+
+function showCompletion(result) {
+  lastReceipt = result;
+  showReceipt(result);
   if (modeSwitch) modeSwitch.hidden = true;
   if (quickStep) { quickStep.classList.remove("is-active"); quickStep.hidden = true; }
   if (fullPanel) fullPanel.hidden = true;
@@ -599,7 +662,7 @@ function showCompletion() {
 }
 
 openAgenda?.addEventListener("click", () => {
-  if (!booking || booking.hidden || !form.classList.contains("is-complete")) return;
+  if (!booking || booking.hidden || activeMode !== "full" || service() !== "ai" || !(lastReceipt?.success || lastReceipt?.crmAccepted)) return;
   const agenda = document.querySelector("#agenda");
   if (!agenda.firstElementChild) {
     const frame = document.createElement("iframe");
@@ -642,6 +705,10 @@ function answersFor(data) {
     Herramientas: (data.tools || "").trim(),
     Volumen: (data.volume || "").trim()
   };
+  if (data.quick === "on") return {
+    Audiencia: data.audience, Objetivo: data.goal, Resultado_esperado: data.success,
+    Necesidades: "Consulta inicial", Imprescindible: "Por definir", Secciones: "Por definir", Materiales: "Por definir"
+  };
   return {
     Audiencia: (data.audience || "").trim(),
     Objetivo: data.goal || "",
@@ -659,6 +726,8 @@ async function submitBriefing() {
   if (nextButton.disabled) return;
   nextButton.disabled = backButton.disabled = clearDraftButton.disabled = true;
   const data = readData();
+  const activeContainer = activeMode === "quick" ? quickStep : steps[currentStep];
+  if (activeContainer) activeContainer.inert = true;
   let challenge;
   try {
     challenge = await getFormChallenge();
@@ -666,16 +735,17 @@ async function submitBriefing() {
     if (remainingWait > 0) await new Promise((resolve) => window.setTimeout(resolve, remainingWait + 100));
   } catch {
     nextButton.disabled = backButton.disabled = clearDraftButton.disabled = false;
-    status.textContent = t("onboarding.invalid", "No pudimos validar el formulario. Recarga la página e inténtalo de nuevo.", "We couldn't validate the form. Reload the page and try again.");
-    status.className = "form-status error";
+    if (activeContainer && !lastReceipt?.notificationPending) activeContainer.inert = false;
+    showProblem(lastReceipt?.notificationPending ? lastReceipt : { message: t("onboarding.invalid", "No pudimos validar el formulario.", "We couldn't validate the form.") });
     return;
   }
   const lang = document.documentElement.lang === "en" ? "en" : "es";
+  const trapValue = form.elements.namedItem("website")?.value || "";
   const payload = activeMode === "quick"
     ? {
         mode: "quick",
         Idioma: lang,
-        website: data.website || "",
+        website: trapValue,
         formChallenge: challenge.token,
         submissionId,
         name: (data.quickName || "").trim(),
@@ -687,7 +757,7 @@ async function submitBriefing() {
       }
     : {
         mode: "full",
-        website: data.website || "",
+        website: trapValue,
         formChallenge: challenge.token,
         submissionId,
         name: (data.name || "").trim(),
@@ -715,24 +785,35 @@ async function submitBriefing() {
     const response = await fetch(deliveryEndpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json", "Accept-Language": document.documentElement.lang === "en" ? "en" : "es" },
+      signal: AbortSignal.timeout(30000),
       body: JSON.stringify(payload)
     });
     const result = await response.json();
-    if (!response.ok || result.success !== true) throw new Error(result.message || "No se pudo entregar el briefing.");
+    if (!response.ok || result.success !== true) {
+      if (result.notificationPending || !lastReceipt?.notificationPending) lastReceipt = result;
+      if (result.notificationPending) saveDraft();
+      throw new Error("Unconfirmed");
+    }
     try { localStorage.removeItem(storageKey); } catch {}
-    showCompletion();
-  } catch (error) {
+    window.clearTimeout(draftExpiryTimer);
+    showCompletion(result);
+  } catch {
     formChallenge = null;
     nextButton.disabled = clearDraftButton.disabled = false;
     backButton.disabled = false;
+    if (activeContainer && !lastReceipt?.notificationPending) activeContainer.inert = false;
     updatePrimaryActionLabel();
-    status.textContent = error?.message || t("onboarding.error", "No pudimos enviarlo. Revisa la conexión e inténtalo de nuevo; tus respuestas siguen guardadas.", "We couldn't send it. Check your connection and try again; your answers are still saved.");
-    status.className = "form-status error";
+    showProblem(lastReceipt || {});
   }
 }
 
 function handleAdvanceOrSubmit() {
   resetClearConfirmation();
+  if (lastReceipt?.notificationPending) {
+    if (lastReceipt.retryable) submitBriefing();
+    return;
+  }
+  lastReceipt = null;
   if (!validateStep()) return;
   if (activeMode === "quick") {
     saveDraft();
@@ -830,7 +911,24 @@ clearDraftButton?.addEventListener("click", () => {
   quoteSelection = null;
   renderQuoteSelection();
   clearStepErrors(form);
+  lastReceipt = null;
+  nextButton.hidden = false;
+  if (reference) reference.hidden = true;
+  if (contact) contact.hidden = true;
+  if (booking) booking.hidden = true;
+  const agenda = document.querySelector("#agenda");
+  if (agenda) {
+    agenda.replaceChildren();
+    agenda.hidden = true;
+  }
+  openAgenda?.setAttribute("aria-expanded", "false");
   form.reset();
+  if (quickStep) quickStep.inert = false;
+  allFullSteps.forEach((step) => { step.inert = false; });
+  form.querySelectorAll("[aria-invalid]").forEach(field => {
+    field.removeAttribute("aria-invalid");
+    field.removeAttribute("aria-describedby");
+  });
   selectRoute();
   submissionId = createSubmissionId();
   formChallenge = null;
@@ -844,8 +942,15 @@ clearDraftButton?.addEventListener("click", () => {
 
 document.addEventListener("waika:locale-change", () => {
   renderQuoteSelection();
-  if (activeMode === "full") showStep(currentStep, false);
-  else updatePrimaryActionLabel();
+  if (lastReceipt?.success) {
+    showReceipt(lastReceipt);
+  } else if (lastReceipt?.notificationPending) {
+    showProblem(lastReceipt);
+  } else if (activeMode === "full") {
+    showStep(currentStep, false);
+  } else {
+    updatePrimaryActionLabel();
+  }
   form.querySelectorAll(".field-error[data-error-key]").forEach((el) => {
     el.textContent = errorCopyFor(el.dataset.errorKey);
   });
@@ -863,5 +968,7 @@ restoreDraft();
 selectRoute();
 importQuoteSelection();
 setMode(activeMode, { focus: false, persist: false });
+if (lastReceipt?.notificationPending && (activeMode === "quick" || currentStep === steps.length - 1)) showProblem(lastReceipt);
+else lastReceipt = null;
 getFormChallenge().catch(() => {});
 })();

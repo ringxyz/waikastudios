@@ -175,7 +175,9 @@
       <button type="button" class="button-secondary" id="back-button" data-i18n="onboarding.back" hidden>Atrás</button>
       <button type="submit" class="button-primary" id="next-button"><span data-i18n="onboarding.quickSend">Enviar consulta</span> <span aria-hidden="true">↗</span></button>
     </div>
-    <p id="briefing-status" class="form-status" role="status" aria-live="polite"></p>
+    <p id="briefing-status" class="form-status" role="status" aria-live="polite" tabindex="-1"></p>
+    <p id="briefing-reference" hidden></p>
+    <p id="briefing-contact" hidden><a href="mailto:waikastudios@gmail.com">waikastudios@gmail.com</a></p>
     <div class="briefing-meta">
       <p class="briefing-save" data-i18n="onboarding.saved">Tus respuestas se guardan en este dispositivo durante 48 horas. Puedes borrarlas cuando quieras.</p>
       <button type="button" class="clear-draft" id="clear-draft" data-i18n="onboarding.clear">Borrar respuestas guardadas</button>
@@ -191,7 +193,7 @@
   </form>
 </main>
 <footer class="onboarding-footer"><a href="/privacidad" data-i18n="footer.privacy">Privacidad</a><a href="/terminos" data-i18n="footer.terms">Términos</a><a href="/cookies" data-i18n="footer.cookies">Cookies</a><button type="button" data-cookie-open data-i18n="footer.cookieSettings">Configurar cookies</button></footer>
-<script src="/app.js"></script><script src="/site-ui.js"></script>
+<script src="/site-ui.js"></script>
 <script src="/onboarding.js"></script>
 </body>
 </html>
