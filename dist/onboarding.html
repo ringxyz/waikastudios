@@ -10,7 +10,7 @@
 <title>Empezar proyecto · Waika Studios</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/satoshi/Satoshi-Variable.woff2" as="font" type="font/woff2" crossorigin="">
-<link rel="stylesheet" href="/styles.css?v=5cee1743f8be">
+<link rel="stylesheet" href="/styles.css?v=b6add8e56811">
 
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
 </head>
@@ -50,6 +50,7 @@
       <legend tabindex="-1" data-i18n="intake.choose">¿Qué tienes en mente?</legend>
       <p class="step-help" data-i18n="intake.chooseHelp">Elige por dónde empezar. Puedes volver y cambiar tu elección.</p>
       <label class="service-option"><input type="radio" name="service" value="web" required=""><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v14H3z M3 9h18 M7 7h.1 M10 7h.1 M8 12v4 M11 12h6 M11 15h4"></path></svg><span><strong data-i18n="intake.web">Diseño web</strong><small data-i18n="intake.webDetail">Una web nueva, un rediseño o una tienda online.</small></span></label>
+      <label class="choice web-short" hidden=""><input type="checkbox" name="quick" disabled=""><span data-i18n="intake.quick">Aún no sé qué necesito. Prefiero el formulario breve de 5 pasos.</span></label>
       <label class="service-option"><input type="radio" name="service" value="social" required=""><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 1-8 8H5l1-3a8 8 0 1 1 14-5Z M8 11h.1 M12 11h.1 M16 11h.1"></path></svg><span><strong data-i18n="intake.social">Redes sociales</strong><small data-i18n="intake.socialDetail">Estrategia, creación de contenido y gestión de perfiles.</small></span></label>
       <label class="service-option"><input type="radio" name="service" value="ai" required=""><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 3Q10 12 2 12Q10 12 10 21Q10 12 18 12Q10 12 10 3Z M19 2v6 M16 5h6"></path></svg><span><strong data-i18n="intake.ai">Inteligencia artificial</strong><small data-i18n="intake.aiDetail">Asistentes y automatizaciones. Al final podrás reservar una videollamada.</small></span></label>
     </fieldset>
@@ -160,14 +161,16 @@
       <label><span data-i18n="brief.correo" data-es="Email de contacto" data-en="Contact email">Email de contacto</span><input name="email" type="email" autocomplete="email" maxlength="254" placeholder="tu@email.com" data-i18n-placeholder="onboarding.emailPlaceholder" required=""></label>
       <label><span data-i18n="brief.fecha" data-es="¿Hay una fecha o contexto importante?" data-en="Is there an important date or context?">¿Hay una fecha o contexto importante?</span><textarea name="timing" rows="3" maxlength="1000" placeholder="Lanzamiento, campaña, evento, urgencia o ninguna fecha concreta..." data-i18n-placeholder="onboarding.timingPlaceholder"></textarea></label>
       <p data-only-ai="" class="call-hint" data-i18n="intake.invite">Después de enviar tu solicitud podrás elegir una hora para hablar por Google Meet.</p>
-      <label class="consent"><input type="checkbox" name="consent" required=""><span><span data-i18n="brief.consentirInicio" data-es="He leído el" data-en="I have read the">He leído el</span> <a href="/privacidad" target="_blank" rel="noopener" data-i18n="brief.enlacePrivacidad" data-es="aviso de privacidad" data-en="privacy notice">aviso de privacidad</a><span data-i18n="brief.consentirFin" data-es="y entiendo que Waika registrará mi solicitud en su CRM para responderme por correo y hacer seguimiento del proyecto." data-en="and understand that Waika will record my request in its CRM to reply by email and follow up on my project.">y entiendo que Waika registrará mi solicitud en su CRM para responderme por correo y hacer seguimiento del proyecto.</span></span></label>
+      <label class="consent"><input type="checkbox" name="consent" required=""><span><span data-i18n="brief.consentirInicio" data-es="He leído el" data-en="I have read the">He leído el</span> <a href="/privacidad" target="_blank" rel="noopener" data-i18n="brief.enlacePrivacidad" data-es="aviso de privacidad" data-en="privacy notice">aviso de privacidad</a> <span data-i18n="brief.consentirFin" data-es="y entiendo que Waika registrará mi solicitud en su CRM para responderme por correo y hacer seguimiento del proyecto." data-en="and understand that Waika will record my request in its CRM to reply by email and follow up on my project.">y entiendo que Waika registrará mi solicitud en su CRM para responderme por correo y hacer seguimiento del proyecto.</span></span></label>
     </fieldset>
 
     <div class="briefing-actions">
       <button type="button" class="button-secondary" id="back-button" data-i18n="onboarding.back" hidden="">Atrás</button>
       <button type="button" class="button-primary" id="next-button"><span data-i18n="onboarding.continue">Continuar</span> <span>↗</span></button>
     </div>
-    <p id="briefing-status" class="form-status" role="status" aria-live="polite"></p>
+    <p id="briefing-status" class="form-status" role="status" aria-live="polite" tabindex="-1"></p>
+    <p id="briefing-reference" hidden=""></p>
+    <p id="briefing-contact" hidden=""><a href="mailto:waikastudios@gmail.com">waikastudios@gmail.com</a></p>
     <p class="briefing-save" data-i18n="onboarding.saved">Tus respuestas se guardan en este dispositivo durante 48 horas. Puedes borrarlas cuando quieras.</p>
     <button type="button" class="clear-draft" id="clear-draft" data-i18n="onboarding.clear">Borrar respuestas guardadas</button>
     <p id="follow-up" hidden="" data-i18n="intake.follow">Revisaremos tus respuestas y te escribiremos para comentar los próximos pasos.</p>
@@ -181,8 +184,8 @@
   </form>
 </main>
 <footer class="onboarding-footer"><a href="/privacidad" data-i18n="footer.privacy">Privacidad</a><a href="/terminos" data-i18n="footer.terms">Términos</a><a href="/cookies" data-i18n="footer.cookies">Cookies</a><button type="button" data-cookie-open="" data-i18n="footer.cookieSettings">Configurar cookies</button></footer>
-<script src="/app.js?v=98d7d3d38cc4"></script><script src="/site-ui.js?v=5376e1301f83"></script>
-<script src="/onboarding.js?v=e1186f61555e"></script>
+<script src="/site-ui.js?v=867e22075ce2"></script>
+<script src="/onboarding.js?v=f7c46f634549"></script>
 
 
 </body></html>

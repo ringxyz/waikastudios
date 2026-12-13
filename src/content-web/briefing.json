@@ -328,6 +328,10 @@
       "es": "Elige por dónde empezar. Puedes volver y cambiar tu elección.",
       "en": "Pick a starting point. You can go back and change your choice."
     },
+    "intake_quick": {
+      "es": "Aún no sé qué necesito. Prefiero el formulario breve de 5 pasos.",
+      "en": "I’m still exploring. I’d prefer the short 5-step form."
+    },
     "intake_web": {
       "es": "Diseño web",
       "en": "Web design"
