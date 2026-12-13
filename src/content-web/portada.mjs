@@ -50,8 +50,8 @@ export function ajustarEnlacesDePortada(documento, distribucion) {
 
 function ficha(proyecto, index, textos) {
   const agencia = proyecto.credito === 'agencia';
-  const clave = agencia ? 'work.agency' : 'work.client';
-  const credito = textos[clave]?.es || (agencia ? 'Colaboración para Lymbicorp' : 'Cliente Waika');
+  const clave = proyecto.credito === 'demo' ? 'work.demo' : agencia ? 'work.agency' : 'work.client';
+  const credito = textos[clave]?.es || (proyecto.credito === 'demo' ? 'Proyecto de demostración' : agencia ? 'Colaboración para Lymbicorp' : 'Cliente Waika');
   const imagen = elemento('img', {
     src: proyecto.imagen, width: '1280', height: '800', loading: 'lazy', decoding: 'async', draggable: 'false',
     alt: proyecto.alt, 'data-alt-es': proyecto.alt, 'data-alt-en': proyecto.altEn || proyecto.alt,
@@ -164,7 +164,7 @@ function llenarPantalla(marco, distribucion, proyectos, cabecera, textos) {
       elemento('img', { src: p.imagen, width: '1280', height: '800', alt: p.alt || p.nombre, draggable: 'false',
         'data-alt-es': p.alt || p.nombre, 'data-alt-en': p.altEn || p.alt || p.nombre,
         fetchpriority: i === 0 ? 'high' : 'low', decoding: 'async' })));
-    const detalle = p.credito === 'agencia' ? textos['work.agency'] : { es: p.descripcion, en: p.descripcionEn };
+    const detalle = p.credito === 'demo' ? textos['work.demo'] : p.credito === 'agencia' ? textos['work.agency'] : { es: p.descripcion, en: p.descripcionEn };
     dom.appendChild(pie, elemento('a', { class: 'muestra-credito', ...vinculo },
       elemento('span', { class: 'muestra-numero' }, numero(i+1) + ' / ' + numero(lista.length)),
       elemento('span', { class: 'muestra-datos' },
@@ -193,12 +193,19 @@ function titularAnimado(nodos, textos) {
   asignar(descripcion, 'data-i18n', 'headline.intro');
   const frases = ['headline.first','headline.second','headline.third','headline.fourth'];
   titular.childNodes = [];
-  dom.appendChild(titular, elemento('span', { 'data-i18n': 'headline.fixed' }, textos['headline.fixed'].es));
+  const titulo = idioma => [textos['headline.fixed'][idioma], textos['headline.first'][idioma]].join(' ');
+  textoLocalizado(titular, { es: titulo('es'), en: titulo('en') });
+  asignar(titular, 'class', 'sr-only');
+  const visual = elemento('div', { class: 'titular-visual', 'aria-hidden': 'true' });
+  dom.insertBefore(titular.parentNode, visual, titular);
+  dom.appendChild(visual, elemento('span', { 'data-i18n': 'headline.fixed' }, textos['headline.fixed'].es));
+  dom.insertText(visual, ' ');
   const palabras = elemento('em', { class: 'palabras' });
   for (const [indice,clave] of frases.entries()) {
+    if (indice) dom.insertText(palabras, ' ');
     dom.appendChild(palabras, elemento('span', { 'data-i18n': clave, class: indice ? 'palabra' : 'palabra actual' }, textos[clave].es));
   }
-  dom.appendChild(titular, palabras);
+  dom.appendChild(visual, palabras);
   const control = elemento('button', { type: 'button', class: 'control-titular', hidden: '',
     'data-i18n-aria': 'headline.pause', 'aria-label': textos['headline.pause'].es },
     elemento('span', { class: 'icono-pausa', 'aria-hidden': 'true' }),
