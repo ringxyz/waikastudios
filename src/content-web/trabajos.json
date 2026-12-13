@@ -5,12 +5,16 @@
       "en": "Real websites. Clear context."
     },
     "work_intro": {
-      "es": "Un recorrido por proyectos para clientes de Waika Studios y colaboraciones realizadas para otras agencias.",
-      "en": "A selection of websites built for Waika Studios clients and projects delivered in collaboration with other agencies."
+      "es": "Un recorrido por proyectos para clientes de Waika Studios, colaboraciones con otras agencias y demostraciones propias.",
+      "en": "A selection of websites built for Waika Studios clients, agency collaborations and demo projects."
     },
     "work_cta": {
       "es": "¿Tienes un proyecto parecido?",
       "en": "Working on a similar project?"
+    },
+    "work_demo": {
+      "es": "Proyecto de demostración",
+      "en": "Demo project"
     },
     "work_client": {
       "es": "Cliente Waika",
