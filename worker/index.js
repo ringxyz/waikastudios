@@ -620,24 +620,27 @@ async function handleChat(request, env) {
   }
 }
 
+function canonicalRedirect(url, targetOrigin) {
+  const destination = new URL(targetOrigin);
+  destination.pathname = "/" + url.pathname.replace(/^[\\/]+/, "");
+  destination.search = url.search;
+  const safeDestination = destination.origin === targetOrigin ? destination : new URL("/", targetOrigin);
+  return applySecurityHeaders(new Response(null, {
+    status: 308,
+    headers: { Location: safeDestination.href, "Cache-Control": "no-store" }
+  }), safeDestination.pathname);
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const configuredOrigin = configuredPublicOrigin(env);
     const canonicalOrigin = publicOrigin(env, request);
     if (configuredOrigin && url.origin !== configuredOrigin && url.origin !== DEFAULT_ORIGIN && url.origin !== LEGACY_PREVIEW_ORIGIN && !isLoopbackHost(url.hostname)) {
-      const destination = new URL(`${url.pathname}${url.search}`, configuredOrigin);
-      return applySecurityHeaders(new Response(null, {
-        status: 308,
-        headers: { Location: destination.href, "Cache-Control": "no-store" }
-      }), url.pathname);
+      return canonicalRedirect(url, configuredOrigin);
     }
     if (!configuredOrigin && PRODUCTION_HOSTS.has(url.hostname.toLowerCase()) && url.origin !== canonicalOrigin) {
-      const destination = new URL(`${url.pathname}${url.search}`, canonicalOrigin);
-      return applySecurityHeaders(new Response(null, {
-        status: 308,
-        headers: { Location: destination.href, "Cache-Control": "no-store" }
-      }), url.pathname);
+      return canonicalRedirect(url, canonicalOrigin);
     }
     if (url.pathname === "/api/form-challenge") {
       if (request.method !== "GET") return methodNotAllowed(request, "GET");
