@@ -576,6 +576,17 @@ p { line-height: 1.55; }
 .footer-links a, .footer-links button, .onboarding-footer a, .onboarding-footer button { color: rgba(255,255,255,.78); font: 500 11px var(--sans); letter-spacing: .04em; text-transform: uppercase; }
 .footer-links a:hover, .footer-links button:hover, .onboarding-footer a:hover, .onboarding-footer button:hover { color: var(--principal-en-oscuro); }
 .footer-links button, .onboarding-footer button { padding: 0; border: 0; background: transparent; cursor: pointer; }
+.footer-links:has(.footer-editor) { position: relative; padding-inline-end: 4.75rem; }
+.footer-links .footer-editor {
+  position: absolute;
+  inset-inline-end: 0;
+  bottom: -1.125rem;
+  width: 4rem;
+  height: 4rem;
+  border-radius: .5rem;
+  background: transparent;
+}
+.footer-editor:focus-visible { outline: 2px solid var(--principal-en-oscuro); outline-offset: 2px; }
 .onboarding-footer { display: flex; flex-wrap: wrap; gap: .8rem 1.4rem; padding: 1.25rem clamp(1.1rem, 7vw, 7rem); background: var(--ink); color: var(--paper); }
 .clear-draft { margin-top: .9rem; padding: .5rem 0; border: 0; border-bottom: 1px solid rgba(255,255,255,.45); background: transparent; color: rgba(255,255,255,.72); font: 500 11px var(--sans); text-transform: uppercase; cursor: pointer; }
 .clear-draft:hover, .clear-draft:focus-visible { color: var(--principal-en-oscuro); border-color: var(--acid); }
@@ -604,7 +615,7 @@ body.cookie-banner-visible .site-dock,
 .site-dock svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .site-dock-toggle { display: none !important; }
 .site-dock [data-back-top] { display: none; }
-.site-dock.is-scrolled [data-back-top] { display: grid; }
+.site-dock.is-scrolled [data-back-top] { display: inline-flex; }
 .testimonials-actions { display: flex; flex: none; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: .65rem; }
 .review-motion-toggle { min-height: 44px; padding: .65rem .8rem; border: 1px solid rgba(255,255,255,.35); border-radius: var(--radius-pill); background: transparent; color: var(--paper); font: 600 10px var(--sans); letter-spacing: .035em; text-transform: uppercase; cursor: pointer; }
 .review-motion-toggle:hover, .review-motion-toggle:focus-visible { border-color: var(--acid); background: var(--acid); color: var(--texto-sobre-principal); outline: 2px solid var(--acid); outline-offset: 2px; }

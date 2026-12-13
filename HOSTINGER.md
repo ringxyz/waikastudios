@@ -2,11 +2,19 @@
 
 Este repositorio está preparado para importarse como aplicación Node.js.
 
+## Acceder al editor
+
+En las páginas con el pie completo, el extremo derecho de la fila de enlaces contiene un acceso transparente a `/keystatic`. También se puede recorrer con el teclado. Solo el editor se carga con los permisos de conexión de Keystatic Cloud. El acceso a los archivos depende de la cuenta autorizada en el equipo de Waika.
+
+La versión para Hostinger se compila con Vite desde `src/editor/panel.tsx` y reutiliza los formularios de Keystatic. Guarda el contenido en GitHub. El acceso comienza en la rama `edicion`. Antes de modificar contenido, comprueba la rama en el panel y el correo de autor en Keystatic Cloud, ya que el historial de este repositorio es público. Mantén el acceso de la aplicación limitado a `ringxyz/waikastudios`. No copies secretos en el código del panel.
+
+Guardar en `edicion` no publica. Para publicar, revisa las diferencias con `main`, integra los cambios de contenido en una copia actualizada del proyecto, ejecuta `npm run build` y `npm test` y revisa la vista previa. Incluye la salida de `dist` en la versión que se publique en `main`. Sincroniza `edicion` con la versión publicada conservando los borradores pendientes.
+
 ## Preparar los cambios guardados en Keystatic
 
 En la rama `waika/trabajos-local`, `npm run dev` abre la web local y su [panel de Keystatic](http://127.0.0.1:4321/keystatic). Para preparar una versión con el contenido, los estilos y los logos guardados, ejecuta `npm run preparar:publicacion` desde la carpeta del proyecto. El comando compila Astro, comprueba las diez páginas y reúne el servidor Node, el Worker y los archivos públicos en `.publicacion-local/`. Este paso sólo escribe en el ordenador.
 
-La carpeta generada es una aplicación Node independiente. En Windows puedes ensayarla ejecutando `npm start` dentro de esa carpeta con `$env:WAIKA_BIND_ADDRESS='127.0.0.1'` y un puerto local disponible en `$env:PORT`. La interfaz de Keystatic pertenece al entorno de edición.
+La carpeta generada es una aplicación Node independiente. En Windows puedes ensayarla ejecutando `npm start` dentro de esa carpeta con `$env:WAIKA_BIND_ADDRESS='127.0.0.1'` y un puerto local disponible en `$env:PORT`. La edición directa del disco y las acciones rápidas de selección múltiple pertenecen al entorno local de Astro.
 
 Para publicar por Git desde main, usa `npm run build` con las dependencias de desarrollo instaladas. Este paso local genera y comprueba la versión de Astro y actualiza las páginas, estilos y scripts generados en `dist`. Las plantillas se editan en `src/plantillas/`, Proyectos en `src/pages/trabajos.astro` y los contenidos en Keystatic. Conserva los archivos multimedia de dist. Revisa y guarda en Git los fuentes y la salida juntos. El servidor sirve dist sin necesitar el editor. Tras el despliegue comprueba en el dominio la versión del CSS y los proyectos visibles.
 

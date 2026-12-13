@@ -58,6 +58,20 @@ try {
   assert.match(preview.headers.get("X-Robots-Tag") || "", /noindex/);
 
   const productionOrigin = "https://waika.example";
+  const editor = await worker.fetch(new Request(origin + "/keystatic"), env);
+  assert.equal(editor.headers.get("location"), "/keystatic/branch/edicion");
+  for (const route of ["branch/edicion", "branch/edicion/singleton/inicio", "cloud/oauth/callback?code=test"]) {
+    const res = await worker.fetch(new Request(origin + "/keystatic/" + route), env);
+    assert.equal(lastAssetPath, "/keystatic/index.html");
+    assert.match(res.headers.get("Content-Security-Policy"), /api\.keystatic\.cloud/);
+    assert.match(res.headers.get("Cache-Control"), /no-store/);
+    assert.match(res.headers.get("X-Robots-Tag"), /noindex/);
+    assert.equal(res.headers.get("Referrer-Policy"), "no-referrer");
+  }
+  await worker.fetch(new Request(origin + "/keystatic/panel.js?v=test"), env);
+  assert.equal(lastAssetPath, "/keystatic/panel.js");
+  assert.doesNotMatch(preview.headers.get("Content-Security-Policy"), /keystatic|unsafe-inline/);
+  assert.equal((await worker.fetch(new Request(origin + "/api/keystatic/update", {method:"POST"}), env)).status, 405);
   const productionEnv = {
     ...env,
     PUBLIC_SITE_ORIGIN: productionOrigin,

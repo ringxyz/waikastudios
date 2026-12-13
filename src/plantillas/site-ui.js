@@ -101,6 +101,7 @@ const waikaCopy = {
   "footer.copyright": { es: "© Waika Studios", en: "© Waika Studios" },
   "footer.brandCopy": { es: "Diseño digital e inteligencia artificial aplicada.", en: "Digital design and applied artificial intelligence." },
   "footer.paymentMethods": { es: "Métodos de pago", en: "Payment methods" },
+  "footer.editor": { es: "Editar la web en Keystatic", en: "Edit website in Keystatic" },
   "tools.eyebrow": { es: "Herramientas que usamos", en: "Tools we use" },
   "portfolio.all": { es: "Ver los 14 proyectos web ↗", en: "See all 14 websites ↗" },
   "pricing.title": { es: "Tu web, a tu medida.", en: "Your website, your way." },
@@ -258,7 +259,6 @@ const waikaCopy = {
   "dock.more": { es: "Accesos rápidos", en: "Quick actions" },
   "dock.chatShort": { es: "Chat", en: "Chat" },
   "dock.languageShort": { es: "EN", en: "ES" },
-  "dock.topShort": { es: "Arriba", en: "Top" },
   "dock.chatPrompt": { es: "Hola, estoy aquí para ayudarte", en: "Hi, I’m here to help" },
   "dock.currency": { es: "Cambiar divisa", en: "Change currency" },
   "dock.currencyShort": { es: "USD", en: "USD" },
@@ -395,7 +395,7 @@ function addSharedControls() {
         <button type="button" data-chat-open aria-expanded="false" aria-controls="waika-chat" aria-label="Abrir el asistente" title="Abrir el asistente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.8 7.5 8.4 8.4 0 0 1-3.7-.9L4 19l1-4a7.3 7.3 0 0 1-.9-3.5A7.6 7.6 0 0 1 12 4a7.6 7.6 0 0 1 8 7.5Z"/><path d="M8.5 11.5h7M8.5 14.5h4"/></svg><span class="site-dock-button-label" data-i18n="dock.chatShort">Chat</span></button>
         <button type="button" data-language aria-label="Cambiar idioma" title="Cambiar idioma"><span class="site-dock-button-label" data-i18n="dock.languageShort">EN</span></button>
         <button type="button" data-currency aria-label="Cambiar divisa" title="Cambiar divisa"><span class="site-dock-button-label" data-i18n="dock.currencyShort">USD</span></button>
-        <button type="button" data-back-top aria-label="Volver arriba" title="Volver arriba"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 14 7-7 7 7M12 7v13"/></svg><span class="site-dock-button-label" data-i18n="dock.topShort">Arriba</span></button>
+        <button type="button" data-back-top aria-label="Volver arriba"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 14 7-7 7 7M12 7v13"/></svg></button>
       </div>
     </div>
     <section class="chat-panel" id="waika-chat" aria-labelledby="chat-title" aria-modal="false" hidden>
@@ -418,6 +418,16 @@ function addSharedControls() {
     </dialog>`;
   document.body.append(shared);
   document.querySelector(".briefing-intro")?.append(shared.querySelector(".site-dock"));
+  const links = document.querySelector("footer .footer-links");
+  if (links) {
+    const editor = document.createElement("a");
+    editor.className = "footer-editor";
+    editor.href = "/keystatic";
+    editor.dataset.i18nAria = "footer.editor";
+    editor.setAttribute("aria-label", waikaText("footer.editor"));
+    editor.rel = "nofollow";
+    links.append(editor);
+  }
 }
 
 function translateEditorialContent(locale) {

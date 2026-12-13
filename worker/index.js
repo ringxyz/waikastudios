@@ -68,6 +68,16 @@ const CONTENT_SECURITY_POLICY = [
   "upgrade-insecure-requests"
 ].join("; ");
 
+// El editor se carga por separado. Sus permisos no afectan a las páginas de clientes.
+const EDITOR_CSP = [
+  "default-src 'none'", "base-uri 'none'", "frame-ancestors 'none'", "form-action 'self'",
+  "script-src 'self'", "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' data: https://fonts.gstatic.com",
+  "img-src 'self' data: blob: https://avatars.githubusercontent.com https://raw.githubusercontent.com",
+  "connect-src 'self' https://api.keystatic.cloud https://raw.githubusercontent.com",
+  "worker-src 'self' blob:"
+].join("; ");
+
 function applySecurityHeaders(response, pathname = "", { noindex = false } = {}) {
   const secured = new Response(response.body, response);
   const agenda = pathname === "/onboarding.html" || pathname === "/onboarding";
@@ -657,6 +667,22 @@ export default {
         status: 405,
         headers: { "Allow": "GET, HEAD", "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" }
       }), url.pathname);
+    }
+    // Keystatic Cloud autentica al usuario. En producción no hay API de escritura local.
+    if (url.pathname === "/keystatic" || url.pathname === "/keystatic/") {
+      return applySecurityHeaders(new Response(null, {
+        status: 302, headers: { Location: "/keystatic/branch/edicion" }
+      }), url.pathname, { noindex: true });
+    }
+    if (url.pathname.startsWith("/keystatic/")) {
+      const script = url.pathname === "/keystatic/panel.js";
+      const file = script ? url.pathname : "/keystatic/index.html";
+      const asset = await env.ASSETS.fetch(new Request(new URL(file, url.origin), { method: request.method }));
+      const editor = applySecurityHeaders(asset, file, { noindex: true });
+      editor.headers.set("Referrer-Policy", "no-referrer");
+      editor.headers.set("Content-Security-Policy", EDITOR_CSP);
+      if (!script) editor.headers.set("Cache-Control", "private, no-store");
+      return editor;
     }
     const normalizedPath = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, "") : url.pathname;
     const cleanRoute = CLEAN_ROUTES.get(normalizedPath);

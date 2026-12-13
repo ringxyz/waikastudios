@@ -254,7 +254,7 @@ export const paginasDeTexto = {
         'footer.cookieSettings': 'Botón de preferencias de cookies', 'nav.footer': 'Enlaces del pie · para lectores de pantalla',
       }],
       accesos: ['Botones flotantes de la web', {
-        'dock.top': 'Volver arriba · para lectores de pantalla', 'dock.topShort': 'Volver arriba · botón',
+        'dock.top': 'Volver arriba · para lectores de pantalla',
         'dock.language': 'Cambiar idioma · para lectores de pantalla', 'dock.chat': 'Abrir chat · para lectores de pantalla',
         'dock.chatShort': 'Abrir chat · botón', 'dock.more': 'Abrir los accesos rápidos',
         'dock.chatPrompt': 'Invitación del asistente', 'dock.currency': 'Cambiar moneda · para lectores de pantalla',
