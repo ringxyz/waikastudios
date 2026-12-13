@@ -341,7 +341,7 @@ function initHeadline() {
     onscreen = entries[0].isIntersecting;
     refresh();
   });
-  visibility.observe(section.querySelector("h1"));
+  visibility.observe(section.querySelector(".titular-visual") || section.querySelector("h1"));
   document.addEventListener("visibilitychange", refresh);
   motionPreference.addEventListener("change", refresh);
   refresh();
@@ -385,13 +385,6 @@ function updateNativeRailProgress() {
   railProgress.style.transform = `scaleX(${current / 5})`;
 }
 
-function updateSpotlight(event) {
-  const card = event.currentTarget;
-  const rect = card.getBoundingClientRect();
-  card.style.setProperty("--mx", `${event.clientX - rect.left}px`);
-  card.style.setProperty("--my", `${event.clientY - rect.top}px`);
-}
-
 const observer = new IntersectionObserver((entries) => {
   entries.forEach((entry) => {
     if (entry.isIntersecting) {
@@ -416,14 +409,6 @@ const reveal = new IntersectionObserver(entries => {
 }, { threshold: .06 });
 document.querySelectorAll(".work-card, .app-item, .faq-list details, .home-faq-item, .portfolio-heading")
   .forEach(element => reveal.observe(element));
-
-if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
-  document.querySelectorAll(".rail-card, .manifesto-card, .service, .app-item, .work-card, .quote-summary, .briefing-form, .review-card").forEach(card => {
-    card.addEventListener("pointermove", event => {
-      if (!prefersReducedMotion) updateSpotlight(event);
-    });
-  });
-}
 
 function onScroll() {
   updateHeader();

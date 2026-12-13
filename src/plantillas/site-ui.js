@@ -1,6 +1,18 @@
 // Waika se visita en el navegador, sin avisos automáticos de instalación.
 window.addEventListener("beforeinstallprompt", (event) => event.preventDefault());
 
+if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  document.querySelectorAll(".rail-card, .manifesto-card, .service, .app-item, .work-card, .quote-summary, .briefing-form, .review-card").forEach(card => {
+    card.addEventListener("pointermove", event => {
+      if (reduced.matches) return;
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty("--mx", `${event.clientX - rect.left}px`);
+      card.style.setProperty("--my", `${event.clientY - rect.top}px`);
+    });
+  });
+}
+
 const waikaCopy = {
   "nav.services": { es: "Servicios", en: "Services" },
   "nav.work": { es: "Proyectos", en: "Work" },

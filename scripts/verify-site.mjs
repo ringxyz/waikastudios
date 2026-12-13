@@ -122,7 +122,7 @@ for (const file of browserFiles) {
   if (/MAKE_ONBOARDING_WEBHOOK_URL|ANTHROPIC_API_KEY|FORM_SIGNING_SECRET/.test(source)) errors.push(`${file}: server secret/configuration leaked to browser code`);
 }
 for (const [label, filesToCompile] of [
-  ["onboarding page", ["app.js", "site-ui.js", "onboarding.js"]],
+  ["onboarding page", ["site-ui.js", "onboarding.js"]],
   ["quote page", ["app.js", "site-ui.js", "quote.js"]]
 ]) {
   try {
@@ -199,6 +199,15 @@ if (!/noindex/i.test(notFoundPage) || !/notFound\.title/.test(browserSources.get
   errors.push("404.html: branded not-found page must remain noindex and use translated copy");
 }
 const onboardingPage = files.get("onboarding.html");
+const consent = [...elementos(parse(onboardingPage))].find(el => tieneClase(el, "consent"));
+if (!consent || !/<\/a>\s+<span data-i18n="brief.consentirFin"/.test(onboardingPage)) {
+  errors.push("onboarding.html: preserve the space after the privacy link");
+}
+const home = [...elementos(parse(files.get("index.html")))];
+const headings = home.filter(el => el.tagName === "h1");
+if (headings.length !== 1 || [...elementos(headings[0])].some(el => tieneClase(el, "palabra"))) {
+  errors.push("index.html: the primary heading must be unique and static");
+}
 if (!/id="back-button"[^>]*\bhidden\b/.test(onboardingPage)) errors.push("onboarding.html: back button should be hidden until the first step initializes");
 if (!browserSources.get("onboarding.js").includes("function createSubmissionId()") || !browserSources.get("onboarding.js").includes("lines.splice(markerIndex, 4)")) {
   errors.push("onboarding.js: quote refresh must replace an earlier saved quote and tolerate browsers without randomUUID");
