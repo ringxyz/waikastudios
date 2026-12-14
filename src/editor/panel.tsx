@@ -7,7 +7,7 @@ import local from '../../keystatic.config';
 const panel = {
   ...local,
   storage: { kind: 'cloud' as const },
-  cloud: { project: 'waika-studios/web' },
+  cloud: { project: 'waika-studios/waikastudios' },
 };
 
 createRoot(document.getElementById('panel')!).render(<Keystatic config={panel} />);
