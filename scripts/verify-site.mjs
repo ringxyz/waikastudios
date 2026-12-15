@@ -34,11 +34,13 @@ if (!uiSource.includes('editor.href = "/keystatic"') || !panel.includes("noindex
     !panel.includes('/keystatic/panel.js?v=') || !(await exists(join(publicRoot, "keystatic/panel.js")))) {
   errors.push("Verifica el acceso a Keystatic y la compilación del editor.");
 }
-const copyKeys = new Set([...uiSource.matchAll(/"([^"]+)":\s*\{/g)].map((match) => match[1]));
+const commonKeys = [...uiSource.matchAll(/"([^"]+)":\s*\{/g)].map((match) => match[1]);
 
 for (const page of pages) {
   const html = files.get(page);
   const fail = (message) => errors.push(`${page}: ${message}`);
+  const copy = html.match(/<script id="waika-textos" type="application\/json">([\s\S]*?)<\/script>/)?.[1];
+  const copyKeys = new Set([...commonKeys, ...Object.keys(JSON.parse(copy || '{}'))]);
   for (const el of elementos(parse(html))) {
     if (el.tagName === "link" && atributo(el, "rel")?.toLowerCase().split(/\s+/).includes("manifest")) {
       fail("the public website must not link an installable app manifest");
@@ -204,8 +206,11 @@ if (headings.length !== 1 || [...elementos(headings[0])].some(el => tieneClase(e
   errors.push("index.html: the primary heading must be unique and static");
 }
 if (!/id="back-button"[^>]*\bhidden\b/.test(onboardingPage)) errors.push("onboarding.html: back button should be hidden until the first step initializes");
-if (!browserSources.get("onboarding.js").includes("function createSubmissionId()") || !browserSources.get("onboarding.js").includes("lines.splice(markerIndex, 4)")) {
-  errors.push("onboarding.js: quote refresh must replace an earlier saved quote and tolerate browsers without randomUUID");
+if (!browserSources.get("onboarding.js").includes("function createSubmissionId()") ||
+    !browserSources.get("onboarding.js").includes("Presupuesto: quoteSelection") ||
+    !browserSources.get("onboarding.js").includes("quoteSelection = incoming.quote;") ||
+    browserSources.get("onboarding.js").includes("importQuoteSelection(")) {
+  errors.push("onboarding.js: send one structured quote without overwriting answers and tolerate browsers without randomUUID");
 }
 if (!onboardingPage.includes('id="briefing-quote"') || !browserSources.get("onboarding.js").includes("renderQuoteSelection()")) {
   errors.push("onboarding: quote-builder estimate must be visible and recalculated when the briefing opens");

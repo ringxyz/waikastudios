@@ -1,4 +1,5 @@
 // Cloudflare Worker entrypoint for the Waika Studios site and onboarding form.
+import { presupuestoWeb, tarifaWeb } from "./precios.js";
 const PRODUCTION_ORIGIN = "https://waikastudios.com";
 const LEGACY_PREVIEW_ORIGIN = "https://waikastudios.waikastudios.chatgpt.site";
 const DEFAULT_ORIGIN = PRODUCTION_ORIGIN;
@@ -11,19 +12,27 @@ const BRIEFING_SERVICES = new Map([
 ]);
 const ROUTES = {
   web: { crm: "website", label: "Diseño web", fields: [] },
+  apps: { crm: "apps", label: "Aplicaciones a medida", fields: ["Proceso", "Herramientas"] },
   social: { crm: "social", label: "Redes sociales", fields: ["Redes", "Perfiles", "Frecuencia", "Formatos"] },
   ai: { crm: "ai", label: "Inteligencia artificial", fields: ["Tarea", "Herramientas", "Volumen"] }
 };
+const INTAKE_SOURCES = new Map([
+  ["inicio", "Portada"], ["servicios", "Servicios"], ["cartera", "Proyectos de la portada"],
+  ["oferta", "Oferta de landing"], ["trabajos", "Proyectos web"], ["planes", "Página de precios"],
+  ["aplicaciones", "Aplicaciones"], ["preguntas", "Preguntas frecuentes"], ["chat", "Asistente"],
+  ["presupuesto", "Presupuestador"]
+]);
 
 const MAX_BODY_BYTES = 64 * 1024;
 const CHALLENGE_MIN_AGE_MS = 2_500;
 const CHALLENGE_MAX_AGE_MS = 60 * 60 * 1000;
 const RATE_WINDOW_MS = 15 * 60 * 1000;
+const MAX_RATE_ENTRIES = 12_000;
+let nextCleanup = 0;
 const rateLimits = new Map();
 const usedChallenges = new Map();
 const inFlightSubmissions = new Map();
-const completedSubmissions = new Map();
-const rejectedNotifications = new Map();
+const recentSubmissions = new Map();
 const CLEAN_ROUTES = new Map([
   ["/onboarding", "/onboarding.html"], ["/planes", "/planes.html"], ["/trabajos", "/trabajos.html"],
   ["/aplicaciones", "/aplicaciones.html"], ["/preguntas", "/preguntas.html"],
@@ -80,7 +89,7 @@ const EDITOR_CSP = [
 
 function applySecurityHeaders(response, pathname = "", { noindex = false } = {}) {
   const secured = new Response(response.body, response);
-  const agenda = pathname === "/onboarding.html" || pathname === "/onboarding";
+  const agenda = /^\/onboarding(?:\.html)?\/*$/.test(pathname);
   secured.headers.set("Content-Security-Policy", CONTENT_SECURITY_POLICY + (agenda ? "; frame-src https://calendar.google.com" : ""));
   secured.headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
   secured.headers.set("X-Content-Type-Options", "nosniff");
@@ -90,7 +99,7 @@ function applySecurityHeaders(response, pathname = "", { noindex = false } = {})
   secured.headers.set("Cross-Origin-Opener-Policy", "same-origin");
   secured.headers.set("Cross-Origin-Resource-Policy", "same-origin");
   secured.headers.delete("Server");
-  if (!pathname.startsWith("/api/")) {
+  if (!pathname.startsWith("/api/") && !secured.headers.get("Cache-Control")?.includes("no-store")) {
     const contentType = secured.headers.get("Content-Type") || "";
     const extension = pathname.match(/\.[a-z0-9]+$/i)?.[0].toLowerCase() || "";
     if (contentType.includes("text/html") || extension === ".xml" || extension === ".txt" || !extension) {
@@ -104,7 +113,7 @@ function applySecurityHeaders(response, pathname = "", { noindex = false } = {})
   if (pathname.startsWith("/api/")) secured.headers.set("X-Robots-Tag", "noindex, nofollow");
   if (noindex) secured.headers.set("X-Robots-Tag", "noindex, nofollow");
   if (pathname === "/404.html" || response.status === 404) secured.headers.set("X-Robots-Tag", "noindex, follow");
-  if (pathname === "/onboarding.html" || pathname === "/onboarding") {
+  if (agenda) {
     secured.headers.set("X-Robots-Tag", "noindex, follow, noarchive");
   }
   return secured;
@@ -138,7 +147,21 @@ function methodNotAllowed(request, allow) {
 }
 
 function validEmail(value) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) && value.length <= 254;
+  return value.length <= 254 && /^[^\s@,;<>"]+@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i.test(value);
+}
+
+function isJsonRequest(request) {
+  return request.headers.get("Content-Type")?.split(";", 1)[0].trim().toLowerCase() === "application/json";
+}
+
+function canonicalRedirect(url, origin) {
+  // Keep the host fixed even when a path starts with two slashes.
+  const destination = new URL(origin);
+  destination.pathname = url.pathname;
+  destination.search = url.search;
+  return applySecurityHeaders(new Response(null, {
+    status: 308, headers: { Location: destination.href, "Cache-Control": "no-store" }
+  }), url.pathname);
 }
 
 function configuredPublicOrigin(env) {
@@ -172,6 +195,7 @@ function isLoopbackHost(hostname) {
 }
 
 function allowedPageRequest(request, env) {
+  if (request.headers.get("Sec-Fetch-Site") === "cross-site") return false;
   const allowedOrigin = publicOrigin(env, request);
   const configuredOrigin = configuredPublicOrigin(env);
   let requestHostname = "";
@@ -196,9 +220,9 @@ async function rewriteSeoOrigin(response, pathname, origin) {
   const contentType = response.headers.get("Content-Type") || "";
   const rewriteable = contentType.includes("text/html") || pathname === "/sitemap.xml" || pathname === "/robots.txt" || pathname === "/.well-known/security.txt";
   if (!rewriteable) return response;
-  const body = await response.clone().text();
+  const body = await response.text();
   const origins = [DEFAULT_ORIGIN, LEGACY_PREVIEW_ORIGIN].filter((candidate) => body.includes(candidate));
-  if (!origins.some((candidate) => candidate !== origin)) return response;
+  if (!origins.some((candidate) => candidate !== origin)) return new Response(body, response);
   const headers = new Headers(response.headers);
   headers.delete("Content-Length");
   headers.delete("Content-Encoding");
@@ -274,22 +298,28 @@ function withinRateLimit(request) {
   const client = clean(request.headers.get("CF-Connecting-IP"), 80)
     || clean(request.headers.get("X-Waika-Client-IP"), 80)
     || "unknown";
+  // A chat conversation must never consume the form's submission allowance.
+  const key = new URL(request.url).pathname + "|" + client;
   const now = Date.now();
-  const current = rateLimits.get(client);
-  if (!current || now - current.startedAt >= RATE_WINDOW_MS) {
-    rateLimits.set(client, { startedAt: now, count: 1 });
-    return true;
-  }
-  current.count += 1;
-  if (rateLimits.size > 1000 || usedChallenges.size > 2000) {
+  if (now >= nextCleanup) {
+    nextCleanup = now + 60_000;
     for (const [key, value] of rateLimits) {
       if (now - value.startedAt >= RATE_WINDOW_MS) rateLimits.delete(key);
     }
     for (const [key, value] of usedChallenges) {
       if (now - value.consumedAt >= CHALLENGE_MAX_AGE_MS) usedChallenges.delete(key);
     }
+    for (const [id, receipt] of recentSubmissions) {
+      if (now - receipt.at > 48 * 60 * 60 * 1000) recentSubmissions.delete(id);
+    }
   }
-  return current.count <= 30;
+  const current = rateLimits.get(key);
+  if (!current || now - current.startedAt >= RATE_WINDOW_MS) {
+    if (!current && rateLimits.size >= MAX_RATE_ENTRIES) return false;
+    rateLimits.set(key, { startedAt: now, count: 1 });
+    return true;
+  }
+  return ++current.count <= 30;
 }
 
 async function readJsonBody(request, maxBytes = MAX_BODY_BYTES) {
@@ -329,7 +359,12 @@ function briefingEmails(fields, reference) {
   const en = fields.Idioma === "en";
   const type = fields.Servicio || "web";
   const service = ROUTES[type].label;
-  const answers = type === "ai" ? [
+  const quote = fields.Presupuesto;
+  const brief = fields.Modalidad === "consulta";
+  const answers = brief ? [["Consulta", fields.Consulta]] : type === "apps" ? [
+    ["Usuarios", fields.Audiencia], ["Proceso actual", fields.Proceso],
+    ["Funciones imprescindibles", fields.Imprescindible], ["Herramientas", fields.Herramientas]
+  ] : type === "ai" ? [
     ["Usuarios", fields.Audiencia], ["Caso de uso", fields.Objetivo],
     ["Tarea", fields.Tarea], ["Herramientas", fields.Herramientas], ["Volumen", fields.Volumen]
   ] : type === "social" ? [
@@ -341,22 +376,34 @@ function briefingEmails(fields, reference) {
     ["Referencias", fields.Referencias], ["Preferencias", fields.Notas_visuales]
   ];
   const summary = [
-    ["Referencia", reference], ["Servicio", service], ["Proyecto", fields.Proyecto], ["Contacto", fields.name],
-    ["Correo", fields.email], ["Negocio", fields.Negocio], ...answers,
-    ["Resultado esperado", fields.Resultado_esperado], ["Fechas", fields.Timing]
+    ["Referencia", reference], ["Servicio", service], ["Entrada", fields.Entrada],
+    ["Proyecto", fields.Proyecto], ["Referencia de diseño", fields.Ejemplo], ["Contacto", fields.name],
+    ["Correo", fields.email], ["Negocio", brief ? "" : fields.Negocio], ...answers,
+    ["Consulta adicional", brief ? "" : fields.Consulta],
+    ["Resultado esperado", fields.Resultado_esperado], ["Fechas", fields.Timing],
+    ["Presupuesto orientativo", quote && [
+      quote.pages + (quote.pages === 1 ? " página" : " páginas"),
+      quote.extras.join(", ") || "Sin extras", quote.amount + " " + quote.currency
+    ].join(" · ")]
   ].filter(([, value]) => value).map(([label, value]) => label + "\n" + value).join("\n\n");
   const replies = {
+    apps: ["Revisaremos cómo trabaja tu equipo y qué necesita hacer la aplicación para proponerte los próximos pasos.", "We’ll review your workflow and the features your app needs, then get back to you with next steps."],
     web: ["Revisaremos las páginas, las funciones y los materiales que nos has indicado para proponerte los próximos pasos.", "We’ll review the pages, features and materials you described and get back to you with next steps."],
     social: ["Revisaremos tus canales, los formatos y la frecuencia de publicación para proponerte un plan de contenidos.", "We’ll review your channels, formats and posting frequency to suggest a content plan."],
     ai: ["Revisaremos la tarea y las herramientas que utilizas. Si aún no tienes cita, puedes reservar 30 minutos por Google Meet con el mismo correo de tu solicitud.", "We’ll review your workflow and tools. If you haven’t booked yet, choose a 30-minute Google Meet call using the email from your request."]
   };
   return {
-    Asunto_equipo: "Nueva solicitud · " + service + " · " + fields.Proyecto,
+    Asunto_equipo: (brief ? "Consulta breve · " : "Nueva solicitud · ") + service + " · " + fields.Proyecto,
     Resumen_equipo: summary,
     Asunto_cliente: en ? "We received your request · Waika Studios" : "Recibimos tu solicitud · Waika Studios",
     Respuesta_cliente: [
       en ? "Thanks for getting in touch with Waika Studios." : "Gracias por contactar con Waika Studios.",
-      fields.Necesidades === "Consulta inicial"
+      quote && (en ? "Your estimate is " : "Tu estimación es de ") + quote.amount + " " + quote.currency +
+        (en ? ". We’ll confirm the scope and final price in our proposal." : ". Confirmaremos el alcance y el precio final en la propuesta."),
+      brief
+        ? (en ? "We’ll review your question and reply to this email address." : "Revisaremos tu consulta y te responderemos a esta dirección de correo.") +
+          (type === "ai" ? (en ? " You can also book a 30-minute Google Meet call." : " También puedes reservar 30 minutos por Google Meet.") : "")
+        : fields.Necesidades === "Consulta inicial"
         ? (en ? "We’ll review your goals and help you define the scope of your website." : "Revisaremos tus objetivos y te ayudaremos a definir el alcance de tu web.")
         : replies[type][en ? 1 : 0],
       fields.Agenda,
@@ -367,7 +414,15 @@ function briefingEmails(fields, reference) {
   };
 }
 
-async function sendBriefingToMake(env, fields, idempotencyKey, fixture) {
+function isMakeWebhook(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && /^hook(?:\.[a-z0-9-]+)?\.make\.com$/i.test(url.hostname)
+      && !url.port && !url.username && !url.password && !url.hash && url.pathname.length > 1;
+  } catch { return false; }
+}
+
+async function sendBriefingToMake(env, fields, idempotencyKey) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 12_000);
   try {
@@ -383,7 +438,7 @@ async function sendBriefingToMake(env, fields, idempotencyKey, fixture) {
         submissionId: idempotencyKey,
         submittedAt: new Date().toISOString()
       }),
-      redirect: fixture ? "error" : "follow",
+      redirect: "error",
       signal: controller.signal
     });
   } finally {
@@ -446,10 +501,11 @@ async function handleBriefing(request, env) {
     return json({ success: false, message: apiMessage(request, "El servicio de recepción no está configurado.", "The briefing service is not configured.") }, 503);
   }
   const crm = briefingCrmDestination(request, env);
-  if (!crm && (env.PILOT_INTAKE_TEST_URL || new URL(request.url).origin === PRODUCTION_ORIGIN)) {
+  if ((!crm && (env.PILOT_INTAKE_TEST_URL || new URL(request.url).origin === PRODUCTION_ORIGIN))
+    || (!crm?.fixture && (isLoopbackHost(new URL(request.url).hostname) || !isMakeWebhook(env.MAKE_ONBOARDING_WEBHOOK_URL)))) {
     return json({ success: false, message: apiMessage(request, "El servicio de recepción no está configurado.", "The briefing service is not configured.") }, 503);
   }
-  if (!request.headers.get("Content-Type")?.toLowerCase().startsWith("application/json")) {
+  if (!isJsonRequest(request)) {
     return json({ success: false, message: apiMessage(request, "Tipo de contenido no permitido.", "Unsupported content type.") }, 415);
   }
 
@@ -462,14 +518,31 @@ async function handleBriefing(request, env) {
   }
   if (!body || typeof body !== "object" || Array.isArray(body)) return json({ success: false, message: apiMessage(request, "Solicitud no válida.", "Invalid request.") }, 400);
 
-  if (clean(body.website, 200)) return json({ success: true });
   if (!withinRateLimit(request)) {
     return json({ success: false, message: apiMessage(request, "Demasiados intentos. Inténtalo de nuevo más tarde.", "Too many attempts. Please try again later.") }, 429, { "Retry-After": "900" });
   }
-  const challenge = await validChallenge(body.formChallenge, env);
+  if (clean(body.website, 200)) return json({ success: true });
+  const invalid = () => json({ success: false, message: apiMessage(request, "Revisa las respuestas de tu proyecto.", "Check your project details.") }, 400);
+  if (body.Modalidad !== undefined && (body.Modalidad !== "consulta" || !body.Servicio)) return invalid();
+  if (Object.entries(FIELD_LIMITS).some(([field, limit]) => body[field] != null &&
+      (typeof body[field] !== "string" || body[field].length > limit))) return invalid();
+  if (/[\r\n]/.test(body.email || "")) return invalid();
 
   const fields = {};
   for (const [key, maxLength] of Object.entries(FIELD_LIMITS)) fields[key] = clean(body[key], maxLength);
+  fields.Origen = publicOrigin(env, request) + "/onboarding.html";
+  if (INTAKE_SOURCES.has(body.Entrada)) fields.Entrada = INTAKE_SOURCES.get(body.Entrada);
+  if (body.Ejemplo !== undefined) {
+    if (body.Servicio !== "web" || typeof body.Ejemplo !== "string" || !/^[a-z0-9][a-z0-9-]{0,119}$/.test(body.Ejemplo)) return invalid();
+    fields.Ejemplo = publicOrigin(env, request) + "/trabajos#proyecto-" + body.Ejemplo;
+  }
+  if (body.Presupuesto !== undefined) {
+    const estimated = presupuestoWeb(body.Presupuesto);
+    if (body.Servicio !== "web" || !estimated) return invalid();
+    fields.Presupuesto = estimated;
+    fields.Entrada = INTAKE_SOURCES.get("presupuesto");
+  }
+  fields.name = fields.name.replace(/[\r\n\t]+/g, " ");
   // Keep the original payload contract for forms already open during rollout.
   if (body.Servicio !== undefined) {
     const key = body.Servicio;
@@ -480,34 +553,61 @@ async function handleBriefing(request, env) {
     fields.Servicio = key;
     fields.Nombre_servicio = route.label;
     fields.Idioma = body.Idioma === "en" ? "en" : "es";
-    for (const field of route.fields) fields[field] = clean(body[field], 1500);
-    if (key === "social") {
-      fields.Necesidades = "contenido";
-      fields.Secciones = fields.Redes;
-      fields.Imprescindible = fields.Formatos;
-      fields.Notas_visuales = fields.Frecuencia;
-      fields.Referencias = fields.Perfiles;
-    }
-    if (key === "ai") {
-      fields.Necesidades = "ia";
-      fields.Imprescindible = fields.Tarea;
-      fields.Materiales = fields.Herramientas;
-      fields.Secciones = fields.Objetivo;
-      fields.Notas_visuales = fields.Volumen;
-      fields.Agenda = "https://calendar.app.google/iwfnSFfiKWNZkeRf9";
-    }
-    if (!fields.Necesidades || !fields.Resultado_esperado || (key === "social" && !fields.Frecuencia)) {
-      return json({ success:false, message:apiMessage(request, "Revisa las respuestas de tu proyecto.", "Check your project details.") }, 400);
+    if (key === "ai") fields.Agenda = "https://calendar.app.google/iwfnSFfiKWNZkeRf9";
+    if (body.Modalidad === "consulta") {
+      if (typeof body.Consulta !== "string" || body.Consulta.length > 1500) return invalid();
+      const question = clean(body.Consulta, 1500);
+      if (!question) return invalid();
+      // Only the four visible inputs and consent belong in a short request.
+      for (const name of Object.keys(FIELD_LIMITS)) {
+        if (!["name", "email", "Proyecto", "Consentimiento", "Origen"].includes(name)) delete fields[name];
+      }
+      fields.Modalidad = "consulta";
+      fields.Consulta = question;
+      fields.Necesidades = "Consulta breve";
+    } else {
+      if (body.Consulta !== undefined) {
+        if (typeof body.Consulta !== "string" || body.Consulta.length > 1500) return invalid();
+        fields.Consulta = clean(body.Consulta, 1500);
+      }
+      for (const field of route.fields) {
+        if (body[field] != null && (typeof body[field] !== "string" || body[field].length > 1500)) return invalid();
+        fields[field] = clean(body[field], 1500);
+      }
+      if (key === "apps") {
+        if (!fields.Proceso) return invalid();
+        fields.Objetivo = "Aplicación a medida";
+        fields.Necesidades = "herramienta";
+        fields.Secciones = fields.Proceso;
+        fields.Materiales = fields.Herramientas || "Sin indicar";
+      } else if (key === "social") {
+        fields.Necesidades = "contenido";
+        fields.Secciones = fields.Redes;
+        fields.Imprescindible = fields.Formatos;
+        fields.Notas_visuales = fields.Frecuencia;
+        fields.Referencias = fields.Perfiles;
+      }
+      if (key === "ai") {
+        fields.Necesidades = "ia";
+        fields.Imprescindible = fields.Tarea;
+        fields.Materiales = fields.Herramientas;
+        fields.Secciones = fields.Objetivo;
+        fields.Notas_visuales = fields.Volumen;
+      }
+      if (!fields.Necesidades || !fields.Resultado_esperado || (key === "social" && !fields.Frecuencia)) {
+        return invalid();
+      }
     }
   }
-  const missing = REQUIRED_FIELDS.find((key) => !fields[key]);
+  const required = fields.Modalidad === "consulta" ? ["name", "email", "Proyecto", "Consulta"] : REQUIRED_FIELDS;
+  const missing = required.find((key) => !fields[key]);
   if (missing || !validEmail(fields.email) || fields.Consentimiento !== "Sí") {
     return json({ success: false, message: apiMessage(request, "Faltan datos obligatorios o el correo no es válido.", "Required information is missing or the email address is invalid.") }, 400);
   }
 
   fields.Proyecto = fields.Proyecto.replace(/[\r\n]+/g, " ");
-  const suppliedId = clean(body.submissionId, 80);
-  const hasStableId = /^[0-9a-f-]{36}$/i.test(suppliedId);
+  const suppliedId = typeof body.submissionId === "string" ? body.submissionId : "";
+  const hasStableId = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(suppliedId);
   if (crm && !hasStableId) {
     return json({ success: false, message: apiMessage(request, "No se pudo identificar la solicitud. Recarga la página.", "The submission could not be identified. Reload the page and try again.") }, 400);
   }
@@ -516,15 +616,25 @@ async function handleBriefing(request, env) {
     : `${fields.email}|${fields.Proyecto}|${crypto.randomUUID()}`;
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(idempotencySource));
   const idempotencyKey = [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+  const challenge = await validChallenge(body.formChallenge, env);
   if (!consumeChallenge(challenge, idempotencyKey)) {
     return json({ success: false, message: apiMessage(request, "La validación del formulario ha caducado. Recarga la página.", "Form validation has expired. Reload the page and try again.") }, 403);
   }
   const reference = submissionReference(idempotencyKey);
-  const now = Date.now();
-  for (const entries of [completedSubmissions, rejectedNotifications]) {
-    for (const [key, time] of entries) if (now - time > 48 * 60 * 60 * 1000) entries.delete(key);
+  // The key stays stable for the CRM, but an old receipt must never confirm
+  // edited answers. Keep only a keyed digest, independent of the UI language.
+  const fingerprint = await hmac(JSON.stringify({ ...fields, Idioma: undefined }), env.FORM_SIGNING_SECRET);
+  const active = inFlightSubmissions.get(idempotencyKey);
+  const previous = recentSubmissions.get(idempotencyKey);
+  const conflict = () => ({
+    success: false, status: 409, reference,
+    message: apiMessage(request, "Esta referencia corresponde a otros datos. No se enviaron los cambios. Puedes indicárnoslos por correo con tu referencia.",
+      "This reference belongs to different details. Your changes were not sent. You can email us the changes with your reference.")
+  });
+  if ((active && active.fingerprint !== fingerprint) || (previous && previous.fingerprint !== fingerprint)) {
+    return json(conflict(), 409);
   }
-  if (completedSubmissions.has(idempotencyKey)) {
+  if (previous?.state === "accepted") {
     return json({ success: true, reference, crmAccepted: Boolean(crm), webhookAccepted: true, duplicate: true });
   }
   const pending = (retryable) => ({
@@ -535,7 +645,8 @@ async function handleBriefing(request, env) {
     success: false, status: 502, crmAccepted: false, webhookAccepted: false,
     message: apiMessage(request, "No hemos podido confirmar el registro. Vuelve a intentarlo en unos minutos.", "We couldn't confirm receipt. Try again in a few minutes.")
   });
-  const deliveryJob = inFlightSubmissions.get(idempotencyKey) || (async () => {
+  if (previous?.state === "pending") return json({ ...pending(false), reference }, 202);
+  const deliveryJob = active?.job || (async () => {
     if (crm) {
       let receipt;
       try {
@@ -544,45 +655,61 @@ async function handleBriefing(request, env) {
         console.error("CRM acknowledgement unavailable", { reference });
         return unconfirmed();
       }
+      if (receipt.status === 409) return conflict();
       if (!receipt.accepted) {
         console.error("CRM rejected briefing", { reference, status: receipt.status });
         return unconfirmed();
       }
       // A restart or lost acknowledgement must not cause another pair of emails.
-      if (receipt.duplicate && !rejectedNotifications.has(idempotencyKey)) return pending(false);
+      if (receipt.duplicate && previous?.state !== "retryable") return pending(false);
     }
-    rejectedNotifications.delete(idempotencyKey);
     try {
-      const response = await sendBriefingToMake(env, fields, idempotencyKey, crm?.fixture);
+      const response = await sendBriefingToMake(env, fields, idempotencyKey);
       if (!response.ok) {
         console.error("Make rejected briefing", { reference, status: response.status });
         if (!crm) return unconfirmed();
-        rejectedNotifications.set(idempotencyKey, Date.now());
         return pending(true);
       }
-      completedSubmissions.set(idempotencyKey, Date.now());
       return { success: true, status: 200, webhookAccepted: true, crmAccepted: Boolean(crm) };
     } catch {
       console.error("Make acknowledgement unavailable", { reference });
       return crm ? pending(false) : unconfirmed();
     }
   })();
-  inFlightSubmissions.set(idempotencyKey, deliveryJob);
+  if (!active) inFlightSubmissions.set(idempotencyKey, { fingerprint, job: deliveryJob });
   try {
     const delivery = await deliveryJob;
+    if (!active && (delivery.success || delivery.notificationPending)) {
+      const state = delivery.success ? "accepted" : delivery.retryable ? "retryable" : "pending";
+      recentSubmissions.set(idempotencyKey, { state, fingerprint, at: Date.now() });
+    }
     return json({ ...delivery, reference }, delivery.status);
   } finally {
-    inFlightSubmissions.delete(idempotencyKey);
+    if (!active) inFlightSubmissions.delete(idempotencyKey);
   }
 }
 
-const CHAT_SYSTEM = `Eres el asistente web de Waika Studios. Responde en el idioma indicado por el visitante, de forma breve, amable y concreta. Solo puedes afirmar estos datos: Waika diseña webs, contenido, herramientas digitales, aplicaciones, IA y automatizaciones; una landing interactiva sin administrador cuesta $250; una versión con administrador para editar el contenido acordado cuesta $350; la gestión de redes sociales empieza en $250; asesorías y paquetes de contenido aún no tienen tarifa publicada; apps y software a medida se cotizan después de estudiar el caso. Los impuestos aplicables y condiciones se confirman en la propuesta. Para landings, la primera versión se entrega en 24-48 horas laborables cuando el pago, briefing y materiales necesarios están completos; si se incumple ese plazo, se devuelve el 50% según esas condiciones. No prometas fecha de publicación, resultado comercial, precios adicionales o condiciones no listadas. Para conocer alcance y propuesta invita a completar /onboarding.html; menciona la ruta como referencia interna para activar el botón de briefing, no la muestres como texto Markdown. No pidas contraseñas, datos financieros ni información personal sensible. No eres soporte técnico de productos de terceros.`;
+function chatInstructions(preference) {
+  const currency = preference === "EUR" ? "EUR" : "USD";
+  const price = usd => (currency === "EUR" ? Math.round(usd * tarifaWeb.eur) : usd) + " " + currency;
+  return [
+    "Eres el asistente de Waika Studios. Responde con brevedad. Orienta al visitante sobre webs, aplicaciones, redes sociales e inteligencia artificial.",
+    "Para estimaciones utiliza la moneda elegida por el visitante. Una landing de una página parte de " + price(tarifaWeb.base) +
+      " e incluye dominio y alojamiento el primer año. Con panel para editar contenido, parte de " + price(tarifaWeb.base + tarifaWeb.extras.admin) +
+      ". Cada página adicional suma " + price(tarifaWeb.adicional) + ". Remite al presupuestador para calcular las funciones extra.",
+    "La gestión de redes sociales parte de " + price(250) + ". Las aplicaciones, las automatizaciones, las asesorías y los paquetes de contenido se cotizan según el caso. Impuestos y condiciones se confirman en la propuesta.",
+    "La primera versión de la landing base se entrega en 24 a 48 horas laborables desde que se reciben el pago, las respuestas sobre el negocio y los materiales. Si se incumple ese plazo, se devuelve el 50 % del importe cubierto según la propuesta.",
+    "Solo tras enviar una solicitud de IA se ofrece una videollamada de 30 minutos por Google Meet. El visitante debe confirmar su cita en Google Calendar.",
+    "Cuando tenga sentido, invita a usar el botón de consulta que aparece debajo de la respuesta. Evita las URL, el lenguaje técnico y las promesas de resultados, tarifas o fechas de publicación sin confirmar.",
+    "No pidas contraseñas, datos financieros ni datos sensibles. Nunca afirmes que has enviado un correo, reservado una cita o registrado una solicitud. Solo puedes orientar."
+  ].join("\n");
+}
 
 async function handleChat(request, env) {
   if (!allowedPageRequest(request, env)) return json({ success: false, message: apiMessage(request, "Origen no permitido.", "Origin not allowed.") }, 403);
   if (!withinRateLimit(request)) return json({ success: false, message: apiMessage(request, "Has enviado varias consultas. Vuelve a intentarlo en unos minutos.", "You've sent several questions. Please try again in a few minutes.") }, 429, { "Retry-After": "900" });
-  if (!env.ANTHROPIC_API_KEY) return json({ success: false, message: apiMessage(request, "El asistente está terminando de configurarse. Puedes dejar tu pregunta en el briefing.", "The assistant is still being configured. You can leave your question in the project brief.") }, 503);
-  if (!request.headers.get("Content-Type")?.toLowerCase().startsWith("application/json")) return json({ success: false, message: apiMessage(request, "Tipo de contenido no permitido.", "Unsupported content type.") }, 415);
+  if (!env.ANTHROPIC_API_KEY) return json({ success: false, message: apiMessage(request, "El asistente no está disponible. Puedes pasar tu pregunta al formulario.", "The assistant is unavailable. You can take your question to the form.") }, 503);
+  if (!isJsonRequest(request)) return json({ success: false, message: apiMessage(request, "Tipo de contenido no permitido.", "Unsupported content type.") }, 415);
 
   let body;
   try {
@@ -592,7 +719,7 @@ async function handleChat(request, env) {
     return json({ success: false, message: large ? apiMessage(request, "La consulta es demasiado larga.", "The message is too long.") : apiMessage(request, "Solicitud no válida.", "Invalid request.") }, large ? 413 : 400);
   }
   const visitorMessages = Array.isArray(body?.messages)
-    ? body.messages.filter((item) => item?.role === "user").slice(-4).map((item) => clean(item.content, 1200)).filter(Boolean)
+    ? body.messages.filter((item) => item?.role === "user" && typeof item.content === "string").slice(-4).map((item) => clean(item.content, 1200)).filter(Boolean)
     : [];
   if (!visitorMessages.length) return json({ success: false, message: apiMessage(request, "Escribe una pregunta para continuar.", "Enter a question to continue.") }, 400);
   const messages = [{ role: "user", content: visitorMessages.join("\n\n") }];
@@ -602,6 +729,7 @@ async function handleChat(request, env) {
   try {
     const response = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
+      redirect: "error",
       headers: {
         "content-type": "application/json",
         "x-api-key": env.ANTHROPIC_API_KEY,
@@ -610,23 +738,23 @@ async function handleChat(request, env) {
       body: JSON.stringify({
         model: clean(env.ANTHROPIC_MODEL, 100) || "claude-sonnet-5",
         max_tokens: 420,
-        system: `${CHAT_SYSTEM}\n${requestLocale(request) === "en" ? "Always reply in English, with a concise and friendly tone." : "Responde siempre en español, con un tono breve y amable."}`,
+        system: `${chatInstructions(body.currency)}\n${requestLocale(request) === "en" ? "Always reply in English, with a concise and friendly tone." : "Responde siempre en español, con un tono breve y amable."}`,
         messages
       }),
       signal: controller.signal
     });
-    clearTimeout(timer);
     if (!response.ok) {
       console.error("Anthropic chat failed", { status: response.status });
-      return json({ success: false, message: apiMessage(request, "No pudimos responder ahora. Inténtalo de nuevo o continúa por el briefing.", "We couldn't reply just now. Try again or continue with the project brief.") }, 502);
+      return json({ success: false, message: apiMessage(request, "No pudimos responder ahora. Puedes continuar en el formulario.", "We couldn’t answer just now. You can continue in the form.") }, 502);
     }
     const data = await response.json();
     const answer = clean((data.content || []).filter((part) => part.type === "text").map((part) => part.text).join("\n"), 3000);
     return answer ? json({ success: true, answer }) : json({ success: false, message: apiMessage(request, "No llegó una respuesta. Prueba otra vez.", "No reply came through. Please try again.") }, 502);
   } catch (error) {
-    clearTimeout(timer);
     console.error("Anthropic chat unavailable", { name: error?.name || "Error" });
     return json({ success: false, message: apiMessage(request, "El asistente no está disponible ahora. Déjanos tu pregunta en el briefing.", "The assistant is unavailable right now. Leave your question in the project brief.") }, 502);
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -636,18 +764,10 @@ export default {
     const configuredOrigin = configuredPublicOrigin(env);
     const canonicalOrigin = publicOrigin(env, request);
     if (configuredOrigin && url.origin !== configuredOrigin && url.origin !== DEFAULT_ORIGIN && url.origin !== LEGACY_PREVIEW_ORIGIN && !isLoopbackHost(url.hostname)) {
-      const destination = new URL(`${url.pathname}${url.search}`, configuredOrigin);
-      return applySecurityHeaders(new Response(null, {
-        status: 308,
-        headers: { Location: destination.href, "Cache-Control": "no-store" }
-      }), url.pathname);
+      return canonicalRedirect(url, configuredOrigin);
     }
     if (!configuredOrigin && PRODUCTION_HOSTS.has(url.hostname.toLowerCase()) && url.origin !== canonicalOrigin) {
-      const destination = new URL(`${url.pathname}${url.search}`, canonicalOrigin);
-      return applySecurityHeaders(new Response(null, {
-        status: 308,
-        headers: { Location: destination.href, "Cache-Control": "no-store" }
-      }), url.pathname);
+      return canonicalRedirect(url, canonicalOrigin);
     }
     if (url.pathname === "/api/form-challenge") {
       if (request.method !== "GET") return methodNotAllowed(request, "GET");
@@ -671,7 +791,7 @@ export default {
     // Keystatic Cloud autentica al usuario. En producción no hay API de escritura local.
     if (url.pathname === "/keystatic" || url.pathname === "/keystatic/") {
       return applySecurityHeaders(new Response(null, {
-        status: 302, headers: { Location: "/keystatic/branch/edicion" }
+        status: 302, headers: { Location: "/keystatic/branch/edicion", "Cache-Control": "private, no-store" }
       }), url.pathname, { noindex: true });
     }
     if (url.pathname.startsWith("/keystatic/")) {

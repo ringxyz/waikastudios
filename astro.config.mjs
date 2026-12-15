@@ -7,6 +7,7 @@ import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
 import keystatic from '@keystatic/astro';
 import sirv from 'sirv';
+import { transform } from 'lightningcss';
 import { generarEstilosWeb } from './src/styles/estilos-web.mjs';
 import { compilarEditor } from './scripts/compilar-editor.mjs';
 import { editarPagina, leerContenido, leerTextos, scriptConTextos } from './src/contenido/sitio.mjs';
@@ -44,7 +45,8 @@ const existingSite = {
       });
       await cp(templates, fileURLToPath(dir), { recursive: true });
       await compilarEditor(fileURLToPath(dir));
-      const [css, content] = await Promise.all([publicStyles(), leerContenido()]);
+      const [sourceCss, content] = await Promise.all([publicStyles(), leerContenido()]);
+      const css = transform({ filename: 'styles.css', code: Buffer.from(sourceCss), minify: true }).code.toString();
       const script = await scriptConTextos(content.textos);
       await Promise.all([writeFile(new URL('styles.css', dir), css), writeFile(new URL('site-ui.js', dir), script)]);
       // The public server caches these assets. A new URL picks up an edit on the next visit.
@@ -52,11 +54,13 @@ const existingSite = {
       const versionScript = versionDe(script);
       const versionApp = versionDe(await readFile(new URL('app.js', dir)));
       const versionForm = versionDe(await readFile(new URL('onboarding.js', dir)));
+      const versionQuote = versionDe(await readFile(new URL('quote.js', dir)));
       const htmlFiles = (await readdir(dir)).filter(name => name.endsWith('.html'));
       await Promise.all(htmlFiles.map(async name => {
         const page = new URL(name, dir);
         const html = await editarPagina(await readFile(page, 'utf8'), name, content);
         await writeFile(page, html.replaceAll('src="/onboarding.js"', `src="/onboarding.js?v=${versionForm}"`)
+          .replaceAll('src="/quote.js"', `src="/quote.js?v=${versionQuote}"`)
           .replaceAll('src="/app.js"', `src="/app.js?v=${versionApp}"`)
           .replaceAll('href="/styles.css"', `href="/styles.css?v=${versionCss}"`)
           .replaceAll('src="/site-ui.js"', `src="/site-ui.js?v=${versionScript}"`));

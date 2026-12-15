@@ -29,8 +29,8 @@
       "en": "Start a project"
     },
     "cta_start": {
-      "es": "Empezar proyecto",
-      "en": "Start a project"
+      "es": "Contar mi idea",
+      "en": "Share my idea"
     },
     "nav_main": {
       "es": "Navegación principal",
@@ -39,6 +39,14 @@
     "nav_mobile": {
       "es": "Navegación móvil",
       "en": "Mobile navigation"
+    },
+    "cta_ask": {
+      "es": "Hacer una consulta",
+      "en": "Ask a question"
+    },
+    "cta_byEmail": {
+      "es": "Escribir por correo",
+      "en": "Email us"
     }
   },
   "pie": {
@@ -119,8 +127,8 @@
       "en": "Close assistant"
     },
     "chat_intro": {
-      "es": "Puedo orientarte sobre servicios, precios y cómo empezar. Si tu proyecto es específico, prepara el briefing.",
-      "en": "I can help with services, pricing and how to get started. For a project-specific proposal, start the briefing."
+      "es": "¿Qué te gustaría hacer? Puedo orientarte sobre servicios y precios. Evita compartir datos sensibles.",
+      "en": "What do you have in mind? I can help with services and pricing. Please keep sensitive details private."
     },
     "chat_placeholder": {
       "es": "Escribe tu pregunta…",
@@ -135,12 +143,12 @@
       "en": "Thinking…"
     },
     "chat_error": {
-      "es": "Ahora no puedo responder. Puedes continuar por el briefing.",
-      "en": "I can't reply right now. You can continue through the project briefing."
+      "es": "Ahora no puedo responder. Puedes dejar tu pregunta al equipo.",
+      "en": "I can’t reply right now. You can send your question to the team."
     },
     "chat_briefingAction": {
-      "es": "Completar el briefing ↗",
-      "en": "Complete the project brief ↗"
+      "es": "Pasar mi pregunta al formulario ↗",
+      "en": "Take my question to the form ↗"
     }
   },
   "consentimiento": {

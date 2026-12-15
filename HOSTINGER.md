@@ -2,6 +2,16 @@
 
 Este repositorio está preparado para importarse como aplicación Node.js.
 
+## Probar la captación en local
+
+En la raíz de la web, con Node 22 o 24 y las dependencias instaladas, ejecuta `npm run build`, `npm test` y `npm run vista`. Abre [la vista previa](http://127.0.0.1:39573/). Se sirve solo en este equipo. Para detenerla usa Ctrl+C en esa terminal.
+
+El formulario muestra un aviso de prueba. Emplea datos ficticios como `prueba@example.invalid`. El servidor de prueba simula el registro del CRM y los dos mensajes de Make en memoria. El chat permite pasar la última pregunta al formulario sin consultar a un proveedor externo. El enlace a Google Calendar después de una solicitud de IA, los enlaces externos y el acceso a Keystatic Cloud sí son reales.
+
+Para comprobar la consulta breve o la detallada, elige web, aplicaciones, redes o IA y conserva la referencia al final. Para probar el cálculo en euros, elige dos páginas con contenido editable y comprueba el importe en la calculadora y en la solicitud. La tarifa que comparten la web y el servidor se mantiene en `worker/precios.js`. Ejecuta `npm run build` después de editarla.
+
+Para comparar el tamaño inicial estimado de seis páginas, ejecuta `npm run medir` en la versión compilada y `npm run medir -- d5b3cda` para la versión local anterior. El cálculo incluye la fuente Satoshi preparada localmente y excluye las imágenes de carga diferida. Mide bytes, sin simular la conexión de un visitante.
+
 ## Acceder al editor
 
 En las páginas con el pie completo, el extremo derecho de la fila de enlaces contiene un acceso transparente a `/keystatic`. También se puede recorrer con el teclado. Solo el editor se carga con los permisos de conexión de Keystatic Cloud. El acceso a los archivos depende de la cuenta autorizada en el equipo de Waika.
@@ -42,11 +52,13 @@ No subas `.env` ni claves reales. `.env.example` solo documenta los nombres nece
 
 Tras cada despliegue revisa los accesos del CRM a `POST /api/intake/lead` y los registros de ejecución de la web. Un alta nueva devuelve 201 y un reintento de la misma oportunidad devuelve 200. Las incidencias usan referencias WK sin datos de contacto. Si la web responde 202, conserva el borrador. Reintenta el aviso solo si figura como rechazado. Si se perdió la respuesta o se reinició el servidor, comprueba Make y el buzón antes de reprocesar. El CRM solo recibe datos de contacto y clasificación, así que las respuestas completas dependen de la entrega a Make.
 
-## Cierre SEO antes del lanzamiento
+En caso de 409, conserva la referencia y comprueba la solicitud original antes de repetir el envío. El servidor compara las respuestas normalizadas durante la entrega y conserva una firma en memoria hasta 48 horas tras el registro. Si el mismo identificador llega con datos distintos, la web avisa de que la corrección no se ha enviado. El CRM comprueba por su parte nombre, correo, proyecto y servicio.
 
-El dominio definitivo aún no está configurado. `PUBLIC_SITE_ORIGIN` debe ser el origen HTTPS elegido, sin ruta, consulta ni fragmento (por ejemplo, `https://www.tudominio.com`). El servidor usa ese valor para canonicals, Open Graph, JSON-LD, `robots.txt` y `sitemap.xml`; también redirige los otros hosts HTTPS a esa variante. Mientras el origen canónico no esté configurado, la vista previa y cualquier host no coincidente se sirven con `X-Robots-Tag: noindex` para evitar que compitan con el sitio final.
+## Comprobaciones de indexación
 
-Una vez asignado el dominio y comprobado el SSL:
+El dominio público es [waikastudios.com](https://waikastudios.com/). `PUBLIC_SITE_ORIGIN` debe contener el origen HTTPS, sin ruta, consulta ni fragmento. El servidor adapta los enlaces canónicos, Open Graph, JSON-LD, `robots.txt` y `sitemap.xml` al origen configurado. La prueba en el equipo usa su propia dirección local.
+
+Después de publicar una versión, revisa los siguientes puntos.
 
 1. Verificar desde fuera del hosting que HTTP pasa a HTTPS y que `www`/sin `www` redirigen a la variante elegida.
 2. Comprobar en la URL pública `/robots.txt`, `/sitemap.xml`, canonicals, `X-Robots-Tag`, el 404 y la imagen social. El sitemap debe listar solo inicio, presupuesto, proyectos y preguntas.
@@ -56,7 +68,7 @@ Una vez asignado el dominio y comprobado el SSL:
 6. Medir la portada y las páginas principales con PageSpeed Insights en móvil y escritorio. Revisar Core Web Vitals en Search Console cuando haya datos de usuarios; una prueba de laboratorio no garantiza métricas de campo.
 7. Volver a revisar cobertura/indexación y errores después del rastreo. Enviar un sitemap o pedir indexación no garantiza que un buscador indexe una página.
 
-El alta en Search Console/Bing y la verificación pública quedan pendientes hasta conocer el dominio definitivo y tener acceso a su DNS/cuentas. La autoridad del dominio tampoco se obtiene por una configuración técnica ni puede garantizarse: dependerá de contenido útil, reputación y enlaces legítimos a lo largo del tiempo.
+Comprueba primero si las cuentas ya tienen propiedades verificadas para el dominio. El estado de Search Console y Bing se consulta en cada servicio.
 
 ## Bloqueos de producción que no debe ocultar el lanzamiento
 
@@ -64,6 +76,6 @@ El alta en Search Console/Bing y la verificación pública quedan pendientes has
 - **Make:** el Worker envía clave de idempotencia, pero el escenario debe verificar una firma/timestamp y deduplicar en almacenamiento persistente. Una URL privada del webhook por sí sola no sustituye esa validación.
 - **Privacidad/legal:** confirmar responsable legal y domicilio, proveedores/subencargados, transferencias y plazo de conservación del briefing; pedir revisión legal de los textos finales.
 - **Contenido SEO:** confirmar los datos de organización y activar el dominio canónico antes de indexar. La web en inglés comparte actualmente las mismas URLs y no constituye una versión SEO inglesa independiente.
-- **Muestras de aplicaciones:** `/aplicaciones` conserva marcadores de captura pendiente, por eso no está en el sitemap ni se indexa. Sustituirlos por capturas reales y revisadas para ocultar datos personales antes de habilitar su indexación.
+- **Aplicaciones** mantiene la exclusión del sitemap y la indicación `noindex`. Cuando falta una captura, se muestra la información de la herramienta sin una imagen vacía. Revisa las pantallas y los enlaces públicos antes de cambiar esa decisión.
 - La web sirve Satoshi desde su propio dominio. Astro y npm start preparan los WOFF2 y su licencia desde [Fontshare](https://www.fontshare.com/fonts/satoshi) al iniciar una copia nueva. Para trabajar sin red se puede definir SATOSHI_ZIP con la ruta al paquete oficial. La carpeta dist/fonts/satoshi se incluye en el paquete de alojamiento y queda fuera de Git.
 - **Verificación real:** esta lista describe preparación del repo; no prueba la respuesta del dominio, las cabeceras que entregue el CDN ni la propiedad en Search Console.
