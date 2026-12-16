@@ -215,9 +215,138 @@ if (!browserSources.get("onboarding.js").includes("function createSubmissionId()
 if (!onboardingPage.includes('id="briefing-quote"') || !browserSources.get("onboarding.js").includes("renderQuoteSelection()")) {
   errors.push("onboarding: quote-builder estimate must be visible and recalculated when the briefing opens");
 }
+
+const stylesSource = await readFile(join(publicRoot, "styles.css"), "utf8");
+const stylesNoComments = stylesSource.replace(/\/\*[\s\S]*?\*\//g, "");
+const normalizeSelector = (selector) =>
+  selector
+    .trim()
+    .replace(/\s+/g, " ")
+    .replace(/\[([^=\]]+)="([a-zA-Z0-9_-]+)"\]/g, "[$1=$2]");
+const cssSelectors = new Set();
+const hasSelector = (selector) => cssSelectors.has(normalizeSelector(selector));
+const extractSelectors = (css) => {
+  let depth = 0;
+  let buffer = "";
+  let inAtRule = false;
+  for (let i = 0; i < css.length; i += 1) {
+    const ch = css[i];
+    if (ch === "{") {
+      const prelude = buffer.trim().replace(/\s+/g, " ");
+      buffer = "";
+      if (prelude.startsWith("@")) {
+        inAtRule = true;
+      } else if (!inAtRule || depth >= 1) {
+        for (const selector of prelude.split(",")) {
+          const normalized = normalizeSelector(selector);
+          if (normalized) cssSelectors.add(normalized);
+        }
+      }
+      depth += 1;
+    } else if (ch === "}") {
+      depth = Math.max(0, depth - 1);
+      if (depth === 0) inAtRule = false;
+      buffer = "";
+    } else if (ch === ";" && !buffer.includes("{")) {
+      buffer = "";
+    } else {
+      buffer += ch;
+    }
+  }
+};
+extractSelectors(stylesNoComments);
+
+const requiredStateTokens = [
+  "--state-hover-lift",
+  "--state-active-scale",
+  "--state-disabled-opacity",
+  "--state-duration",
+  "--state-light-surface-hover",
+  "--state-dark-surface-hover"
+];
+for (const token of requiredStateTokens) {
+  if (!new RegExp(`${token}\\s*:`).test(stylesNoComments)) {
+    errors.push(`styles.css: missing interactive state token ${token}`);
+  }
+}
+
+const requiredInteractiveNonButtons = [
+  ".site-header nav a",
+  ".header-cta",
+  ".header-quiet-link",
+  ".cta-button",
+  ".hero-work-link",
+  ".portfolio-all-link a",
+  ".faq-list summary",
+  ".guarantee-cta",
+  ".footer-links a",
+  ".onboarding-footer a",
+  ".chat-message__action",
+  ".google-rating",
+  ".testimonials-link",
+  ".home-faq-item summary",
+  ".method-compact a",
+  ".footer-instagram",
+  ".mobile-nav a"
+];
+for (const selector of requiredInteractiveNonButtons) {
+  if (!hasSelector(`${selector}:hover`)) {
+    errors.push(`styles.css: missing :hover rule for ${selector}`);
+  }
+  if (!hasSelector(`${selector}:active`)) {
+    errors.push(`styles.css: missing :active rule for ${selector}`);
+  }
+}
+
+const requiredInteractiveButtons = [
+  ".site-header .menu-toggle",
+  ".ticker-motion-toggle",
+  ".coverflow-buttons button",
+  ".project-form button",
+  ".button-secondary",
+  ".button-primary",
+  ".footer-links button",
+  ".onboarding-footer button",
+  ".clear-draft",
+  ".cookie-page-action button",
+  ".site-dock button",
+  ".review-motion-toggle",
+  ".chat-head button",
+  ".chat-form button",
+  ".cookie-actions button",
+  ".cookie-dialog button",
+  ".cookie-dialog-actions button[type=\"button\"]"
+];
+for (const selector of requiredInteractiveButtons) {
+  if (hasSelector(`${selector}:hover`)) {
+    errors.push(`styles.css: unguarded :hover rule on button ${selector} (must use :hover:not(:disabled))`);
+  }
+  if (!hasSelector(`${selector}:hover:not(:disabled)`)) {
+    errors.push(`styles.css: missing :hover:not(:disabled) rule for ${selector}`);
+  }
+  if (!hasSelector(`${selector}:active:not(:disabled)`)) {
+    errors.push(`styles.css: missing :active:not(:disabled) rule for ${selector}`);
+  }
+  if (!hasSelector(`${selector}:disabled`)) {
+    errors.push(`styles.css: missing :disabled rule for ${selector}`);
+  }
+}
+if (hasSelector(".cookie-actions [data-cookie-settings]:hover")) {
+  errors.push("styles.css: unguarded :hover rule on .cookie-actions [data-cookie-settings] (must use :hover:not(:disabled))");
+}
+if (!hasSelector(".cookie-actions [data-cookie-settings]:hover:not(:disabled)")) {
+  errors.push("styles.css: missing :hover:not(:disabled) rule for .cookie-actions [data-cookie-settings]");
+}
+if (!hasSelector(".cookie-actions [data-cookie-settings]:active:not(:disabled)")) {
+  errors.push("styles.css: missing :active:not(:disabled) rule for .cookie-actions [data-cookie-settings]");
+}
+if (!hasSelector(".cookie-setting input:disabled")) {
+  errors.push("styles.css: missing :disabled rule for .cookie-setting input");
+}
+
 if (errors.length) {
   console.error(errors.map((error) => `- ${error}`).join("\n"));
   process.exitCode = 1;
 } else {
-  console.log(`Site verification passed: ${pages.length} pages, local references, translation keys, canonical metadata and launch indexing.`);
+  console.log(`Site verification passed: ${pages.length} pages, local references, translation keys, canonical metadata, launch indexing and interactive CSS states.`);
 }
