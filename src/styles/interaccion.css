@@ -150,6 +150,13 @@ a.cta-button::after, a.header-cta::after {
   font-size: 1.025rem;
   line-height: 1.65;
 }
+.faq-siguiente {
+  display: inline-flex; align-items: center; gap: .55rem;
+  margin: -.85rem clamp(1rem, 2vw, 1.55rem) .75rem; min-height: 44px;
+  color: var(--secundario-en-claro); font-weight: 700;
+}
+.faq-siguiente span:first-child { text-decoration: underline; text-underline-offset: .25em; }
+.faq-siguiente:is(:hover, :focus-visible) { color: var(--ink); }
 @media (hover:hover) {
   :is(.faq-list,.home-faq-list) details:hover { border-color: var(--acid-deep); }
 }
@@ -247,4 +254,96 @@ body:not(.chat-open) .site-dock.is-obstructing:not(:focus-within) { visibility: 
 }
 @media (prefers-reduced-motion: reduce) {
   .briefing-step.is-active { animation: none; }
+}
+
+/* La solicitud deja las dos formas de contacto a la vista. */
+.briefing-intro h1 em { font-style: normal; color: var(--secundario-en-claro); }
+.briefing-aside a { font-size: .98rem; letter-spacing: normal; text-transform: none; text-decoration: underline; text-underline-offset: .25em; width: fit-content; }
+.briefing-intro .site-dock { margin-top: 1.25rem; }
+.onboarding-page .briefing-shell { padding-top: clamp(2rem,4vw,4rem); min-height: calc(100svh - 8rem); }
+.briefing-form { scroll-margin-block: 1rem; color-scheme: dark; }
+.briefing-form .briefing-service {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: .45rem 1rem; margin-bottom: .7rem; flex-wrap: wrap;
+}
+.briefing-service strong { font-size: 1.1rem; }
+.briefing-example:not([hidden]) {
+  display: flex; justify-content: space-between; align-items: center; gap: .75rem;
+  margin-bottom: 1.5rem; border-inline-start: 2px solid var(--principal-en-oscuro); padding-inline-start: 1rem;
+}
+.briefing-example span { display: block; color: rgb(255 255 255 / .75); font-size: .9rem; }
+.briefing-example strong { overflow-wrap: anywhere; }
+.briefing-service button, .brief-link, .briefing-example button {
+  display: inline-flex; align-items: center; min-height: 44px;
+  font-size: .94rem; font-weight: 500; border: 0; padding: 0; cursor: pointer;
+  background: transparent; color: var(--paper); text-decoration: underline; text-underline-offset: .26em;
+}
+.brief-link { margin-top: .75rem; }
+.briefing-service button:hover, .brief-link:hover, .briefing-example button:hover { color: var(--principal-en-oscuro); }
+.onboarding-page .briefing-progress { margin-bottom: 1.6rem; }
+.briefing-step.is-active { animation-duration: .2s; margin-inline: 0; }
+.briefing-step label:not(.choice):not(.consent):not(.service-option) {
+  font-size: .96rem; font-weight: 600; text-transform: none; letter-spacing: normal; line-height: 1.4;
+  color: var(--paper);
+}
+.briefing-step :is(input,textarea)::placeholder { color: rgb(255 255 255 / .66); }
+.briefing-step textarea { min-height: 5.5rem; }
+.briefing-step .step-help { margin-bottom: .4rem; }
+.briefing-step[data-route="start"] .step-help { margin-bottom: .35rem; }
+.briefing-step label.service-option:not(.choice):not(.consent) { padding: .8rem 1rem; }
+.briefing-step label.service-option:has(input:checked) { background: color-mix(in srgb,var(--acid) 10%,var(--ink)); }
+.briefing-form :is(button,a,input[type="checkbox"]):focus-visible {
+  outline: 2px solid var(--principal-en-oscuro); outline-offset: 4px;
+}
+.onboarding-page .briefing-actions { margin-top: 1.35rem; gap: .8rem; align-items: center; }
+.onboarding-page .briefing-actions button { min-width: 0; line-height: 1.35; text-align: center; }
+.briefing-actions .button-primary { flex: 1 1 auto; }
+.briefing-actions #detail-button { order: 2; border-color: rgb(255 255 255 / .45); }
+.briefing-form .form-status:empty { display: none; }
+.briefing-form .briefing-save { margin-block: 1rem 0; color: rgb(255 255 255 / .75); line-height: 1.45; }
+.briefing-form .field-error { margin: -.65rem 0 0; color: #ffbaaa; font-size: .95rem; line-height: 1.45; }
+.briefing-form .briefing-step :is(input,textarea)[aria-invalid="true"] { border-color: #ffbaaa; }
+.briefing-form .briefing-step label:has([aria-invalid="true"]) { border-color: #ffbaaa; }
+.briefing-form .briefing-step label.choice:has(input:focus-visible) { outline: 2px solid var(--paper); outline-offset: 3px; }
+.draft-dialog {
+  width: min(28rem, calc(100% - 2rem)); margin: auto; padding: clamp(1.25rem,4vw,2rem);
+  border-radius: var(--radius-surface); border: 0; color: var(--ink); background: var(--paper);
+}
+.draft-dialog::backdrop { background: rgb(16 17 15 / .6); }
+.draft-dialog h2 { font-size: 1.75rem; margin: 0 0 1rem; }
+.draft-dialog p { line-height: 1.5; margin-bottom: 1.5rem; }
+.draft-dialog button { min-height: 46px; width: 100%; padding: .6rem 1rem; color: var(--paper); background: var(--ink); font-weight: 700; border: 0; border-radius: var(--radius-pill); cursor: pointer; }
+.draft-dialog button[value="discard"] { background: transparent; color: var(--ink); text-decoration: underline; margin-top: .45rem; }
+@media (max-width: 900px) {
+  .onboarding-page .briefing-shell { display: block; padding-block: 1.4rem 2rem; }
+  .onboarding-page .briefing-intro { margin-bottom: 1rem; }
+  .onboarding-page .briefing-intro h1 { font-size: calc(clamp(1.9rem,7.8vw,2.6rem) * var(--escala-h1)); margin: 0 0 .45rem; max-width: none; }
+  .briefing-intro br { display: none; }
+  .briefing-intro h1 em::before { content: " "; }
+  .briefing-intro > p:not(.eyebrow) { font-size: .98rem; line-height: 1.45; margin: 0; }
+  .onboarding-page .briefing-aside { display: none; }
+  .onboarding-page .briefing-intro .site-dock { margin: .7rem 0 0; }
+  .onboarding-page .briefing-form { padding: 1.25rem 1rem; }
+  .briefing-step label.service-option:not(.choice):not(.consent) { gap: .65rem; padding: .65rem .75rem; grid-template-columns: 1.3rem minmax(0,1fr) 1.15rem; }
+  .briefing-step[data-route="start"] { gap: .55rem; }
+  .service-option strong { font-size: 1rem; }
+  .service-option small { font-size: .875rem; line-height: 1.3; }
+  .onboarding-page .briefing-step legend { font-size: 1.65rem; }
+  .onboarding-page .briefing-actions { flex-wrap: wrap; gap: .65rem; margin-top: 1rem; }
+  .onboarding-page .briefing-actions button { font-size: .94rem; padding: .7rem .8rem; }
+  .briefing-service strong { font-size: 1rem; }
+  .briefing-service button { font-size: .875rem; }
+}
+@media (max-width: 550px) {
+  .briefing-form:has([data-route="start"].is-active) .briefing-actions { display: grid; grid-template-columns: minmax(0,1fr); }
+  .onboarding-page .briefing-actions button { min-height: 47px; }
+  .onboarding-page .briefing-form .briefing-service { margin: -.5rem 0 .3rem; }
+  .onboarding-page .briefing-shell:has(.briefing-service:not([hidden])) .briefing-intro > :is(h1,p) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .onboarding-page .briefing-shell:has(.briefing-service:not([hidden])) .briefing-intro .site-dock { margin: 0; }
+}
+@media (max-width: 380px) {
+  .onboarding-page .briefing-shell { padding-inline: .75rem; }
+  .onboarding-page .briefing-step .choice-grid { grid-template-columns: 1fr; }
+  .onboarding-page .briefing-step .choice { min-height: 48px; }
+  .onboarding-page .briefing-actions button { padding-inline: .65rem; }
 }
