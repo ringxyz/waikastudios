@@ -48,9 +48,10 @@
   function update() {
     const pageCount = Math.min(10, Math.max(1, Number(pageSlider.value) || 1));
     const chosen = addons.filter((input) => input.checked);
-    const extrasTotal = chosen.reduce((sum, input) => sum + Number(input.dataset.price || 0), 0);
-    const basePrice = 250;
-    const pagePrice = (pageCount - 1) * 75;
+    const prices = window.waikaPrices;
+    const extrasTotal = chosen.reduce((sum, input) => sum + prices.extras[input.value], 0);
+    const basePrice = prices.base;
+    const pagePrice = (pageCount - 1) * prices.adicional;
     const total = basePrice + pagePrice + extrasTotal;
     const wordedCount = pageCount === 1
       ? translate("quote.onePage")
@@ -69,7 +70,7 @@
         pagePrice
       ));
     }
-    chosen.forEach((input) => rows.push(line(translate(addonKeys[input.value]), Number(input.dataset.price))));
+    chosen.forEach((input) => rows.push(line(translate(addonKeys[input.value]), prices.extras[input.value])));
     breakdown.replaceChildren(...rows);
 
     const hasGuarantee = pageCount === 1;
@@ -77,8 +78,7 @@
     notEligible.hidden = hasGuarantee;
     cta.href = `/onboarding.html?quote=${encodeURIComponent(JSON.stringify({
       pages: pageCount,
-      addons: chosen.map((input) => input.value),
-      estimate: total
+      addons: chosen.map((input) => input.value)
     }))}`;
   }
 

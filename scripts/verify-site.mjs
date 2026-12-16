@@ -26,11 +26,21 @@ const exists = async (path) => access(path, constants.F_OK).then(() => true, () 
 const files = new Map();
 for (const page of pages) files.set(page, await readFile(join(publicRoot, page), "utf8"));
 const uiSource = await readFile(join(publicRoot, "site-ui.js"), "utf8");
-const copyKeys = new Set([...uiSource.matchAll(/"([^"]+)":\s*\{/g)].map((match) => match[1]));
+if (!/data-back-top aria-label="[^"]+"><svg[^>]*>.*?<\/svg><\/button>/.test(uiSource) || uiSource.includes("dock.topShort")) {
+  errors.push("La flecha de retorno debe tener nombre accesible y ningún texto visible.");
+}
+const panel = await readFile(join(publicRoot, "keystatic/index.html"), "utf8");
+if (!uiSource.includes('editor.href = "/keystatic"') || !panel.includes("noindex") ||
+    !panel.includes('/keystatic/panel.js?v=') || !(await exists(join(publicRoot, "keystatic/panel.js")))) {
+  errors.push("Verifica el acceso a Keystatic y la compilación del editor.");
+}
+const commonKeys = [...uiSource.matchAll(/"([^"]+)":\s*\{/g)].map((match) => match[1]);
 
 for (const page of pages) {
   const html = files.get(page);
   const fail = (message) => errors.push(`${page}: ${message}`);
+  const copy = html.match(/<script id="waika-textos" type="application\/json">([\s\S]*?)<\/script>/)?.[1];
+  const copyKeys = new Set([...commonKeys, ...Object.keys(JSON.parse(copy || '{}'))]);
   for (const el of elementos(parse(html))) {
     if (el.tagName === "link" && atributo(el, "rel")?.toLowerCase().split(/\s+/).includes("manifest")) {
       fail("the public website must not link an installable app manifest");
@@ -196,8 +206,11 @@ if (headings.length !== 1 || [...elementos(headings[0])].some(el => tieneClase(e
   errors.push("index.html: the primary heading must be unique and static");
 }
 if (!/id="back-button"[^>]*\bhidden\b/.test(onboardingPage)) errors.push("onboarding.html: back button should be hidden until the first step initializes");
-if (!browserSources.get("onboarding.js").includes("function createSubmissionId()") || !browserSources.get("onboarding.js").includes("lines.splice(markerIndex, 4)")) {
-  errors.push("onboarding.js: quote refresh must replace an earlier saved quote and tolerate browsers without randomUUID");
+if (!browserSources.get("onboarding.js").includes("function createSubmissionId()") ||
+    !browserSources.get("onboarding.js").includes("Presupuesto: quoteSelection") ||
+    !browserSources.get("onboarding.js").includes("quoteSelection = incoming.quote;") ||
+    browserSources.get("onboarding.js").includes("importQuoteSelection(")) {
+  errors.push("onboarding.js: send one structured quote without overwriting answers and tolerate browsers without randomUUID");
 }
 if (!onboardingPage.includes('id="briefing-quote"') || !browserSources.get("onboarding.js").includes("renderQuoteSelection()")) {
   errors.push("onboarding: quote-builder estimate must be visible and recalculated when the briefing opens");
@@ -205,15 +218,30 @@ if (!onboardingPage.includes('id="briefing-quote"') || !browserSources.get("onbo
 
 const stylesSource = await readFile(join(publicRoot, "styles.css"), "utf8");
 const stripPreservingLines = (text) => text.replace(/[^\n]/g, " ");
+const rawColorPattern = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\s*\(/gi;
+for (const sourceCssPath of [
+  "src/plantillas/styles.css",
+  "src/styles/interaccion.css",
+  "src/styles/escaparate.css"
+]) {
+  const sourceCss = await readFile(sourceCssPath, "utf8");
+  const sourceNoComments = sourceCss.replace(/\/\*[\s\S]*?\*\//g, stripPreservingLines);
+  const sourceOutsideRoot = sourceNoComments.replace(/:root\s*\{[\s\S]*?\}/g, stripPreservingLines);
+  const sourceLines = sourceOutsideRoot.split("\n");
+  for (let index = 0; index < sourceLines.length; index += 1) {
+    const matches = [...sourceLines[index].matchAll(rawColorPattern)].map((match) => match[0]);
+    if (matches.length) {
+      errors.push(`${sourceCssPath}:${index + 1}: hardcoded color literal outside :root (${matches.join(", ")})`);
+    }
+  }
+}
 const stylesNoComments = stylesSource.replace(/\/\*[\s\S]*?\*\//g, stripPreservingLines);
 const stylesOutsideRoot = stylesNoComments.replace(/:root\s*\{[\s\S]*?\}/g, stripPreservingLines);
-const stylesLines = stylesOutsideRoot.split("\n");
-const rawColorPattern = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\s*\(/gi;
-for (let index = 0; index < stylesLines.length; index += 1) {
-  const matches = [...stylesLines[index].matchAll(rawColorPattern)].map((match) => match[0]);
-  if (matches.length) {
-    errors.push(`styles.css:${index + 1}: hardcoded color literal outside :root (${matches.join(", ")})`);
-  }
+const builtRawColors = [...stylesOutsideRoot.matchAll(rawColorPattern)]
+  .map((match) => match[0])
+  .filter((token) => token !== "#0000" && token !== "#000");
+if (builtRawColors.length) {
+  errors.push(`styles.css: hardcoded color literal outside :root (${builtRawColors.join(", ")})`);
 }
 
 const requiredRadii = [
