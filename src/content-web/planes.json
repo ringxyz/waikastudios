@@ -121,8 +121,12 @@
       "en": "Your website"
     },
     "quote_summaryCaption": {
-      "es": "Presupuesto orientativo · USD",
-      "en": "Indicative estimate · USD"
+      "es": "Presupuesto orientativo · {currency}",
+      "en": "Indicative estimate · {currency}"
+    },
+    "quote_currencyPolicy": {
+      "es": "Precios base en USD; estimación en EUR a 1 USD ≈ 0,92 EUR. El importe final y la divisa se confirman por escrito.",
+      "en": "Base prices in USD; EUR estimate at 1 USD ≈ 0.92 EUR. Final amount and currency are confirmed in writing."
     },
     "quote_guarantee": {
       "es": "La garantía del 50% corresponde a la landing base de $250 en 24-48 horas laborables, si se cumplen las condiciones. No cubre extras.",

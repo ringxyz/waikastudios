@@ -55,7 +55,7 @@ export async function scriptConTextos(textos) {
 const esComun = key => /^(nav|footer|dock|chat|cookie|cta|work)\./.test(key);
 const dinamicos = {
   'index.html': /^(marquee|headline|testimonials)\./,
-  'onboarding.html': /^(intake|brief|onboarding|quote\.brief\w*|quote\.addon)\b/,
+  'onboarding.html': /^(intake|brief|onboarding|quote\.(?:brief\w*|addon|currencyPolicy))\b/,
   'planes.html': /^(quote|pricing)\./,
   '404.html': /^notFound\./,
 };

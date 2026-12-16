@@ -208,8 +208,10 @@ if (headings.length !== 1 || [...elementos(headings[0])].some(el => tieneClase(e
 if (!/id="back-button"[^>]*\bhidden\b/.test(onboardingPage)) errors.push("onboarding.html: back button should be hidden until the first step initializes");
 if (!browserSources.get("onboarding.js").includes("function createSubmissionId()") ||
     !browserSources.get("onboarding.js").includes("Presupuesto: quoteSelection") ||
+    !browserSources.get("onboarding.js").includes("Presupuesto_resumen") ||
     !browserSources.get("onboarding.js").includes("quoteSelection = incoming.quote;") ||
-    browserSources.get("onboarding.js").includes("importQuoteSelection(")) {
+    browserSources.get("onboarding.js").includes("importQuoteSelection(") ||
+    browserSources.get("onboarding.js").includes("lines.splice(")) {
   errors.push("onboarding.js: send one structured quote without overwriting answers and tolerate browsers without randomUUID");
 }
 if (!onboardingPage.includes('id="briefing-quote"') || !browserSources.get("onboarding.js").includes("renderQuoteSelection()")) {

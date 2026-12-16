@@ -81,6 +81,7 @@ export const paginasDeTexto = {
       }],
       resumen: ['Resumen y condiciones del presupuesto', {
         'quote.summaryKicker': 'Línea sobre el resumen', 'quote.summaryTitle': 'Título del resumen', 'quote.summaryCaption': 'Texto junto al total',
+        'quote.currencyPolicy': 'Política de divisas',
         'quote.guarantee': 'Mensaje con garantía', 'quote.noGuarantee': 'Mensaje sin garantía de plazo', 'quote.continue': 'Botón para continuar al formulario',
         'quote.disclaimer': 'Aviso de estimación', 'quote.note': 'Nota del presupuesto',
       }],
@@ -242,7 +243,8 @@ export const paginasDeTexto = {
       presupuesto: ['Presupuesto que acompaña al formulario', {
         'quote.briefTitle': 'Título de la estimación', 'quote.briefPages': 'Etiqueta de páginas',
         'quote.briefExtras': 'Etiqueta de funciones', 'quote.briefNoExtras': 'Sin extras seleccionados', 'quote.briefEstimate': 'Etiqueta del total',
-        'quote.briefKicker': 'Línea sobre el resumen', 'quote.briefCaption': 'Nota de la estimación',
+        'quote.briefKicker': 'Línea sobre el resumen', 'quote.briefMeta': 'Nota de envío estructurado', 'quote.briefCurrency': 'Subtítulo de divisa',
+        'quote.briefCaption': 'Nota de la estimación', 'quote.briefEdit': 'Enlace para editar presupuesto', 'quote.briefRemove': 'Botón para quitar estimación',
       }],
     },
   },

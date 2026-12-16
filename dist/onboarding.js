@@ -90,10 +90,16 @@ const actions = document.querySelector(".briefing-actions");
 const saveNote = document.querySelector(".briefing-save");
 const clearDraftButton = document.querySelector("#clear-draft");
 const quoteCard = document.querySelector("#briefing-quote");
+const quoteKicker = document.querySelector("#briefing-quote-kicker");
 const quotePagesLabel = document.querySelector("#briefing-quote-pages");
 const quoteFeaturesLabel = document.querySelector("#briefing-quote-features");
+const quoteMetaLabel = document.querySelector("#briefing-quote-meta");
 const quoteTotalLabel = document.querySelector("#briefing-quote-total");
+const quoteCurrencyLabel = document.querySelector("#briefing-quote-currency");
 const quoteCaption = document.querySelector("#briefing-quote-caption");
+const quotePolicy = document.querySelector("#briefing-quote-policy");
+const quoteEditLink = document.querySelector("#briefing-quote-edit");
+const quoteRemoveButton = document.querySelector("#briefing-quote-remove");
 const storageKey = "waika-briefing-draft-v1";
 const deliveryEndpoint = "/api/briefing";
 const challengeEndpoint = "/api/form-challenge";
@@ -124,10 +130,59 @@ function t(key, spanish, english) {
   return text && text !== key ? text : (en() ? english : spanish) || "";
 }
 
+function activeCurrency() {
+  return window.waikaCurrency?.() === "EUR" ? "EUR" : "USD";
+}
+
+function normalizeCurrency(code) {
+  const upper = String(code || "").toUpperCase();
+  if (upper === "EUR" || upper === "USD") return upper;
+  return activeCurrency();
+}
+
+function quotePricing(currency = activeCurrency()) {
+  return window.waikaQuotePricing?.(currency) || {
+    base: 250,
+    extraPage: 75,
+    addons: quotePrices
+  };
+}
+
+function formatQuoteMoney(value, currency = activeCurrency()) {
+  const en = document.documentElement.lang === "en";
+  return window.waikaMoney?.(value, currency) || new Intl.NumberFormat(en ? "en-US" : "es-ES", {
+    style: "currency", currency, maximumFractionDigits: 0
+  }).format(value);
+}
+
 function normalizeQuoteSelection(selection) {
   const pages = Number(selection?.pages);
   if (!Number.isInteger(pages) || pages < 1 || pages > 10 || !Array.isArray(selection?.addons)) return null;
-  return { pages, addons: [...new Set(selection.addons)].filter((key) => typeof key === "string" && Object.hasOwn(quotePrices, key)) };
+  return {
+    pages,
+    addons: [...new Set(selection.addons)].filter((key) => typeof key === "string" && Object.hasOwn(quotePrices, key)),
+    currency: normalizeCurrency(selection?.currency)
+  };
+}
+
+function computeQuoteSnapshot(selection) {
+  if (!selection) return null;
+  const currency = sentCurrency || activeCurrency();
+  const pricing = quotePricing(currency);
+  const { pages, addons } = selection;
+  const estimate = pricing.base
+    + ((pages - 1) * pricing.extraPage)
+    + addons.reduce((sum, key) => sum + (Object.hasOwn(pricing.addons, key) ? pricing.addons[key] : quotePrices[key]), 0);
+  const featuresText = addons.length
+    ? addons.map((key) => t(quoteAddonNames[key], key, key)).join(", ")
+    : t("quote.briefNoExtras", "Sin extras seleccionados", "No extras selected");
+  const formattedEstimate = formatQuoteMoney(estimate, currency);
+  const summary = [
+    `${t("quote.briefPages", "Páginas", "Pages")}: ${pages}`,
+    `${t("quote.briefExtras", "Funciones", "Features")}: ${featuresText}`,
+    `${t("quote.briefEstimate", "Estimación orientativa", "Indicative estimate")}: ${formattedEstimate} (${currency})`
+  ].join(" | ");
+  return { pages, addons, currency, estimate, featuresText, formattedEstimate, summary };
 }
 
 function renderQuoteSelection() {
@@ -135,28 +190,53 @@ function renderQuoteSelection() {
   quoteCard.hidden = !quoteSelection || service() !== "web";
   if (!quoteSelection) return;
 
-  const en = document.documentElement.lang === "en";
-  const pages = quoteSelection.pages;
-  const addons = quoteSelection.addons;
-  const estimate = pricing.base + ((pages - 1) * pricing.adicional) + addons.reduce((sum, key) => sum + quotePrices[key], 0);
-  quotePagesLabel.textContent = `${t("quote.briefPages", "Páginas", "Pages")}: ${pages}`;
-  quoteFeaturesLabel.textContent = `${t("quote.briefExtras", "Funciones", "Features")}: ${addons.length
-    ? addons.map((key) => t(quoteAddonNames[key], key, key)).join(", ")
-    : t("quote.briefNoExtras", "Sin extras seleccionados", "No extras selected")}`;
-  const currency = sentCurrency || window.waikaCurrency();
-  quoteTotalLabel.textContent = new Intl.NumberFormat(en ? "en-US" : "es-ES", {
-    style: "currency", currency, maximumFractionDigits: 0
-  }).format(estimate * (currency === "EUR" ? pricing.eur : 1));
+  const snapshot = computeQuoteSnapshot(quoteSelection);
+  quoteSelection.currency = snapshot.currency;
+  quoteKicker.textContent = t(
+    "quote.briefKicker",
+    "Tu selección del presupuestador",
+    "Your quote-builder selection"
+  );
+  quotePagesLabel.textContent = `${t("quote.briefPages", "Páginas", "Pages")}: ${snapshot.pages}`;
+  quoteFeaturesLabel.textContent = `${t("quote.briefExtras", "Funciones", "Features")}: ${snapshot.featuresText}`;
+  if (quoteMetaLabel) {
+    quoteMetaLabel.textContent = t(
+      "quote.briefMeta",
+      "Se enviará adjunto de forma estructurada, separado de tus notas.",
+      "Attached as structured data, separate from your notes."
+    );
+  }
+  quoteTotalLabel.textContent = snapshot.formattedEstimate;
+  if (quoteCurrencyLabel) {
+    quoteCurrencyLabel.textContent = t(
+      "quote.briefCurrency",
+      `${snapshot.currency} · tarifa orientativa`,
+      `${snapshot.currency} · indicative rate`
+    );
+  }
   quoteCaption.textContent = t(
     "quote.briefCaption",
     "Estimación orientativa; confirmaremos el alcance antes de preparar la propuesta.",
     "Indicative estimate; we will confirm the scope before preparing your proposal."
   );
-  document.querySelector("#briefing-quote-kicker").textContent = t(
-    "quote.briefKicker",
-    "Tu selección del presupuestador",
-    "Your quote-builder selection"
-  );
+  if (quotePolicy) {
+    quotePolicy.textContent = t(
+      "quote.currencyPolicy",
+      "Precios base en USD; estimación en EUR a 1 USD ≈ 0,92 EUR. El importe final y la divisa se confirman por escrito.",
+      "Base prices in USD; EUR estimate at 1 USD ≈ 0.92 EUR. Final amount and currency are confirmed in writing."
+    );
+  }
+  if (quoteEditLink) {
+    quoteEditLink.textContent = t("quote.briefEdit", "Editar presupuesto ↗", "Edit quote ↗");
+    quoteEditLink.href = `/planes?quote=${encodeURIComponent(JSON.stringify({
+      pages: snapshot.pages,
+      addons: snapshot.addons,
+      currency: snapshot.currency
+    }))}`;
+  }
+  if (quoteRemoveButton) {
+    quoteRemoveButton.textContent = t("quote.briefRemove", "Quitar estimación", "Remove estimate");
+  }
 }
 
 let challengeRequest;
@@ -548,6 +628,7 @@ async function submitBriefing() {
     showProblem(lastReceipt?.notificationPending ? lastReceipt : {message: t("onboarding.invalid", "No pudimos validar el formulario.", "We couldn't validate the form.")});
     return;
   }
+  const quoteSnapshot = data.service === "web" ? computeQuoteSnapshot(quoteSelection) : null;
   const payload = {
     website: form.elements.namedItem("website").value,
     formChallenge: challenge.token,
@@ -565,7 +646,12 @@ async function submitBriefing() {
     Timing: short ? undefined : data.timing || "No indicado",
     Consulta: data.question || undefined,
     Consentimiento: data.consent ? "Sí" : "No",
-    Origen: window.location.origin + window.location.pathname
+    Origen: window.location.origin + window.location.pathname,
+    Presupuesto_resumen: quoteSnapshot ? quoteSnapshot.summary : "",
+    Presupuesto_paginas: quoteSnapshot ? String(quoteSnapshot.pages) : "",
+    Presupuesto_funciones: quoteSnapshot ? quoteSnapshot.featuresText : "",
+    Presupuesto_estimacion: quoteSnapshot ? quoteSnapshot.formattedEstimate : "",
+    Presupuesto_divisa: quoteSnapshot ? quoteSnapshot.currency : ""
   };
 
   try {
@@ -738,6 +824,9 @@ function startIncoming(incoming, focus) {
   entryPoint = incoming.source;
   example = incoming.example;
   quoteSelection = incoming.quote || null;
+  if (quoteSelection?.currency && window.waikaSetCurrency) {
+    window.waikaSetCurrency(quoteSelection.currency, { persist: true });
+  }
   if (incoming.selectOnly) {
     selectRoute();
     showStep(0, focus);
@@ -776,6 +865,12 @@ window.addEventListener("pageshow", event => {
     if ((current?.savedAt || 0) !== savedRevision) showDraftConflict();
   } catch {}
 });
+quoteRemoveButton?.addEventListener("click", () => {
+  quoteSelection = null;
+  selectRoute();
+  showStep(Math.min(currentStep, steps.length - 1), false);
+  saveDraft();
+});
 document.addEventListener("waika:locale-change", () => {
   if (sending) return;
   if (draftConflict) { showDraftConflict(); return; }
@@ -790,6 +885,10 @@ document.addEventListener("waika:locale-change", () => {
 });
 document.addEventListener("waika:currency-change", () => {
   if (sending || lastReceipt?.success) return;
+  if (quoteSelection) {
+    quoteSelection.currency = activeCurrency();
+    saveDraft();
+  }
   renderQuoteSelection();
 });
 restoreDraft();
@@ -802,7 +901,12 @@ const incoming = incomingSelection();
 if (incoming && !draftLoaded) startIncoming(incoming, false);
 else if (incoming && (incoming.route !== service() || ((incoming.quote || incoming.example) && lastReceipt?.notificationPending))) confirmDiscard(incoming);
 else if ((incoming?.quote || incoming?.example) && !lastReceipt?.notificationPending) {
-  if (incoming.quote) quoteSelection = incoming.quote;
+  if (incoming.quote) {
+    quoteSelection = incoming.quote;
+    if (quoteSelection.currency && window.waikaSetCurrency) {
+      window.waikaSetCurrency(quoteSelection.currency, { persist: true });
+    }
+  }
   if (incoming.example) example = incoming.example;
   entryPoint = incoming.source;
   const oldStep = steps[currentStep];

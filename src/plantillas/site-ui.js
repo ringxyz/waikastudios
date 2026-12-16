@@ -25,7 +25,7 @@ const waikaCopy = {
   "quote.onePage": { es: "1 página", en: "1 page" },
   "quote.nPages": { es: "{count} páginas", en: "{count} pages" },
   "dock.languageShort": { es: "EN", en: "ES" },
-  "dock.currencyShort": { es: "USD", en: "USD" },
+  "dock.currencyShort": { es: "{currency}", en: "{currency}" },
   "onboarding.backHome": { es: "Volver a Waika Studios", en: "Back to Waika Studios" },
   "onboarding.honeypot": { es: "Deja este campo vacío", en: "Leave this field empty" },
 };
@@ -36,21 +36,65 @@ let waikaCurrency = "USD";
 // Prices are defined in USD. Keep the displayed EUR estimate consistent
 // across the site with a single published rate until live FX data is added.
 const USD_TO_EUR_RATE = window.waikaPrices.eur;
+const roundEur = (usd) => Math.round(usd * USD_TO_EUR_RATE);
+const baseAddons = window.waikaPrices.extras;
+const WAIKA_CURRENCY_CONFIG = Object.freeze({
+  USD: Object.freeze({
+    code: "USD",
+    rateFromUsd: 1,
+    amounts: Object.freeze({
+      250: 250, 350: 350, 180: 180, 140: 140, 100: 100, 90: 90, 75: 75, 55: 55, 45: 45
+    }),
+    quote: Object.freeze({
+      base: window.waikaPrices.base,
+      extraPage: window.waikaPrices.adicional,
+      addons: Object.freeze({ ...baseAddons })
+    })
+  }),
+  EUR: Object.freeze({
+    code: "EUR",
+    rateFromUsd: USD_TO_EUR_RATE,
+    amounts: Object.freeze({
+      250: roundEur(250), 350: roundEur(350), 180: roundEur(180), 140: roundEur(140),
+      100: roundEur(100), 90: roundEur(90), 75: roundEur(75), 55: roundEur(55), 45: roundEur(45)
+    }),
+    quote: Object.freeze({
+      base: roundEur(window.waikaPrices.base),
+      extraPage: roundEur(window.waikaPrices.adicional),
+      addons: Object.freeze(Object.fromEntries(Object.entries(baseAddons).map(([k, v]) => [k, roundEur(v)])))
+    })
+  })
+});
+
+function normalizeCurrencyCode(code) {
+  return String(code || "").toUpperCase() === "EUR" ? "EUR" : "USD";
+}
+
+function getCurrencyConfig(code = waikaCurrency) {
+  return WAIKA_CURRENCY_CONFIG[normalizeCurrencyCode(code)];
+}
 
 function currencyLocale() {
   return document.documentElement.lang === "en" ? "en-US" : "es-ES";
 }
 
-function formatWaikaMoney(value) {
-  const displayValue = waikaCurrency === "EUR" ? value * USD_TO_EUR_RATE : value;
+function currencyAmount(baseAmount, code = waikaCurrency) {
+  const config = getCurrencyConfig(code);
+  if (Object.hasOwn(config.amounts, baseAmount)) return config.amounts[baseAmount];
+  return Math.round(Number(baseAmount) * config.rateFromUsd);
+}
+
+function formatWaikaMoney(value, code = waikaCurrency) {
+  const activeCode = normalizeCurrencyCode(code);
   return new Intl.NumberFormat(currencyLocale(), {
-    style: "currency", currency: waikaCurrency, maximumFractionDigits: 0
-  }).format(displayValue);
+    style: "currency", currency: activeCode, maximumFractionDigits: 0
+  }).format(value);
 }
 
 function formatCurrencyCopy(value) {
-  return value.replace(/\$(250|350|180|140|100|90|75|55|45)\b/g, (_, amount) => formatWaikaMoney(Number(amount)))
-    .replace(/\bUSD\b/g, waikaCurrency);
+  return value
+    .replace(/\$(250|350|180|140|100|90|75|55|45)\b/g, (_, amount) => formatWaikaMoney(currencyAmount(Number(amount), waikaCurrency), waikaCurrency))
+    .replace(/\{currency\}/g, waikaCurrency);
 }
 
 function waikaText(key, locale = document.documentElement.lang) {
@@ -59,7 +103,10 @@ function waikaText(key, locale = document.documentElement.lang) {
 }
 
 window.waikaMoney = formatWaikaMoney;
+window.waikaCurrencyAmount = currencyAmount;
+window.waikaQuotePricing = (code = waikaCurrency) => getCurrencyConfig(code).quote;
 window.waikaCurrency = () => waikaCurrency;
+window.waikaSetCurrency = setCurrency;
 
 function inferCurrency() {
   const language = String(navigator.language || "").toLowerCase();
@@ -85,7 +132,7 @@ function updateCurrencyButtons() {
 }
 
 function setCurrency(next, { persist = true } = {}) {
-  waikaCurrency = next === "EUR" ? "EUR" : "USD";
+  waikaCurrency = normalizeCurrencyCode(next);
   if (persist) {
     try { localStorage.setItem("waika-currency", waikaCurrency); } catch {}
   }
@@ -184,8 +231,8 @@ function translateEditorialContent(locale) {
         return enlace;
       }));
     } else {
-      element.textContent = texto.replace(/\$(\d+(?:\.\d+)?)\b/g, (_, cantidad) => formatWaikaMoney(Number(cantidad)))
-        .replace(/\bUSD\b/g, waikaCurrency);
+      element.textContent = texto.replace(/\$(\d+(?:\.\d+)?)\b/g, (_, cantidad) => formatWaikaMoney(currencyAmount(Number(cantidad), waikaCurrency), waikaCurrency))
+        .replace(/\{currency\}/g, waikaCurrency);
     }
   });
   const schema = document.querySelector("script[data-editorial-faq]");
@@ -353,6 +400,13 @@ function applyLocale(locale) {
     if (languageLabel) languageLabel.textContent = next === "es" ? "EN" : "ES";
     else languageButton.textContent = next === "es" ? "EN" : "ES";
     languageButton.setAttribute("aria-label", languageButton.textContent.trim() + " · " + waikaText("dock.language", next));
+  }
+  const currencyButton = document.querySelector("button[data-currency]");
+  if (currencyButton) {
+    const rateNote = waikaCurrency === "EUR" ? " 1 USD ≈ 0,92 EUR" : "";
+    const currencyLabel = `${waikaText("dock.currency", next)} (${waikaCurrency}).${rateNote}`;
+    currencyButton.setAttribute("aria-label", currencyLabel);
+    currencyButton.title = currencyLabel;
   }
   const dock = document.querySelector(".site-dock");
   const dockToggle = document.querySelector("[data-dock-toggle]");

@@ -314,9 +314,25 @@
       "es": "Tu selección del presupuestador",
       "en": "Your quote-builder selection"
     },
+    "quote_briefMeta": {
+      "es": "Se enviará adjunto de forma estructurada, separado de tus notas.",
+      "en": "Attached as structured data, separate from your notes."
+    },
+    "quote_briefCurrency": {
+      "es": "{currency} · tarifa orientativa",
+      "en": "{currency} · indicative rate"
+    },
     "quote_briefCaption": {
       "es": "Estimación orientativa; confirmaremos el alcance antes de preparar la propuesta.",
       "en": "Indicative estimate; we will confirm the scope before preparing your proposal."
+    },
+    "quote_briefEdit": {
+      "es": "Editar presupuesto ↗",
+      "en": "Edit quote ↗"
+    },
+    "quote_briefRemove": {
+      "es": "Quitar estimación",
+      "en": "Remove estimate"
     }
   },
   "selector": {

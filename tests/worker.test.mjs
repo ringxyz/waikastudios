@@ -310,6 +310,41 @@ try {
   assert.equal(crmCalls[3].body.service, "social");
   assert.equal(makeCalls[3].redirect, "error");
 
+  const quoteChallenge = await getChallenge("198.51.100.20");
+  await new Promise((resolve) => setTimeout(resolve, quoteChallenge.minWaitMs + 100));
+  const quotePayload = {
+    ...validPayload,
+    formChallenge: quoteChallenge.token,
+    submissionId: "a12b3c4d-5e6f-4789-9abc-def012345678",
+    Imprescindible: "Solo notas escritas por el usuario",
+    Presupuesto_resumen: "Páginas: 3 | Funciones: Contenido editable, Chatbot con IA | Estimación orientativa: 680 € (EUR)",
+    Presupuesto_paginas: "3",
+    Presupuesto_funciones: "Contenido editable, Chatbot con IA",
+    Presupuesto_estimacion: "680 €",
+    Presupuesto_divisa: "EUR"
+  };
+  const makeCallsBeforeQuote = makeCalls.length;
+  const quoteSubmit = await worker.fetch(new Request(`${origin}/api/briefing`, {
+    method: "POST", headers: requestHeaders("198.51.100.20", { "Content-Type": "application/json" }),
+    body: JSON.stringify(quotePayload)
+  }), env);
+  assert.equal(quoteSubmit.status, 200);
+  assert.equal((await quoteSubmit.json()).webhookAccepted, true);
+  assert.equal(makeCalls.length, makeCallsBeforeQuote + 1);
+  const deliveredQuote = makeCalls.at(-1).body;
+  assert.equal(deliveredQuote.Imprescindible, "Solo notas escritas por el usuario");
+  assert.equal(deliveredQuote.Presupuesto_resumen, quotePayload.Presupuesto_resumen);
+  assert.equal(deliveredQuote.Presupuesto_paginas, "3");
+  assert.equal(deliveredQuote.Presupuesto_funciones, "Contenido editable, Chatbot con IA");
+  assert.equal(deliveredQuote.Presupuesto_estimacion, "680 €");
+  assert.equal(deliveredQuote.Presupuesto_divisa, "EUR");
+
+  assert.equal(makeCalls[0].body.Presupuesto_resumen, "");
+  assert.equal(makeCalls[0].body.Presupuesto_paginas, "");
+  assert.equal(makeCalls[0].body.Presupuesto_funciones, "");
+  assert.equal(makeCalls[0].body.Presupuesto_estimacion, "");
+  assert.equal(makeCalls[0].body.Presupuesto_divisa, "");
+
   const noChatKey = await worker.fetch(new Request(`${origin}/api/chat`, {
     method: "POST", headers: requestHeaders("198.51.100.3", { "Content-Type": "application/json" }),
     body: JSON.stringify({ messages: [{ role: "user", content: "¿Qué cuesta una landing?" }] })
