@@ -244,12 +244,31 @@ body:not(.chat-open) .site-dock.is-obstructing:not(:focus-within) { visibility: 
 .briefing-form .form-status:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 .briefing-form :is(#briefing-contact,#briefing-reference,.form-status) { overflow-wrap: anywhere; }
 #briefing-reference, #briefing-contact { margin-top: .8rem; }
-#briefing-contact a { text-decoration: underline; text-underline-offset: .2em; }
+#briefing-reference { font-weight: 700; color: var(--paper); }
+#briefing-contact { color: rgb(255 255 255 / .8); }
+#briefing-contact a { color: var(--principal-en-oscuro); text-decoration: underline; text-underline-offset: .25em; }
 #briefing-status.error { margin-top: 1.25rem; line-height: 1.55; }
+#briefing-status.briefing-pending { max-width: 24ch; font-size: clamp(1.75rem, 2.6vw, 2.2rem); line-height: 1.18; }
+.briefing-form.is-complete #briefing-status { order: 1; }
+.briefing-form.is-complete #follow-up { order: 2; margin: 1.25rem 0 0; }
+.briefing-form.is-complete #briefing-reference { order: 3; margin: 1.35rem 0 0; }
+.briefing-form.is-complete #briefing-contact { order: 4; margin: .45rem 0 0; }
+.briefing-form.is-complete #briefing-retry-error { order: 5; margin: 1rem 0 0; line-height: 1.5; color: #ffbaaa; font-weight: 600; }
+.briefing-form.is-complete #briefing-post-actions { order: 6; }
+.briefing-form.is-complete .ai-booking { order: 7; }
+.briefing-post-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1rem; margin-top: 1.75rem; }
+.briefing-post-actions button {
+  border: 1px solid var(--acid); border-radius: var(--radius-pill); cursor: pointer;
+  min-height: 52px; min-width: 0; font: 800 1rem/1.35 var(--sans); padding: .8rem 1.45rem; text-align: center;
+}
+.briefing-post-actions button:not([hidden]) { display: inline-flex; justify-content: center; align-items: center; gap: .65rem; }
+.briefing-post-actions button:disabled { cursor: wait; opacity: .55; }
+.briefing-post-actions button:focus-visible { outline: 3px solid var(--acid); outline-offset: 3px; }
+.briefing-post-actions button span:last-child { font-size: 1.15rem; }
 .onboarding-page :is(.clear-draft,.consent) { min-height: 44px; }
 .onboarding-page .briefing-step :is(input,textarea) { min-width: 0; }
 @media (max-width: 480px) {
-  .briefing-actions button { flex: 1 1 auto; min-width: 0; }
+  .briefing-actions button, .briefing-post-actions button { flex: 1 1 auto; min-width: 0; }
   .briefing-form { padding-bottom: max(2rem, env(safe-area-inset-bottom)); }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -330,7 +349,8 @@ body:not(.chat-open) .site-dock.is-obstructing:not(:focus-within) { visibility: 
   .service-option small { font-size: .875rem; line-height: 1.3; }
   .onboarding-page .briefing-step legend { font-size: 1.65rem; }
   .onboarding-page .briefing-actions { flex-wrap: wrap; gap: .65rem; margin-top: 1rem; }
-  .onboarding-page .briefing-actions button { font-size: .94rem; padding: .7rem .8rem; }
+  .onboarding-page .briefing-actions button, .onboarding-page .briefing-post-actions button { font-size: .94rem; padding: .7rem 1rem; }
+  .onboarding-page .briefing-post-actions { gap: .65rem; margin-top: 1.35rem; }
   .briefing-service strong { font-size: 1rem; }
   .briefing-service button { font-size: .875rem; }
 }

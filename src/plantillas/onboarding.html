@@ -199,6 +199,11 @@
     <p class="briefing-save" data-i18n="onboarding.saved">Tus respuestas se guardan en este dispositivo durante 48 horas. Puedes borrarlas cuando quieras.</p>
     <button type="button" class="clear-draft" hidden id="clear-draft" data-i18n="onboarding.clear">Borrar respuestas guardadas</button>
     <p id="follow-up" hidden data-i18n="intake.follow"></p>
+    <p id="briefing-retry-error" class="form-status error" role="alert" hidden></p>
+    <div id="briefing-post-actions" class="briefing-post-actions" hidden>
+      <button type="button" class="button-primary" id="retry-notification" hidden><span>Reintentar aviso</span> <span aria-hidden="true">↗</span></button>
+      <button type="button" class="button-secondary" id="new-briefing">Empezar otro briefing</button>
+    </div>
     <section class="ai-booking" hidden aria-labelledby="book-title">
       <h2 id="book-title" data-i18n="intake.bookedTitle"></h2>
       <p data-i18n="intake.bookedHelp"></p>
