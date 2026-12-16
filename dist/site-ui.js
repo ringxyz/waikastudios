@@ -26,6 +26,12 @@ const waikaCopy = {
   "quote.nPages": { es: "{count} páginas", en: "{count} pages" },
   "dock.languageShort": { es: "EN", en: "ES" },
   "dock.currencyShort": { es: "USD", en: "USD" },
+  "onboarding.clearPrompt": { es: "¿Borrar todas las respuestas y la estimación importada?", en: "Clear all answers and the imported estimate?" },
+  "onboarding.clearConfirm": { es: "Sí, borrar todo", en: "Yes, clear everything" },
+  "onboarding.clearCancel": { es: "Cancelar", en: "Cancel" },
+  "onboarding.clearUndo": { es: "Deshacer", en: "Undo" },
+  "onboarding.cleared": { es: "Se borraron las respuestas guardadas.", en: "Saved answers cleared." },
+  "onboarding.clearRestored": { es: "Se restauraron tus respuestas.", en: "Your answers were restored." },
   "onboarding.backHome": { es: "Volver a Waika Studios", en: "Back to Waika Studios" },
   "onboarding.honeypot": { es: "Deja este campo vacío", en: "Leave this field empty" },
 };

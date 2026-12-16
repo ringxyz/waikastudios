@@ -89,6 +89,9 @@ const progress = document.querySelector(".briefing-progress");
 const actions = document.querySelector(".briefing-actions");
 const saveNote = document.querySelector(".briefing-save");
 const clearDraftButton = document.querySelector("#clear-draft");
+const clearDraftConfirm = document.querySelector("#clear-draft-confirm");
+const clearDraftCancel = document.querySelector("#clear-draft-cancel");
+const clearDraftAccept = document.querySelector("#clear-draft-accept");
 const quoteCard = document.querySelector("#briefing-quote");
 const quotePagesLabel = document.querySelector("#briefing-quote-pages");
 const quoteFeaturesLabel = document.querySelector("#briefing-quote-features");
@@ -98,6 +101,7 @@ const storageKey = "waika-briefing-draft-v1";
 const deliveryEndpoint = "/api/briefing";
 const challengeEndpoint = "/api/form-challenge";
 const draftLifetimeMs = 48 * 60 * 60 * 1000;
+const undoLifetimeMs = 20_000;
 const pricing = window.waikaPrices;
 const quotePrices = pricing.extras;
 const quoteAddonNames = Object.freeze({
@@ -109,6 +113,8 @@ let formChallenge = null;
 let submissionId = createSubmissionId();
 let quoteSelection = null;
 let draftExpiryTimer;
+let undoSnapshot = null;
+let undoExpiryTimer;
 
 function createSubmissionId() {
   if (window.crypto?.randomUUID) return window.crypto.randomUUID();
@@ -195,20 +201,126 @@ function readData() {
   return data;
 }
 
+function hasDraftContent(data = readData()) {
+  if (draftLoaded || quoteSelection || example) return true;
+  return Object.entries(data).some(([key, value]) => {
+    if (key === "website" || (key === "service" && !draftLoaded)) return false;
+    if (Array.isArray(value)) return value.length > 0;
+    if (typeof value === "boolean") return value;
+    return String(value || "").trim().length > 0;
+  });
+}
+
+function syncClearDraftVisibility() {
+  if (!clearDraftButton) return;
+  const isComplete = form.classList.contains("is-complete");
+  const hasDraft = !isComplete && !draftConflict && hasDraftContent();
+  if (!hasDraft && clearDraftConfirm) clearDraftConfirm.hidden = true;
+  const confirmOpen = Boolean(clearDraftConfirm && !clearDraftConfirm.hidden);
+  clearDraftButton.hidden = !hasDraft || confirmOpen;
+}
+
+function openClearConfirm() {
+  if (!clearDraftConfirm || sending || draftConflict || form.classList.contains("is-complete") || !hasDraftContent()) return;
+  clearDraftConfirm.hidden = false;
+  if (clearDraftButton) clearDraftButton.hidden = true;
+  clearDraftCancel?.focus();
+  clearDraftConfirm.scrollIntoView?.({ block: "nearest" });
+}
+
+function closeClearConfirm(restoreFocus = false) {
+  if (!clearDraftConfirm || clearDraftConfirm.hidden) return;
+  clearDraftConfirm.hidden = true;
+  syncClearDraftVisibility();
+  if (restoreFocus && clearDraftButton && !clearDraftButton.hidden) clearDraftButton.focus();
+}
+
+function discardUndoSnapshot(clearStatus = false) {
+  window.clearTimeout(undoExpiryTimer);
+  undoSnapshot = null;
+  if (clearStatus && status?.classList.contains("clear-draft-status")) {
+    status.textContent = "";
+    status.className = "form-status";
+  }
+}
+
+function applyFormData(data, restoreConsent = true) {
+  form.reset();
+  Object.entries(data || {}).forEach(([key, value]) => {
+    if ((key === "needs" || key === "channels") && Array.isArray(value)) {
+      form.querySelectorAll(`[name="${key}"]`).forEach((field) => {
+        field.checked = value.includes(field.value);
+      });
+    } else if (key === "quick") {
+      quick.checked = value === "on" || value === true;
+    } else if (key === "website") {
+      return;
+    } else if (key === "consent") {
+      const consent = form.elements.namedItem("consent");
+      if (consent) consent.checked = Boolean(restoreConsent && value === true);
+    } else {
+      const field = form.elements.namedItem(key);
+      if (field && "value" in field && typeof value === "string") field.value = value;
+    }
+  });
+}
+
+function renderUndoStatus() {
+  if (!undoSnapshot || !status) return;
+  status.className = "form-status clear-draft-status";
+  status.replaceChildren();
+  const message = document.createElement("span");
+  message.textContent = t("onboarding.cleared", "Se borraron las respuestas guardadas.", "Saved answers cleared.");
+  const undoButton = document.createElement("button");
+  undoButton.type = "button";
+  undoButton.id = "undo-clear-draft";
+  undoButton.className = "clear-draft-undo";
+  undoButton.textContent = t("onboarding.clearUndo", "Deshacer", "Undo");
+  undoButton.addEventListener("click", restoreUndoSnapshot);
+  status.append(message, undoButton);
+}
+
+function restoreUndoSnapshot() {
+  if (!undoSnapshot || sending || draftConflict) return;
+  const snapshot = undoSnapshot;
+  discardUndoSnapshot(false);
+  submissionId = snapshot.submissionId;
+  short = snapshot.short;
+  entryPoint = snapshot.entryPoint;
+  example = snapshot.example;
+  sentCurrency = snapshot.sentCurrency;
+  lastReceipt = snapshot.lastReceipt ? { ...snapshot.lastReceipt } : null;
+  details = { ...snapshot.details };
+  quoteSelection = normalizeQuoteSelection(snapshot.quoteSelection);
+  document.querySelector("#from-chat").hidden = !snapshot.fromChatVisible;
+  applyFormData(snapshot.data, true);
+  previousService = service();
+  selectRoute();
+  saveDraft();
+  showStep(Math.min(snapshot.currentStep, steps.length - 1));
+  status.className = "form-status";
+  status.textContent = t("onboarding.clearRestored", "Se restauraron tus respuestas.", "Your answers were restored.");
+}
+
 function scheduleDraftExpiry(expiresAt) {
   window.clearTimeout(draftExpiryTimer);
   const remaining = expiresAt - Date.now();
   draftExpiryTimer = window.setTimeout(() => {
     try {
       const current = JSON.parse(localStorage.getItem(storageKey) || "null");
-      if (current?.submissionId === submissionId && current.savedAt + draftLifetimeMs <= Date.now()) localStorage.removeItem(storageKey);
+      if (current?.submissionId === submissionId && current.savedAt + draftLifetimeMs <= Date.now()) {
+        localStorage.removeItem(storageKey);
+        draftLoaded = false;
+        quoteSelection = null;
+        renderQuoteSelection();
+        syncClearDraftVisibility();
+      }
     } catch {}
   }, Math.max(0, remaining));
 }
 
 function saveDraft() {
   if (form.classList.contains("is-complete") || draftConflict) return;
-  clearDraftButton.hidden = false;
   try {
     const savedAt = Date.now();
     const other = JSON.parse(localStorage.getItem(storageKey) || "null");
@@ -233,6 +345,7 @@ function saveDraft() {
     saveNote.removeAttribute("data-i18n");
     saveNote.textContent = en() ? "This browser can’t save a draft. Keep this tab open." : "Este navegador no permite guardar el borrador. Mantén esta pestaña abierta.";
   }
+  syncClearDraftVisibility();
 }
 
 function restoreDraft() {
@@ -240,11 +353,15 @@ function restoreDraft() {
   try { saved = JSON.parse(localStorage.getItem(storageKey) || "null"); } catch {
     try { localStorage.removeItem(storageKey); } catch {}
   }
-  if (!saved) return;
+  if (!saved) {
+    syncClearDraftVisibility();
+    return;
+  }
   if (!saved.version || !Number.isFinite(saved.savedAt) || saved.savedAt > Date.now() || Date.now() - saved.savedAt >= draftLifetimeMs ||
       !saved.data || !allowedServices.includes(saved.data.service) ||
       !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(saved.submissionId || "")) {
     try { localStorage.removeItem(storageKey); } catch {}
+    syncClearDraftVisibility();
     return;
   }
   draftLoaded = true;
@@ -253,7 +370,6 @@ function restoreDraft() {
   short = saved.short === true;
   entryPoint = allowedEntries.has(saved.entryPoint) ? saved.entryPoint : undefined;
   if (saved.data.service === "web") example = publicExample(saved.example);
-  clearDraftButton.hidden = false;
   scheduleDraftExpiry(saved.savedAt + draftLifetimeMs);
   if (Number.isInteger(saved.step) && saved.step > 0) restoredStep = saved.step;
   if (/^WK-[A-F0-9]{12}$/.test(saved.pending?.reference)) {
@@ -261,22 +377,11 @@ function restoreDraft() {
     lastReceipt = { reference: saved.pending.reference, retryable: saved.pending.retryable === true,
       crmAccepted: true, notificationPending: true };
   }
-  quick.checked = saved.data.quick === "on";
   submissionId = saved.submissionId;
   quoteSelection = saved.data.service === "web" ? normalizeQuoteSelection(saved.quoteSelection) : null;
   renderQuoteSelection();
-  Object.entries(saved.data).forEach(([key, value]) => {
-    if (key === "needs" || key === "channels") {
-      if (Array.isArray(value)) form.querySelectorAll(`[name="${key}"]`).forEach(input => { input.checked = value.includes(input.value); });
-    } else if (key === "quick" || key === "website") return;
-    else if (key === "consent") {
-      const consent = form.elements.namedItem("consent");
-      if (consent) consent.checked = Boolean(lastReceipt?.notificationPending && value === true);
-    } else {
-      const field = form.elements.namedItem(key);
-      if (field && "value" in field && typeof value === "string") field.value = value;
-    }
-  });
+  applyFormData(saved.data, Boolean(lastReceipt?.notificationPending));
+  syncClearDraftVisibility();
 }
 
 function incomingSelection() {
@@ -324,7 +429,12 @@ function setNextButtonLabel(text) {
 function showStep(index, focusHeading = true) {
   if (form.classList.contains("is-complete") || sending || draftConflict) return;
   clearValidation();
+  const stepChanged = index !== currentStep;
   currentStep = index;
+  if (stepChanged) {
+    closeClearConfirm(false);
+    discardUndoSnapshot(false);
+  }
   if (focusHeading && service() && draftLoaded) saveDraft();
   if (draftConflict) return;
   contact.hidden = reference.hidden = true;
@@ -457,6 +567,7 @@ function showProblem(result = {}) {
 }
 
 function showCompletion(result) {
+  discardUndoSnapshot(false);
   lastReceipt = result;
   showReceipt(result);
   allSteps.forEach((step) => { step.classList.remove("is-active"); step.hidden = true; });
@@ -465,7 +576,8 @@ function showCompletion(result) {
   actions.hidden = true;
   saveNote.hidden = true;
   form.classList.add("is-complete");
-  clearDraftButton.hidden = true;
+  if (clearDraftButton) clearDraftButton.hidden = true;
+  if (clearDraftConfirm) clearDraftConfirm.hidden = true;
   booking.hidden = service() !== "ai";
   document.querySelector("#follow-up").hidden = !booking.hidden;
   status.dataset.i18n = short ? "intake.receivedShort" : "onboarding.received";
@@ -522,8 +634,11 @@ function answersFor(data) {
 
 function setSending(value) {
   sending = value;
+  if (value) closeClearConfirm(false);
   form.setAttribute("aria-busy", String(value));
-  for (const button of [nextButton,backButton,clearDraftButton,changeService,expandButton,removeExample]) button.disabled = value;
+  for (const button of [nextButton, backButton, clearDraftButton, clearDraftCancel, clearDraftAccept, changeService, expandButton, removeExample]) {
+    if (button) button.disabled = value;
+  }
   if (!value) {
     setNextButtonLabel(sendLabel());
     return;
@@ -648,6 +763,7 @@ form.addEventListener("keydown", event => {
 let previousService = "";
 form.addEventListener("input", event => {
   if (sending || draftConflict || lastReceipt?.notificationPending || event.target.name === "website") return;
+  discardUndoSnapshot(true);
   clearValidation(event.target.name);
   if (["service","quick"].includes(event.target.name)) {
     if (previousService !== service()) {
@@ -750,7 +866,9 @@ function startIncoming(incoming, focus) {
 function showDraftConflict() {
   if (sending || form.classList.contains("is-complete")) return;
   draftConflict = true;
+  discardUndoSnapshot(false);
   if (draftDialog.open) draftDialog.close();
+  if (clearDraftConfirm) clearDraftConfirm.hidden = true;
   allSteps.forEach(step => { step.inert = true; });
   actions.hidden = expandButton.hidden = changeService.hidden = removeExample.hidden = clearDraftButton.hidden = saveNote.hidden = true;
   status.className = "form-status error";
@@ -764,7 +882,39 @@ function showDraftConflict() {
   status.append(document.createElement("br"), reload);
   status.focus();
 }
-clearDraftButton.addEventListener("click", () => confirmDiscard());
+clearDraftButton?.addEventListener("click", openClearConfirm);
+clearDraftCancel?.addEventListener("click", () => closeClearConfirm(true));
+clearDraftAccept?.addEventListener("click", () => {
+  if (sending || draftConflict) return;
+  const visible = readData();
+  const snapshot = {
+    data: short ? { ...details, ...visible } : visible,
+    details: { ...details },
+    quoteSelection: quoteSelection ? { pages: quoteSelection.pages, addons: [...quoteSelection.addons] } : null,
+    currentStep,
+    submissionId,
+    short,
+    entryPoint,
+    example,
+    sentCurrency,
+    lastReceipt: lastReceipt ? { ...lastReceipt } : null,
+    fromChatVisible: !document.querySelector("#from-chat").hidden
+  };
+  if (clearDraftConfirm) clearDraftConfirm.hidden = true;
+  clearDraft();
+  showStep(0);
+  syncClearDraftVisibility();
+  undoSnapshot = snapshot;
+  window.clearTimeout(undoExpiryTimer);
+  undoExpiryTimer = window.setTimeout(() => discardUndoSnapshot(true), undoLifetimeMs);
+  renderUndoStatus();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && clearDraftConfirm && !clearDraftConfirm.hidden) {
+    event.preventDefault();
+    closeClearConfirm(true);
+  }
+});
 window.addEventListener("storage", event => {
   if (event.key !== storageKey || draftConflict || (!draftLoaded && !event.newValue)) return;
   showDraftConflict();
@@ -787,6 +937,7 @@ document.addEventListener("waika:locale-change", () => {
     showStep(currentStep, false);
     if (hadErrors) validateStep();
   }
+  if (undoSnapshot) renderUndoStatus();
 });
 document.addEventListener("waika:currency-change", () => {
   if (sending || lastReceipt?.success) return;
@@ -814,4 +965,5 @@ else if ((incoming?.quote || incoming?.example) && !lastReceipt?.notificationPen
   begin(short, false);
 }
 if (service() && !lastReceipt?.notificationPending) getFormChallenge().catch(() => {});
+syncClearDraftVisibility();
 })();
