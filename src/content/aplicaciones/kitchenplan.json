@@ -1,11 +1,45 @@
 {
   "nombre": "KitchenPlan",
+  "captura": "/media/aplicaciones/kitchenplan/captura.webp",
+  "tipoAcceso": "privada",
   "tipo": "Producto digital · Cocina",
   "descripcion": "Convierte croquis e imágenes en planos ajustables. Permite revisar medidas y módulos, guardar borradores y exportar documentación visual.",
+  "alt": "Interfaz de KitchenPlan con plano 2D de cocina acotado a escala 1:20, módulos superiores e isla central de 210 por 90 cm.",
   "orden": 10,
+  "capacidades": [
+    {
+      "es": "Conversión de croquis a plano 2D editable con cotas",
+      "en": "Convert sketches into an editable 2D plan with dimensions"
+    },
+    {
+      "es": "Revisión de medidas, pasos libres y módulos en tiempo real",
+      "en": "Review clearances, dimensions and cabinet units in real time"
+    },
+    {
+      "es": "Exportación de documentación visual lista para obra",
+      "en": "Export visual documentation ready for installation"
+    }
+  ],
+  "galeria": [
+    {
+      "imagen": "/media/aplicaciones/kitchenplan/modulos.webp",
+      "etiquetaEs": "Módulos",
+      "etiquetaEn": "Modules",
+      "altEs": "Vista de despiece de módulos y comprobación ergonómica del triángulo de trabajo en KitchenPlan.",
+      "altEn": "Cabinet breakdown and ergonomic work-triangle validation view in KitchenPlan."
+    },
+    {
+      "imagen": "/media/aplicaciones/kitchenplan/exportacion.webp",
+      "etiquetaEs": "Exportación",
+      "etiquetaEn": "Export",
+      "altEs": "Vista previa de exportación de lámina A3 en PDF, listado CSV de módulos y alzados en KitchenPlan.",
+      "altEn": "Export preview showing A3 PDF sheet, CSV cabinet list and elevations in KitchenPlan."
+    }
+  ],
   "ingles": {
     "nombre": "",
     "tipo": "Digital product · Kitchen design",
-    "descripcion": "Turn sketches and images into editable plans. Review dimensions and units, save drafts and export visual documentation."
+    "descripcion": "Turn sketches and images into editable plans. Review dimensions and units, save drafts and export visual documentation.",
+    "alt": "KitchenPlan interface showing a 1:20 dimensioned 2D kitchen floor plan with base cabinets and a 210 by 90 cm central island."
   }
 }

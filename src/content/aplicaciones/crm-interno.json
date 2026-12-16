@@ -1,11 +1,45 @@
 {
   "nombre": "CRM interno",
+  "captura": "/media/aplicaciones/crm-interno/captura.webp",
+  "tipoAcceso": "privada",
   "tipo": "Herramienta interna · Gestión",
   "descripcion": "Un sistema de gestión de clientes, oportunidades, agenda y seguimiento, diseñado alrededor del proceso de un equipo de reformas.",
+  "alt": "Tablero comercial anonimizado del CRM interno con oportunidades por fase desde nuevo contacto hasta obra en ejecución.",
   "orden": 40,
+  "capacidades": [
+    {
+      "es": "Pipeline visual adaptado a fases de visita, presupuesto y obra",
+      "en": "Visual pipeline tailored to site visits, quotes and execution stages"
+    },
+    {
+      "es": "Agenda compartida de mediciones y recordatorios de seguimiento",
+      "en": "Shared site-visit calendar with automated follow-up reminders"
+    },
+    {
+      "es": "Historial centralizado de expedientes y documentación técnica",
+      "en": "Centralized project timeline and technical document history"
+    }
+  ],
+  "galeria": [
+    {
+      "imagen": "/media/aplicaciones/crm-interno/agenda.webp",
+      "etiquetaEs": "Agenda de visitas",
+      "etiquetaEn": "Visit schedule",
+      "altEs": "Vista semanal de visitas técnicas y alertas de seguimiento con expedientes anonimizados en el CRM interno.",
+      "altEn": "Weekly site-visit schedule and follow-up alerts with anonymized project codes in the internal CRM."
+    },
+    {
+      "imagen": "/media/aplicaciones/crm-interno/seguimiento.webp",
+      "etiquetaEs": "Seguimiento",
+      "etiquetaEn": "Timeline",
+      "altEs": "Ficha de expediente anonimizado con línea de actividad y documentación vinculada en el CRM interno.",
+      "altEn": "Anonymized project record with activity timeline and linked documentation in the internal CRM."
+    }
+  ],
   "ingles": {
-    "nombre": "",
+    "nombre": "Internal CRM",
     "tipo": "Internal tool · Management",
-    "descripcion": "A customer, opportunity, calendar and follow-up system shaped around a home renovation team's workflow."
+    "descripcion": "A customer, opportunity, calendar and follow-up system shaped around a home renovation team's workflow.",
+    "alt": "Anonymized sales pipeline board in the internal CRM showing opportunities from new lead to active renovation."
   }
 }

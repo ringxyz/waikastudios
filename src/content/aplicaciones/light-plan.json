@@ -1,11 +1,45 @@
 {
   "nombre": "Light Plan",
+  "captura": "/media/aplicaciones/light-plan/captura.webp",
+  "tipoAcceso": "privada",
   "tipo": "Producto digital · Planificación técnica",
   "descripcion": "Coloca y organiza elementos eléctricos, iluminación, domótica, seguridad y climatización sobre un plano. Incluye capas y exportación.",
+  "alt": "Interfaz de Light Plan con plano técnico de vivienda mostrando capas activas de iluminación, domótica KNX y climatización.",
   "orden": 30,
+  "capacidades": [
+    {
+      "es": "Organización por capas de iluminación, electricidad, clima y domótica",
+      "en": "Layered planning for lighting, electrical, climate and smart-home systems"
+    },
+    {
+      "es": "Recuento automático de puntos y circuitos por estancia",
+      "en": "Automatic symbol count and circuit breakdown per room"
+    },
+    {
+      "es": "Exportación de planos filtrados y leyendas para instaladores",
+      "en": "Filtered blueprint and legend exports ready for installers"
+    }
+  ],
+  "galeria": [
+    {
+      "imagen": "/media/aplicaciones/light-plan/capas.webp",
+      "etiquetaEs": "Circuitos y capas",
+      "etiquetaEn": "Circuits & layers",
+      "altEs": "Tabla de desglose de circuitos, protecciones eléctricas y biblioteca de símbolos en Light Plan.",
+      "altEn": "Circuit breakdown table, breaker ratings and technical symbol library in Light Plan."
+    },
+    {
+      "imagen": "/media/aplicaciones/light-plan/exportacion.webp",
+      "etiquetaEs": "Exportación técnica",
+      "etiquetaEn": "Technical export",
+      "altEs": "Vista de exportación por gremio y resumen de mecanismos por estancia en Light Plan.",
+      "altEn": "Trade-filtered export package and per-room fixture summary in Light Plan."
+    }
+  ],
   "ingles": {
     "nombre": "",
     "tipo": "Digital product · Technical planning",
-    "descripcion": "Place and organize electrical, lighting, smart-home, security and climate-control elements on a floor plan, with layers and exports."
+    "descripcion": "Place and organize electrical, lighting, smart-home, security and climate-control elements on a floor plan, with layers and exports.",
+    "alt": "Light Plan interface showing a technical residential floor plan with active lighting, KNX smart-home and climate layers."
   }
 }

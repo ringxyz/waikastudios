@@ -3,7 +3,7 @@ window.addEventListener("beforeinstallprompt", (event) => event.preventDefault()
 
 if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  document.querySelectorAll(".rail-card, .manifesto-card, .service, .app-item, .work-card, .quote-summary, .briefing-form, .review-card").forEach(card => {
+  document.querySelectorAll(".rail-card, .manifesto-card, .service, .work-card, .quote-summary, .briefing-form, .review-card").forEach(card => {
     card.addEventListener("pointermove", event => {
       if (reduced.matches) return;
       const rect = card.getBoundingClientRect();
@@ -339,6 +339,9 @@ function applyLocale(locale) {
   translateEditorialContent(next);
   document.querySelectorAll("[data-es][data-en]").forEach((element) => {
     if (!waikaCopy[element.dataset.i18n]) element.textContent = element.dataset[next];
+  });
+  document.querySelectorAll("[data-aria-es][data-aria-en]").forEach((element) => {
+    element.setAttribute("aria-label", next === "en" ? element.dataset.ariaEn : element.dataset.ariaEs);
   });
   for (const languageSwitch of document.querySelectorAll(".menu-language, .header-language")) {
     languageSwitch.lang = next === "es" ? "en" : "es";
@@ -687,6 +690,120 @@ function initDock() {
   });
 }
 
+function initAppDrawer() {
+  const dialog = document.getElementById("app-drawer");
+  const dataEl = document.getElementById("waika-apps-data");
+  if (!dialog || !dataEl) return;
+  let apps;
+  try { apps = JSON.parse(dataEl.textContent); } catch { return; }
+  const typeEl = dialog.querySelector("[data-drawer-type]");
+  const titleEl = dialog.querySelector("[data-drawer-title]");
+  const imageEl = dialog.querySelector("[data-drawer-image]");
+  const thumbsEl = dialog.querySelector("[data-drawer-thumbs]");
+  const capsEl = dialog.querySelector("[data-drawer-capabilities]");
+  const inquireEl = dialog.querySelector("[data-drawer-inquire]");
+  const demoEl = dialog.querySelector("[data-drawer-demo]");
+  let currentSlug = null;
+  let currentIndex = 0;
+  let lastTrigger = null;
+
+  const lang = () => (document.documentElement.lang === "en" ? "en" : "es");
+
+  const selectScreen = (app, index) => {
+    const screens = app.pantallas || [];
+    if (!screens.length) return;
+    currentIndex = Math.max(0, Math.min(index, screens.length - 1));
+    const screen = screens[currentIndex];
+    const isEn = lang() === "en";
+    imageEl.src = screen.src;
+    imageEl.alt = isEn ? screen.altEn : screen.altEs;
+    thumbsEl.querySelectorAll("button[role='tab']").forEach((btn, idx) => {
+      const selected = idx === currentIndex;
+      btn.setAttribute("aria-selected", String(selected));
+      btn.tabIndex = selected ? 0 : -1;
+      btn.classList.toggle("is-active", selected);
+    });
+  };
+
+  const render = (slug, screenIndex = 0) => {
+    const app = apps[slug];
+    if (!app) return;
+    currentSlug = slug;
+    const isEn = lang() === "en";
+    typeEl.textContent = isEn ? app.tipoEn : app.tipoEs;
+    titleEl.textContent = isEn ? app.nombreEn : app.nombreEs;
+    inquireEl.href = "/onboarding.html?app=" + encodeURIComponent(app.slug);
+    if (app.enlace) {
+      demoEl.href = app.enlace;
+      demoEl.hidden = false;
+    } else {
+      demoEl.hidden = true;
+      demoEl.removeAttribute("href");
+    }
+    capsEl.replaceChildren(...(app.capacidades || []).map((cap) => {
+      const li = document.createElement("li");
+      li.textContent = isEn ? cap.en : cap.es;
+      return li;
+    }));
+    const screens = app.pantallas || [];
+    thumbsEl.hidden = screens.length <= 1;
+    thumbsEl.replaceChildren(...screens.map((screen, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.role = "tab";
+      btn.className = "app-drawer-thumb";
+      btn.setAttribute("aria-selected", String(idx === screenIndex));
+      btn.tabIndex = idx === screenIndex ? 0 : -1;
+      const thumbImg = document.createElement("img");
+      thumbImg.src = screen.src;
+      thumbImg.alt = "";
+      thumbImg.width = 320;
+      thumbImg.height = 200;
+      thumbImg.decoding = "async";
+      const label = document.createElement("span");
+      label.textContent = isEn ? screen.labelEn : screen.labelEs;
+      btn.append(thumbImg, label);
+      btn.addEventListener("click", () => selectScreen(app, idx));
+      return btn;
+    }));
+    selectScreen(app, screenIndex);
+  };
+
+  thumbsEl.addEventListener("keydown", (event) => {
+    if (!currentSlug || (event.key !== "ArrowRight" && event.key !== "ArrowLeft")) return;
+    const app = apps[currentSlug];
+    const total = app?.pantallas?.length || 0;
+    if (total <= 1) return;
+    event.preventDefault();
+    const next = (currentIndex + (event.key === "ArrowRight" ? 1 : total - 1)) % total;
+    selectScreen(app, next);
+    thumbsEl.querySelectorAll("button[role='tab']")[next]?.focus();
+  });
+
+  document.querySelectorAll("[data-app-open]").forEach((trigger) => {
+    trigger.addEventListener("click", () => {
+      const slug = trigger.dataset.appOpen;
+      if (!apps[slug]) return;
+      lastTrigger = trigger;
+      render(slug, 0);
+      if (!dialog.open) dialog.showModal();
+      dialog.querySelector("[data-drawer-close]")?.focus();
+    });
+  });
+
+  dialog.querySelector("[data-drawer-close]")?.addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+  dialog.addEventListener("close", () => {
+    lastTrigger?.focus();
+    lastTrigger = null;
+  });
+  document.addEventListener("waika:locale-change", () => {
+    if (currentSlug && dialog.open) render(currentSlug, currentIndex);
+  });
+}
+
 addSharedControls();
 initLanguage();
 initCurrency();
@@ -695,3 +812,4 @@ initTestimonialMarquee();
 initCookies();
 initChat();
 initDock();
+initAppDrawer();

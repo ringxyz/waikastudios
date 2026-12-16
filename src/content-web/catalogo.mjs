@@ -99,8 +99,13 @@ export const paginasDeTexto = {
         'apps.title': 'Título principal', 'apps.intro': 'Texto debajo del título', 'apps.contact': 'Enlace de consulta',
       }],
       juntoAFichas: ['Textos que se repiten en las fichas', {
-        'apps.private': 'Etiqueta de muestra', 'apps.screenshotPending': 'Aviso cuando falta la captura',
-        'apps.open': 'Texto del enlace a la aplicación',
+        'apps.private': 'Etiqueta de muestra', 'apps.demoBadge': 'Etiqueta de demo disponible',
+        'apps.screenshotPending': 'Aviso cuando falta la captura',
+        'apps.open': 'Texto del enlace de demo', 'apps.details': 'Botón para abrir detalles',
+        'apps.inquire': 'Enlace para consultar un proyecto similar',
+        'apps.capabilities': 'Título de capacidades clave', 'apps.closeDrawer': 'Botón de cierre del panel · lectores de pantalla',
+        'apps.galleryLabel': 'Galería de pantallas · lectores de pantalla', 'apps.mainView': 'Etiqueta de la vista principal',
+        'apps.drawerNote': 'Nota de privacidad en el panel de detalles',
       }],
       debajoDeLasFichas: ['Debajo de las fichas', {
         'apps.disclaimer': 'Nota sobre las muestras', 'apps.cta': 'Pregunta junto al botón de contacto',
