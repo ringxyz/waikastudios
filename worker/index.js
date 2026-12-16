@@ -706,22 +706,68 @@ function chatInstructions(preference) {
 }
 
 async function handleChat(request, env) {
-  if (!allowedPageRequest(request, env)) return json({ success: false, message: apiMessage(request, "Origen no permitido.", "Origin not allowed.") }, 403);
-  if (!withinRateLimit(request)) return json({ success: false, message: apiMessage(request, "Has enviado varias consultas. Vuelve a intentarlo en unos minutos.", "You've sent several questions. Please try again in a few minutes.") }, 429, { "Retry-After": "900" });
-  if (!env.ANTHROPIC_API_KEY) return json({ success: false, message: apiMessage(request, "El asistente no está disponible. Puedes pasar tu pregunta al formulario.", "The assistant is unavailable. You can take your question to the form.") }, 503);
-  if (!isJsonRequest(request)) return json({ success: false, message: apiMessage(request, "Tipo de contenido no permitido.", "Unsupported content type.") }, 415);
+  if (!allowedPageRequest(request, env)) {
+    return json({
+      success: false,
+      code: "origin_not_allowed",
+      retryable: false,
+      showBriefingAction: false,
+      message: apiMessage(request, "Origen no permitido.", "Origin not allowed.")
+    }, 403);
+  }
+  if (!withinRateLimit(request)) {
+    return json({
+      success: false,
+      code: "rate_limited",
+      retryable: false,
+      showBriefingAction: true,
+      message: apiMessage(request, "Has enviado varias consultas. Vuelve a intentarlo en unos minutos.", "You've sent several questions. Please try again in a few minutes.")
+    }, 429, { "Retry-After": "900" });
+  }
+  if (!env.ANTHROPIC_API_KEY) {
+    return json({
+      success: false,
+      code: "assistant_unconfigured",
+      retryable: true,
+      showBriefingAction: true,
+      message: apiMessage(request, "El asistente no está disponible. Puedes pasar tu pregunta al formulario.", "The assistant is unavailable. You can take your question to the form.")
+    }, 503);
+  }
+  if (!isJsonRequest(request)) {
+    return json({
+      success: false,
+      code: "unsupported_media_type",
+      retryable: false,
+      showBriefingAction: false,
+      message: apiMessage(request, "Tipo de contenido no permitido.", "Unsupported content type.")
+    }, 415);
+  }
 
   let body;
   try {
     body = await readJsonBody(request, 12 * 1024);
   } catch (error) {
     const large = error instanceof RangeError;
-    return json({ success: false, message: large ? apiMessage(request, "La consulta es demasiado larga.", "The message is too long.") : apiMessage(request, "Solicitud no válida.", "Invalid request.") }, large ? 413 : 400);
+    return json({
+      success: false,
+      code: large ? "payload_too_large" : "invalid_request",
+      retryable: false,
+      showBriefingAction: large,
+      message: large ? apiMessage(request, "La consulta es demasiado larga.", "The message is too long.") : apiMessage(request, "Solicitud no válida.", "Invalid request.")
+    }, large ? 413 : 400);
   }
   const visitorMessages = Array.isArray(body?.messages)
     ? body.messages.filter((item) => item?.role === "user" && typeof item.content === "string").slice(-4).map((item) => clean(item.content, 1200)).filter(Boolean)
     : [];
-  if (!visitorMessages.length) return json({ success: false, message: apiMessage(request, "Escribe una pregunta para continuar.", "Enter a question to continue.") }, 400);
+  if (!visitorMessages.length) {
+    return json({
+      success: false,
+      code: "empty_message",
+      retryable: false,
+      showBriefingAction: false,
+      message: apiMessage(request, "Escribe una pregunta para continuar.", "Enter a question to continue.")
+    }, 400);
+  }
   const messages = [{ role: "user", content: visitorMessages.join("\n\n") }];
 
   const controller = new AbortController();
@@ -745,14 +791,34 @@ async function handleChat(request, env) {
     });
     if (!response.ok) {
       console.error("Anthropic chat failed", { status: response.status });
-      return json({ success: false, message: apiMessage(request, "No pudimos responder ahora. Puedes continuar en el formulario.", "We couldn’t answer just now. You can continue in the form.") }, 502);
+      return json({
+        success: false,
+        code: "upstream_error",
+        retryable: true,
+        showBriefingAction: true,
+        message: apiMessage(request, "No pudimos responder ahora. Inténtalo de nuevo o continúa por el briefing.", "We couldn't reply just now. Try again or continue with the project brief.")
+      }, 502);
     }
     const data = await response.json();
     const answer = clean((data.content || []).filter((part) => part.type === "text").map((part) => part.text).join("\n"), 3000);
-    return answer ? json({ success: true, answer }) : json({ success: false, message: apiMessage(request, "No llegó una respuesta. Prueba otra vez.", "No reply came through. Please try again.") }, 502);
+    return answer
+      ? json({ success: true, answer })
+      : json({
+        success: false,
+        code: "empty_reply",
+        retryable: true,
+        showBriefingAction: true,
+        message: apiMessage(request, "No llegó una respuesta. Prueba otra vez.", "No reply came through. Please try again.")
+      }, 502);
   } catch (error) {
     console.error("Anthropic chat unavailable", { name: error?.name || "Error" });
-    return json({ success: false, message: apiMessage(request, "El asistente no está disponible ahora. Déjanos tu pregunta en el briefing.", "The assistant is unavailable right now. Leave your question in the project brief.") }, 502);
+    return json({
+      success: false,
+      code: "upstream_unavailable",
+      retryable: true,
+      showBriefingAction: true,
+      message: apiMessage(request, "El asistente no está disponible ahora. Déjanos tu pregunta en el briefing.", "The assistant is unavailable right now. Leave your question in the project brief.")
+    }, 502);
   } finally {
     clearTimeout(timer);
   }
