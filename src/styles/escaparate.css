@@ -206,18 +206,24 @@ html:lang(en) .escaparate :where(h1:not(.sr-only), .titular-visual) { font-size:
   min-height: min(88svh, 880px);
   max-width: 100%;
 }
-.titular-animado .eyebrow {
-  width: fit-content;
-  max-width: 100%;
-  margin: 0 auto;
-  border-radius: 999px;
-  padding: .62rem 1rem;
-  background: color-mix(in srgb, var(--paper) 78%,transparent);
-  border: 1px solid var(--line);
-  font-size: .68rem;
-  line-height: 1.3;
+.studio-proof {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .15rem 1.1rem;
+  margin-top: 1rem;
+  font-size: .87rem;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--ink) 76%, var(--paper));
 }
-.titular-animado .live-dot { height: .5rem; width: .5rem; }
+.titular-animado .studio-proof { justify-content: center; }
+.studio-proof a {
+  display: inline-flex; align-items: center; min-height: 44px;
+  color: var(--ink); font-weight: 700;
+  text-decoration: underline; text-underline-offset: .22em;
+  text-decoration-color: var(--secundario-en-claro);
+}
+.studio-proof a:hover { color: var(--secundario-en-claro); }
 .titular-animado .titular-visual, html:lang(en) .titular-animado .titular-visual {
   margin: clamp(1.5rem, 3.8svh, 3rem) auto clamp(1.35rem, 3.1svh, 2.5rem);
   font-size: calc(clamp(3.75rem, min(7.8vw, 11.6svh), 6.5rem) * var(--escala-h1));
@@ -279,7 +285,7 @@ html:lang(en) .escaparate :where(h1:not(.sr-only), .titular-visual) { font-size:
   align-items: center;
   justify-content: center;
   gap: .34rem;
-  margin-top: clamp(1.4rem,4.2svh,3.25rem);
+  margin-top: clamp(.25rem,1.2svh,1.2rem);
   padding: 0 .75rem;
   min-height: 44px;
   border-radius: var(--radius-pill);
@@ -322,13 +328,14 @@ html:lang(en) .escaparate :where(h1:not(.sr-only), .titular-visual) { font-size:
   .titular-animado .escaparate-descripcion { max-width: 38ch; font-size: clamp(1rem, 3.6vw, 1.12rem); }
   .titular-animado .escaparate-acciones { gap: .58rem; }
   .titular-animado .escaparate-acciones a { font-size: .68rem; padding-inline: .95rem; }
-  .titular-animado .eyebrow { font-size: .594rem; letter-spacing: .05em; }
+  .studio-proof { gap: 0 .9rem; font-size: .81rem; }
   .ondas > span { width: 130vw; background-size: 100% 100%; }
   .ondas > span:first-child { left: -90vw; bottom: -50vw; }
   .ondas > span:last-child { right: -97vw; top: -28vw; }
 }
 @media (max-width:360px) {
   .titular-animado .escaparate-acciones a { font-size: .62rem; padding-inline: .7rem; }
+  .studio-proof { flex-direction: column; align-items: center; }
 }
 
 /* El aviso queda al pie de la presentación y no cubre los botones al entrar. */
