@@ -38,6 +38,20 @@ export const paginasFaqYLegales = {
       preguntas: fields.array(fields.object({
         pregunta: bilingue('Pregunta'),
         respuesta: bilingue('Respuesta', true),
+        siguiente: fields.select({
+          label: 'Enlace debajo de la respuesta',
+          description: 'Elige a dónde llevar a quien quiera dar el siguiente paso.',
+          options: [
+            { label: 'Sin enlace', value: 'ninguno' },
+            { label: 'Calcular el precio de una web', value: 'precio' },
+            { label: 'Consultar por una web', value: 'web' },
+            { label: 'Consultar por una aplicación', value: 'apps' },
+            { label: 'Consultar por redes sociales', value: 'social' },
+            { label: 'Consultar por inteligencia artificial', value: 'ai' },
+            { label: 'Elegir servicio', value: 'consulta' },
+          ],
+          defaultValue: 'ninguno',
+        }),
         enPortada: fields.checkbox({ label: 'Mostrar también en la portada', defaultValue: false }),
       }), {
         label: 'Preguntas y respuestas',
