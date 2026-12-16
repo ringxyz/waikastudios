@@ -262,6 +262,10 @@
       "es": "La garantía cubre la primera versión de la landing base. Las revisiones, los extras y la publicación tienen plazos propios.",
       "en": "The guarantee covers the first draft of the base landing page. Revisions, extras and publication have separate timelines."
     },
+    "offer_quote": {
+      "es": "Calcular precio",
+      "en": "Get estimate"
+    },
     "home_proceso": {
       "es": "Acordamos el contenido, diseñamos la web y la revisamos contigo.",
       "en": "We agree on content, design the site and review it with you."

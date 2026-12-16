@@ -129,8 +129,8 @@
 .offer {
   min-height: 86dvh;
   display: grid;
-  grid-template-columns: .45fr 1.25fr .55fr;
-  gap: 3rem;
+  grid-template-columns: .45fr 1.25fr minmax(15.5rem, .55fr);
+  gap: clamp(1.25rem, 8vw - 3.5rem, 3rem);
   align-items: center;
   background: var(--ink);
   color: var(--paper);

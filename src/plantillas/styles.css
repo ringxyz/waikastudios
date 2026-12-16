@@ -171,7 +171,22 @@ p { line-height: 1.55; }
 .faq-list details[open] summary::after { content: "−"; }
 .faq-list details > p { max-width: 72ch; margin: 0; padding: 0 2rem 1.4rem 0; line-height: 1.65; }
 
-.guarantee-cta { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 1rem; padding: .75rem 1rem; border-radius: var(--radius-pill); background: var(--acid-deep); color: var(--texto-sobre-secundario); font: 800 11px var(--sans); letter-spacing: .04em; text-transform: uppercase; }
+.guarantee-cta {
+  display: inline-flex;
+  justify-self: start;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  min-height: 44px;
+  margin-top: 1rem;
+  padding: .625rem 1rem;
+  border-radius: var(--radius-pill);
+  background: var(--acid-deep);
+  color: var(--texto-sobre-secundario);
+  font: 800 .875rem/1.2 var(--sans);
+  text-align: center;
+  text-transform: uppercase;
+}
 .guarantee-cta:hover, .guarantee-cta:focus-visible { background: var(--ink); color: var(--paper); }
 .guarantee-fineprint { color: #4b5148; font-size: .9rem; }
 
