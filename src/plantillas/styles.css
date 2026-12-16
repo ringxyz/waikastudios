@@ -346,8 +346,8 @@ p { line-height: 1.55; }
 .offer {
   min-height: 86dvh;
   display: grid;
-  grid-template-columns: .45fr 1.25fr .55fr;
-  gap: 3rem;
+  grid-template-columns: .45fr 1.25fr minmax(15.5rem, .55fr);
+  gap: clamp(1.25rem, 8vw - 3.5rem, 3rem);
   align-items: center;
   background: var(--ink);
   color: var(--paper);
@@ -617,7 +617,22 @@ p { line-height: 1.55; }
 .legal-copy h2 { margin-top: 2.5rem; font-size: calc(clamp(1.4rem, 3vw, 2rem) * var(--escala-h2)); }
 .legal-copy p, .legal-copy li { line-height: 1.7; }
 .legal-warning { margin-top: 2rem; padding: 1rem 1.2rem; background: var(--acid-soft); line-height: 1.55; }
-.guarantee-cta { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 1rem; padding: .75rem 1rem; border-radius: var(--radius-pill); background: var(--acid-deep); color: var(--texto-sobre-secundario); font: 800 11px var(--sans); letter-spacing: .04em; text-transform: uppercase; }
+.guarantee-cta {
+  display: inline-flex;
+  justify-self: start;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  min-height: 44px;
+  margin-top: 1rem;
+  padding: .625rem 1rem;
+  border-radius: var(--radius-pill);
+  background: var(--acid-deep);
+  color: var(--texto-sobre-secundario);
+  font: 800 .875rem/1.2 var(--sans);
+  text-align: center;
+  text-transform: uppercase;
+}
 .guarantee-cta:hover, .guarantee-cta:focus-visible { background: var(--ink); color: var(--paper); }
 .guarantee-fineprint { color: #4b5148; font-size: .9rem; }
 .offer-guarantee .guarantee-fineprint { color: rgba(255, 255, 255, .9); font-size: .92rem; line-height: 1.55; text-wrap: pretty; }
