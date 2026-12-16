@@ -49,6 +49,7 @@ export const paginasDeTexto = {
         'offer.eyebrow': 'Línea sobre el título de la oferta', 'offer.title': 'Título de la oferta', 'offer.copy': 'Descripción',
         'offer.commitment': 'Título de la garantía', 'offer.commitmentLabel': 'Garantía · para lectores de pantalla',
         'offer.refund': 'Descripción de la garantía', 'offer.guaranteeFine': 'Condiciones de la garantía',
+        'offer.quote': 'Garantía · botón corto de la calculadora',
         'home.proceso': 'Frase sobre el proceso de trabajo',
       }],
       opiniones: ['Reseñas de clientes y enlace a preguntas', {
