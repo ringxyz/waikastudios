@@ -103,6 +103,28 @@ export default config({
         }),
         descripcionEn: fields.text({ label: 'Texto debajo del nombre en inglés (opcional)' }),
         altEn: fields.text({ label: 'Descripción de la captura en inglés (opcional)' }),
+        sector: fields.select({
+          label: 'Sector (opcional)',
+          options: [
+            { label: 'Salud', value: 'salud' },
+            { label: 'Tecnología', value: 'tecnologia' },
+            { label: 'Música y medios', value: 'musica' },
+            { label: 'Gastronomía', value: 'gastronomia' },
+            { label: 'Moda', value: 'moda' },
+            { label: 'Otros', value: 'otros' },
+          ],
+          defaultValue: 'otros',
+        }),
+        resumen: fields.text({ label: 'Resumen para la vista previa (opcional)', multiline: true }),
+        resumenEn: fields.text({ label: 'Resumen en inglés (opcional)', multiline: true }),
+        alcance: fields.array(fields.text({ label: 'Etiqueta de alcance' }), {
+          label: 'Etiquetas de alcance (opcional)',
+          itemLabel: props => props.value || 'Alcance',
+        }),
+        alcanceEn: fields.array(fields.text({ label: 'Scope tag (English)' }), {
+          label: 'Etiquetas de alcance en inglés (opcional)',
+          itemLabel: props => props.value || 'Scope',
+        }),
       },
     }),
   },

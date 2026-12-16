@@ -53,6 +53,7 @@ function initCoverflow() {
   const carousel = document.querySelector("[data-coverflow]");
   const viewport = carousel?.querySelector("[data-coverflow-viewport]");
   const cards = [...(carousel?.querySelectorAll("[data-coverflow-card]") || [])];
+  const jumps = [...(carousel?.querySelectorAll("[data-coverflow-jump]") || [])];
   const current = carousel?.querySelector("[data-coverflow-current]");
   const useProject = document.querySelector("[data-use-project]");
   if (!carousel || !viewport || cards.length === 0) return;
@@ -85,6 +86,11 @@ function initCoverflow() {
         card.tabIndex = active ? 0 : -1;
         card.setAttribute("aria-hidden", String(!active));
         card.setAttribute("aria-current", active ? "true" : "false");
+      });
+      jumps.forEach((button, index) => {
+        const active = index === selected;
+        button.classList.toggle("is-active", active);
+        button.setAttribute("aria-current", active ? "true" : "false");
       });
       if (current) current.textContent = String(selected + 1).padStart(2, "0");
       if (useProject && cards[selected].dataset.example) {
@@ -174,6 +180,16 @@ function initCoverflow() {
   }, { passive: true });
   cards.forEach((card, index) => card.addEventListener("click", (event) => {
     if (state.suppressClick) { event.preventDefault(); return; }
+    if (index !== state.selected || !card.classList.contains("is-active")) {
+      event.preventDefault();
+      goTo(index);
+    }
+  }));
+  jumps.forEach((button) => button.addEventListener("click", () => {
+    const targetIndex = Number(button.dataset.coverflowJump);
+    if (Number.isInteger(targetIndex) && targetIndex >= 0 && targetIndex < count) {
+      goTo(targetIndex);
+    }
   }));
   carousel.querySelector("[data-coverflow-prev]")?.addEventListener("click", () => nudge(-1));
   carousel.querySelector("[data-coverflow-next]")?.addEventListener("click", () => nudge(1));
@@ -357,10 +373,191 @@ function initHeadline() {
   refresh();
 }
 
+function waikaTranslateSafe(key, fallbackEs, fallbackEn) {
+  if (typeof window.waikaTranslate === "function") {
+    const value = window.waikaTranslate(key);
+    if (value && value !== key) return value;
+  }
+  return document.documentElement.lang === "en" ? (fallbackEn || fallbackEs) : fallbackEs;
+}
+
+function initWorkFilters() {
+  const bar = document.querySelector("[data-work-filters]");
+  const grid = document.querySelector(".work-grid");
+  if (!bar || !grid) return;
+  const cards = [...grid.querySelectorAll(".work-card")];
+  const pills = [...bar.querySelectorAll("[data-filter-credito]")];
+  const sectorSelect = bar.querySelector("[data-filter-sector]");
+  const countEl = bar.querySelector("[data-work-count]");
+  const emptyEl = document.querySelector("[data-work-empty]");
+  const resetBtn = document.querySelector("[data-work-reset]");
+  if (cards.length === 0) return;
+
+  const allowedCreditos = new Set(pills.map(p => p.dataset.filterCredito));
+  const allowedSectors = new Set(sectorSelect ? [...sectorSelect.options].map(o => o.value) : ["all"]);
+  const params = new URLSearchParams(window.location.search);
+  let activeCredito = allowedCreditos.has(params.get("credito")) ? params.get("credito") : "all";
+  let activeSector = allowedSectors.has(params.get("sector")) ? params.get("sector") : "all";
+
+  const syncUrl = () => {
+    const nextUrl = new URL(window.location.href);
+    if (activeCredito === "all") nextUrl.searchParams.delete("credito");
+    else nextUrl.searchParams.set("credito", activeCredito);
+    if (activeSector === "all") nextUrl.searchParams.delete("sector");
+    else nextUrl.searchParams.set("sector", activeSector);
+    history.replaceState(null, "", nextUrl.pathname + nextUrl.search + nextUrl.hash);
+  };
+
+  const updateCount = (visible) => {
+    if (!countEl) return;
+    const total = cards.length;
+    const key = total === 1 ? "work.countShowingOne" : "work.countShowing";
+    const template = waikaTranslateSafe(
+      key,
+      total === 1 ? "Mostrando {visible} de {total} proyecto" : "Mostrando {visible} de {total} proyectos",
+      total === 1 ? "Showing {visible} of {total} project" : "Showing {visible} of {total} projects"
+    );
+    countEl.textContent = template.replace("{visible}", String(visible)).replace("{total}", String(total));
+  };
+
+  const apply = (pushUrl = false) => {
+    let visible = 0;
+    cards.forEach((card) => {
+      const matchCredito = activeCredito === "all" || card.dataset.credito === activeCredito;
+      const matchSector = activeSector === "all" || card.dataset.sector === activeSector;
+      const matches = matchCredito && matchSector;
+      card.hidden = !matches;
+      if (matches) visible += 1;
+    });
+    pills.forEach((pill) => {
+      const active = pill.dataset.filterCredito === activeCredito;
+      pill.classList.toggle("is-active", active);
+      pill.setAttribute("aria-pressed", String(active));
+    });
+    if (sectorSelect && sectorSelect.value !== activeSector) sectorSelect.value = activeSector;
+    grid.classList.toggle("is-filtered", activeCredito !== "all" || activeSector !== "all");
+    if (emptyEl) emptyEl.hidden = visible > 0;
+    updateCount(visible);
+    if (pushUrl) syncUrl();
+  };
+
+  pills.forEach((pill) => {
+    pill.addEventListener("click", () => {
+      activeCredito = pill.dataset.filterCredito || "all";
+      apply(true);
+    });
+  });
+
+  sectorSelect?.addEventListener("change", () => {
+    activeSector = sectorSelect.value || "all";
+    apply(true);
+  });
+
+  resetBtn?.addEventListener("click", () => {
+    activeCredito = "all";
+    activeSector = "all";
+    apply(true);
+  });
+
+  document.addEventListener("waika:locale-change", () => {
+    const visible = cards.filter(card => !card.hidden).length;
+    updateCount(visible);
+  });
+
+  apply(false);
+}
+
+function initWorkDrawer() {
+  const drawer = document.querySelector("#work-drawer");
+  if (!drawer || typeof drawer.showModal !== "function") return;
+  const badgeEl = drawer.querySelector("[data-drawer-badge]");
+  const closeBtn = drawer.querySelector("[data-drawer-close]");
+  const titleEl = drawer.querySelector("[data-drawer-title]");
+  const subtitleEl = drawer.querySelector("[data-drawer-subtitle]");
+  const imgEl = drawer.querySelector("[data-drawer-img]");
+  const summaryEl = drawer.querySelector("[data-drawer-summary]");
+  const tagsEl = drawer.querySelector("[data-drawer-tags]");
+  const similarLink = drawer.querySelector("[data-drawer-similar]");
+  const visitLink = drawer.querySelector("[data-drawer-visit]");
+
+  let activeCard = null;
+  let lastTrigger = null;
+
+  const populate = (card) => {
+    const en = document.documentElement.lang === "en";
+    const slug = card.dataset.slug || card.id.replace(/^proyecto-/, "");
+    const siteLink = card.querySelector(".work-site");
+    const disclosure = card.querySelector(".work-disclosure");
+    const title = card.querySelector(".work-card-meta strong")?.textContent?.trim() || "";
+    const small = card.querySelector(".work-card-meta small");
+    const subtitle = (en ? small?.dataset.descripcionEn : small?.dataset.descripcionEs) || small?.textContent?.trim() || "";
+    const img = card.querySelector("figure img");
+    const summary = (en ? card.dataset.resumenEn : card.dataset.resumenEs) || "";
+    const rawTags = (en ? card.dataset.alcanceEn : card.dataset.alcanceEs) || "";
+    const tags = rawTags.split("|").map(t => t.trim()).filter(Boolean);
+
+    if (badgeEl) {
+      const badgeKey = disclosure?.dataset.i18n;
+      badgeEl.textContent = badgeKey
+        ? waikaTranslateSafe(badgeKey, disclosure?.textContent?.trim() || "", disclosure?.textContent?.trim() || "")
+        : (disclosure?.textContent?.trim() || "");
+    }
+    if (titleEl) titleEl.textContent = title;
+    if (subtitleEl) subtitleEl.textContent = subtitle;
+    if (imgEl && img) {
+      imgEl.src = img.currentSrc || img.getAttribute("src") || "";
+      imgEl.alt = (en ? img.dataset.altEn : img.dataset.altEs) || img.alt || title;
+    }
+    if (summaryEl) summaryEl.textContent = summary;
+    if (tagsEl) {
+      tagsEl.replaceChildren(...tags.map((tag) => {
+        const span = document.createElement("span");
+        span.className = "work-drawer-tag";
+        span.textContent = tag;
+        return span;
+      }));
+    }
+    if (similarLink) {
+      similarLink.href = "/onboarding.html?ref=" + encodeURIComponent(slug);
+    }
+    if (visitLink && siteLink) {
+      visitLink.href = siteLink.href;
+    }
+  };
+
+  document.querySelectorAll(".work-card .work-site").forEach((link) => {
+    link.addEventListener("click", (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+      const card = link.closest(".work-card");
+      if (!card) return;
+      event.preventDefault();
+      activeCard = card;
+      lastTrigger = link;
+      populate(card);
+      drawer.showModal();
+    });
+  });
+
+  closeBtn?.addEventListener("click", () => drawer.close());
+  drawer.addEventListener("click", (event) => {
+    if (event.target === drawer) drawer.close();
+  });
+  drawer.addEventListener("close", () => {
+    const target = lastTrigger;
+    activeCard = null;
+    if (target && typeof target.focus === "function") target.focus();
+  });
+  document.addEventListener("waika:locale-change", () => {
+    if (drawer.open && activeCard) populate(activeCard);
+  });
+}
+
 initHeadline();
 initProjectPreview();
 initCoverflow();
 initMarquee();
+initWorkFilters();
+initWorkDrawer();
 function updateHorizontalRail() {
   if (!horizontal || !rail) return;
   if (prefersReducedMotion || window.innerWidth <= 1180 || window.innerHeight <= 920) {

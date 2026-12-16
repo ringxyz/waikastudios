@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { metadatosProyecto } from '../contenido/proyectos-meta.mjs';
 
 interface Props {
   id: string;
@@ -10,8 +11,19 @@ interface Props {
 const { id, proyecto, prioridad } = Astro.props;
 const demo = proyecto.credito === 'demo';
 const agencia = proyecto.credito === 'agencia';
+const meta = metadatosProyecto(id, proyecto);
 ---
-<article id={`proyecto-${id}`} class="work-card">
+<article
+  id={`proyecto-${id}`}
+  class="work-card"
+  data-slug={id}
+  data-credito={proyecto.credito}
+  data-sector={meta.sector}
+  data-resumen-es={meta.resumen}
+  data-resumen-en={meta.resumenEn}
+  data-alcance-es={meta.alcance.join('|')}
+  data-alcance-en={meta.alcanceEn.join('|')}
+>
   <a class="work-site" href={proyecto.enlace} target="_blank" rel="noopener noreferrer">
   <figure>
     <img src={proyecto.imagen} width="1280" height="800" alt={proyecto.alt}
