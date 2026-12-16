@@ -44,7 +44,7 @@ function aplicarPreguntas(raiz, datos, portada) {
   for (const hijo of [...lista.childNodes]) dom.detachNode(hijo);
   const entradas = portada ? datos.preguntas.filter(item => item.enPortada) : datos.preguntas;
   for (const {pregunta, respuesta, siguiente} of entradas) {
-    const ficha = elemento('details', portada ? { class: 'home-faq-item' } : {});
+    const ficha = elemento('details', {});
     dom.appendChild(ficha, reemplazarTexto(elemento('summary', {}), pregunta));
     dom.appendChild(ficha, reemplazarTexto(elemento('p', {}), respuesta));
     if (acciones.has(siguiente)) {

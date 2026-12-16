@@ -17,13 +17,23 @@ export async function leerLogos(raiz) {
 }
 
 function marca(dato, pagos, urls) {
+  if (pagos) {
+    const clase = 'payment-mark payment-mark--' + dato.nombre.toLowerCase().replace(/[^a-z0-9-]/g, '');
+    const nombre = elemento('span', { class: 'payment-mark-name' }, dato.nombre);
+    const visual = dato.soloImagen
+      ? elemento('span', { class: 'payment-mark-dot', 'aria-hidden': 'true' })
+      : elemento('img', {
+          src: urls.get(dato.imagen), alt: '', loading: 'lazy', decoding: 'async',
+          width: '18', height: '18', class: 'payment-mark-logo', 'aria-hidden': 'true',
+        });
+    return elemento('li', { class: clase }, visual, nombre);
+  }
   const imagen = elemento('img', {
     src: urls.get(dato.imagen), alt: '', loading: 'lazy', decoding: 'async',
-    width: pagos ? '112' : '32', height: '32', class: pagos ? 'payment-mark-logo' : 'tool-logo',
+    width: '32', height: '32', class: 'tool-logo',
   });
-  const nombre = elemento('span', { class: dato.soloImagen ? 'sr-only' : pagos ? 'payment-mark-name' : 'tool-logo-name' }, dato.nombre);
-  const clase = pagos ? 'payment-mark payment-mark--' + dato.nombre.toLowerCase().replace(/[^a-z0-9-]/g, '') : 'tool-logo-item';
-  return elemento('li', { class: clase }, imagen, nombre);
+  const nombre = elemento('span', { class: dato.soloImagen ? 'sr-only' : 'tool-logo-name' }, dato.nombre);
+  return elemento('li', { class: 'tool-logo-item' }, imagen, nombre);
 }
 
 export function aplicarLogos(doc, datos, textos) {
