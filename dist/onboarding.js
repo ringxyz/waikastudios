@@ -284,7 +284,8 @@ function incomingSelection() {
   const raw = url.searchParams.get("quote");
   const requested = url.searchParams.get("servicio");
   const from = url.searchParams.get("desde");
-  const source = allowedEntries.has(from) && from !== "presupuesto" ? from : undefined;
+  const refParam = publicExample(url.searchParams.get("ref"));
+  const source = allowedEntries.has(from) && from !== "presupuesto" ? from : (refParam ? "trabajos" : undefined);
   try {
     const stored = sessionStorage.getItem("waika-chat-question");
     sessionStorage.removeItem("waika-chat-question");
@@ -298,11 +299,11 @@ function incomingSelection() {
       }
     }
   } catch {}
-  const route = allowedServices.includes(requested) ? requested : null;
-  const selectedExample = route === "web" ? publicExample(url.searchParams.get("ejemplo")) : undefined;
+  const route = allowedServices.includes(requested) ? requested : (refParam ? "web" : null);
+  const selectedExample = route === "web" ? (publicExample(url.searchParams.get("ejemplo")) || refParam) : undefined;
   let quote = null;
   try { if (raw && raw.length <= 1000) quote = normalizeQuoteSelection(JSON.parse(raw)); } catch {}
-  const parameters = ["quote", "servicio", "consulta", "desde", "ejemplo"];
+  const parameters = ["quote", "servicio", "consulta", "desde", "ejemplo", "ref"];
   if (parameters.some(key => url.searchParams.has(key))) {
     for (const key of parameters) url.searchParams.delete(key);
     history.replaceState(null, "", url.pathname + url.search + url.hash);

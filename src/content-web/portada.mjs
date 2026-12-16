@@ -108,6 +108,32 @@ function actualizarPortafolio(seccion, proyectos, destacados, textos) {
     const actual = nodos.find(nodo => atributo(nodo, 'data-coverflow-current') !== undefined);
     actual.parentNode.childNodes = [actual];
     dom.insertText(actual.parentNode, ' / ' + tarjetas.length);
+    if (controles) {
+      const botones = controles.childNodes.find(nodo => tieneClase(nodo, 'coverflow-buttons'));
+      const existentes = controles.childNodes.find(nodo => tieneClase(nodo, 'coverflow-dots'));
+      if (existentes) dom.detachNode(existentes);
+      const grupo = elemento('div', {
+        class: 'coverflow-dots',
+        'data-coverflow-dots': '',
+        role: 'group',
+        'data-i18n-aria': 'work.jumpGroup',
+        'aria-label': 'Saltar a un proyecto',
+      }, ...tarjetas.map((proyecto, i) => elemento('button', {
+        type: 'button',
+        class: i === 0 ? 'coverflow-dot is-active' : 'coverflow-dot',
+        'data-coverflow-jump': String(i),
+        'aria-current': i === 0 ? 'true' : 'false',
+      },
+        elemento('span', { class: 'coverflow-dot-mark', 'aria-hidden': 'true' }),
+        elemento('span', {
+          class: 'sr-only',
+          'data-es': `Ver proyecto ${i + 1}: ${proyecto.nombre}`,
+          'data-en': `View project ${i + 1}: ${proyecto.nombre}`,
+        }, `Ver proyecto ${i + 1}: ${proyecto.nombre}`),
+      )));
+      if (botones) dom.insertBefore(controles, grupo, botones);
+      else dom.appendChild(controles, grupo);
+    }
   } else {
     if (controles) dom.detachNode(controles);
     const ayuda = nodos.find(nodo => atributo(nodo, 'data-i18n') === 'portfolio.drag');

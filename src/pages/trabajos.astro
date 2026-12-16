@@ -2,10 +2,18 @@
 import { getCollection } from 'astro:content';
 import FichaProyecto from '../components/FichaProyecto.astro';
 import diseno from '../config/diseno-trabajos.json';
+import { etiquetasSector, inferirSector } from '../contenido/proyectos-meta.mjs';
 import estilosTrabajos from '../styles/trabajos.css?url&no-inline';
 
 const proyectos = await getCollection('proyectos', ({ data }) => !data.oculto);
 proyectos.sort((a, b) => a.data.orden - b.data.orden || a.data.nombre.localeCompare(b.data.nombre, 'es'));
+const totalProyectos = proyectos.length;
+const conteoCredito = {
+  directo: proyectos.filter(p => p.data.credito === 'directo').length,
+  agencia: proyectos.filter(p => p.data.credito === 'agencia').length,
+  demo: proyectos.filter(p => p.data.credito === 'demo').length,
+};
+const sectoresDisponibles = [...new Set(proyectos.map(p => inferirSector(p.id, p.data)))];
 const portadaSocial = (proyectos.find(proyecto => proyecto.id === 'claudia-rivas') ?? proyectos[0])?.data;
 const imagenSocial = new URL(portadaSocial?.imagen ?? '/media/waika-bosque-hero-poster.jpg', 'https://waikastudios.com').href;
 ---
@@ -70,6 +78,47 @@ const imagenSocial = new URL(portadaSocial?.imagen ?? '/media/waika-bosque-hero-
           <h1 data-i18n="work.title">Webs reales. Contexto claro.</h1>
           <p data-i18n="work.intro">Un recorrido por proyectos para clientes de Waika Studios y colaboraciones realizadas para otras agencias.</p>
         </header>
+        <section class="work-filters" data-work-filters>
+          <div class="work-filter-pills" role="group" data-i18n-aria="work.filterAria" aria-label="Filtrar proyectos por categoría">
+            <button type="button" class="work-filter-pill is-active" data-filter-credito="all" aria-pressed="true">
+              <span data-i18n="work.filterAll">Todos</span>
+              <span class="work-filter-count">({totalProyectos})</span>
+            </button>
+            {conteoCredito.directo > 0 && (
+              <button type="button" class="work-filter-pill" data-filter-credito="directo" aria-pressed="false">
+                <span data-i18n="work.filterClient">Cliente Waika</span>
+                <span class="work-filter-count">({conteoCredito.directo})</span>
+              </button>
+            )}
+            {conteoCredito.agencia > 0 && (
+              <button type="button" class="work-filter-pill" data-filter-credito="agencia" aria-pressed="false">
+                <span data-i18n="work.filterAgency">Colaboración Lymbicorp</span>
+                <span class="work-filter-count">({conteoCredito.agencia})</span>
+              </button>
+            )}
+            {conteoCredito.demo > 0 && (
+              <button type="button" class="work-filter-pill" data-filter-credito="demo" aria-pressed="false">
+                <span data-i18n="work.filterDemo">Demostración</span>
+                <span class="work-filter-count">({conteoCredito.demo})</span>
+              </button>
+            )}
+          </div>
+          <div class="work-filter-meta">
+            <div class="work-sector-wrap">
+              <label class="sr-only" for="work-sector-filter" data-i18n="work.sectorLabel">Filtrar por sector</label>
+              <select id="work-sector-filter" class="work-sector-select" data-filter-sector>
+                <option value="all" data-i18n="work.sectorAll">Todos los sectores</option>
+                {sectoresDisponibles.map(sector => {
+                  const info = etiquetasSector[sector] || etiquetasSector.otros;
+                  return <option value={sector} data-i18n={info.key}>{info.es}</option>;
+                })}
+              </select>
+            </div>
+            <p class="work-count" data-work-count aria-live="polite">
+              Mostrando {totalProyectos} de {totalProyectos} proyectos
+            </p>
+          </div>
+        </section>
         <div class="work-grid" aria-label="Proyectos web"
           data-columnas-escritorio={diseno.columnasEscritorio} data-columnas-movil={diseno.columnasMovil}
           data-imagen-escritorio={diseno.imagenEscritorio} data-imagen-movil={diseno.imagenMovil}
@@ -78,12 +127,41 @@ const imagenSocial = new URL(portadaSocial?.imagen ?? '/media/waika-bosque-hero-
             <FichaProyecto id={entrada.id} proyecto={entrada.data} prioridad={index === 0} />
           ))}
         </div>
+        <div class="work-empty" data-work-empty hidden>
+          <p data-i18n="work.empty">No hay proyectos con este filtro.</p>
+          <button type="button" class="work-filter-pill is-active" data-work-reset data-i18n="work.resetFilters">Ver todos los proyectos</button>
+        </div>
         <section class="page-cta">
           <h2 data-i18n="work.cta">¿Tienes un proyecto parecido?</h2>
           <a class="cta-button" href="/onboarding.html?desde=trabajos&amp;servicio=web" data-i18n="cta.start">Empezar proyecto</a>
         </section>
       </div>
     </main>
+    <dialog class="work-drawer" id="work-drawer" aria-labelledby="work-drawer-title">
+      <div class="work-drawer-panel">
+        <div class="work-drawer-body">
+          <div class="work-drawer-top">
+            <span class="work-drawer-badge" data-drawer-badge></span>
+            <button type="button" class="work-drawer-close" data-drawer-close data-i18n-aria="work.drawerClose" aria-label="Cerrar vista previa">
+              <span aria-hidden="true">×</span>
+            </button>
+          </div>
+          <div class="work-drawer-head">
+            <h2 id="work-drawer-title" data-drawer-title></h2>
+            <p class="work-drawer-subtitle" data-drawer-subtitle></p>
+          </div>
+          <figure class="work-drawer-preview">
+            <img data-drawer-img width="1280" height="800" alt="" decoding="async" />
+          </figure>
+          <p class="work-drawer-summary" data-drawer-summary></p>
+          <div class="work-drawer-tags" data-drawer-tags></div>
+        </div>
+        <div class="work-drawer-actions">
+          <a class="work-drawer-btn work-drawer-btn-primary" data-drawer-similar href="/onboarding.html" data-i18n="work.drawerSimilar">Pedir algo parecido</a>
+          <a class="work-drawer-btn work-drawer-btn-secondary" data-drawer-visit href="https://waikastudios.com" target="_blank" rel="noopener noreferrer" data-i18n="work.open">Visitar web ↗</a>
+        </div>
+      </div>
+    </dialog>
     <footer>
       <a class="footer-brand" href="/">
         <img src="/waika-logo-horizontal.png" width="373" height="113" loading="lazy" decoding="async" alt="Waika Studios" />
