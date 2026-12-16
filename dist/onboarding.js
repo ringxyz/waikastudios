@@ -32,8 +32,14 @@ let sentCurrency;
 const allowedServices = [...form.querySelectorAll('input[name="service"]')].map(field => field.value);
 const reference = document.querySelector("#briefing-reference");
 const contact = document.querySelector("#briefing-contact");
+const followUp = document.querySelector("#follow-up");
+const postActions = document.querySelector("#briefing-post-actions");
+const retryNotificationButton = document.querySelector("#retry-notification");
+const newBriefingButton = document.querySelector("#new-briefing");
+const retryError = document.querySelector("#briefing-retry-error");
 let restoredStep = 0;
 let lastReceipt = null;
+let retryErrorState = null;
 const booking = form.querySelector(".ai-booking");
 const openAgenda = document.querySelector("#show-agenda");
 function selectRoute() {
@@ -207,8 +213,9 @@ function scheduleDraftExpiry(expiresAt) {
 }
 
 function saveDraft() {
-  if (form.classList.contains("is-complete") || draftConflict) return;
-  clearDraftButton.hidden = false;
+  const retryablePending = Boolean(lastReceipt?.notificationPending && lastReceipt.retryable === true);
+  if ((form.classList.contains("is-complete") && !retryablePending) || draftConflict) return;
+  if (!retryablePending) clearDraftButton.hidden = false;
   try {
     const savedAt = Date.now();
     const other = JSON.parse(localStorage.getItem(storageKey) || "null");
@@ -216,8 +223,8 @@ function saveDraft() {
       showDraftConflict();
       return;
     }
-    const pending = lastReceipt?.notificationPending
-      ? { reference: lastReceipt.reference, retryable: lastReceipt.retryable === true, currency: sentCurrency }
+    const pending = retryablePending
+      ? { reference: lastReceipt.reference, retryable: true, currency: sentCurrency }
       : null;
     // Keep details for a return to the long path. Only readData() goes to the server.
     const visible = readData();
@@ -247,6 +254,12 @@ function restoreDraft() {
     try { localStorage.removeItem(storageKey); } catch {}
     return;
   }
+  if (saved.pending) {
+    if (saved.pending.retryable !== true || !/^WK-[A-F0-9]{12}$/.test(saved.pending.reference)) {
+      try { localStorage.removeItem(storageKey); } catch {}
+      return;
+    }
+  }
   draftLoaded = true;
   savedRevision = saved.savedAt;
   details = saved.data;
@@ -256,9 +269,9 @@ function restoreDraft() {
   clearDraftButton.hidden = false;
   scheduleDraftExpiry(saved.savedAt + draftLifetimeMs);
   if (Number.isInteger(saved.step) && saved.step > 0) restoredStep = saved.step;
-  if (/^WK-[A-F0-9]{12}$/.test(saved.pending?.reference)) {
+  if (saved.pending?.retryable === true && /^WK-[A-F0-9]{12}$/.test(saved.pending.reference)) {
     if (["EUR", "USD"].includes(saved.pending.currency)) sentCurrency = saved.pending.currency;
-    lastReceipt = { reference: saved.pending.reference, retryable: saved.pending.retryable === true,
+    lastReceipt = { reference: saved.pending.reference, retryable: true,
       crmAccepted: true, notificationPending: true };
   }
   quick.checked = saved.data.quick === "on";
@@ -312,13 +325,17 @@ function incomingSelection() {
   return route ? { route, source, example: selectedExample } : null;
 }
 
-function setNextButtonLabel(text) {
+function setActionButtonLabel(button, text) {
   const label = document.createElement('span');
   label.textContent = text;
   const arrow = document.createElement('span');
   arrow.setAttribute('aria-hidden', 'true');
   arrow.textContent = '↗';
-  nextButton.replaceChildren(label, ' ', arrow);
+  button.replaceChildren(label, ' ', arrow);
+}
+
+function setNextButtonLabel(text) {
+  setActionButtonLabel(nextButton, text);
 }
 
 function showStep(index, focusHeading = true) {
@@ -329,6 +346,10 @@ function showStep(index, focusHeading = true) {
   if (draftConflict) return;
   contact.hidden = reference.hidden = true;
   booking.hidden = true;
+  followUp.hidden = true;
+  postActions.hidden = true;
+  retryError.hidden = true;
+  retryError.textContent = "";
   status.className = "form-status";
   steps.forEach((step, stepIndex) => step.classList.toggle("is-active", stepIndex === index));
   const percent = index ? Math.round(((index + 1) / steps.length) * 100) : 0;
@@ -424,42 +445,43 @@ function showReceipt(result) {
   reference.hidden = !code;
   reference.textContent = code ? (en ? "Reference " : "Referencia ") + code : "";
   contact.hidden = result?.success === true;
-  contact.querySelector("a").href = "mailto:waikastudios@gmail.com" + (code ? "?subject=" + code : "");
+  const link = contact.querySelector("a");
+  link.href = "mailto:waikastudios@gmail.com" + (code ? "?subject=" + code : "");
+  if (result?.notificationPending) {
+    contact.replaceChildren(
+      en ? "If you need help, email us at " : "Si necesitas ayuda, escríbenos a ",
+      link
+    );
+  } else {
+    contact.replaceChildren(link);
+  }
 }
 
 function showProblem(result = {}) {
   setSending(false);
   const en = document.documentElement.lang === "en";
-  const pending = result.crmAccepted && result.notificationPending;
-  if (!pending) {
-    sentCurrency = undefined;
-    renderQuoteSelection();
-  }
+  sentCurrency = undefined;
+  renderQuoteSelection();
   lastReceipt = result;
   showReceipt(result);
+  postActions.hidden = true;
+  retryErrorState = null;
+  retryError.hidden = true;
+  retryError.textContent = "";
   status.className = "form-status error";
-  const message = pending
-    ? (en ? "Request recorded. Email confirmation is pending." : "Solicitud registrada. La confirmación por correo está pendiente.")
-    : result.message || (en ? "We couldn't confirm receipt. Check your connection." : "No hemos podido confirmar el registro. Revisa tu conexión.");
+  const message = result.message || (en ? "We couldn't confirm receipt. Check your connection." : "No hemos podido confirmar el registro. Revisa tu conexión.");
   status.textContent = message +
     (en ? " If you need help, email us." : " Si necesitas ayuda, escríbenos por correo.");
-  steps[currentStep].inert = Boolean(pending);
-  if (pending) {
-    removeExample.hidden = true;
-    changeService.hidden = expandButton.hidden = true;
-    booking.hidden = service() !== "ai";
-    nextButton.hidden = !result.retryable;
-    if (result.retryable) setNextButtonLabel(en ? "Retry notification" : "Reintentar aviso");
-    backButton.hidden = true;
-  }
+  steps[currentStep].inert = false;
   status.focus({preventScroll:true});
   status.scrollIntoView({block:"center"});
 }
 
-function showCompletion(result) {
+function showPendingConfirmation(result, retryFailure = null, focus = true) {
+  const localeEn = en();
   lastReceipt = result;
   showReceipt(result);
-  allSteps.forEach((step) => { step.classList.remove("is-active"); step.hidden = true; });
+  allSteps.forEach((step) => { step.classList.remove("is-active"); step.hidden = true; step.inert = false; });
   progress.hidden = true;
   serviceInfo.hidden = expandButton.hidden = exampleBox.hidden = true;
   actions.hidden = true;
@@ -467,7 +489,42 @@ function showCompletion(result) {
   form.classList.add("is-complete");
   clearDraftButton.hidden = true;
   booking.hidden = service() !== "ai";
-  document.querySelector("#follow-up").hidden = !booking.hidden;
+  followUp.hidden = !booking.hidden;
+  delete status.dataset.i18n;
+  status.textContent = localeEn
+    ? "Request recorded. Email confirmation is pending."
+    : "Solicitud registrada. La confirmación por correo está pendiente.";
+  status.className = "form-status ok briefing-success briefing-pending";
+  status.setAttribute("tabindex", "-1");
+  retryErrorState = retryFailure;
+  retryError.hidden = !retryFailure;
+  retryError.textContent = retryFailure ? (localeEn ? retryFailure.en : retryFailure.es) : "";
+  postActions.hidden = false;
+  retryNotificationButton.hidden = result?.retryable !== true;
+  setActionButtonLabel(retryNotificationButton, localeEn ? "Retry notification" : "Reintentar aviso");
+  newBriefingButton.textContent = localeEn ? "Start another briefing" : "Empezar otro briefing";
+  if (focus) {
+    status.focus({ preventScroll: true });
+    form.scrollIntoView({ block: "start" });
+  }
+}
+
+function showCompletion(result) {
+  lastReceipt = result;
+  showReceipt(result);
+  allSteps.forEach((step) => { step.classList.remove("is-active"); step.hidden = true; step.inert = false; });
+  progress.hidden = true;
+  serviceInfo.hidden = expandButton.hidden = exampleBox.hidden = true;
+  actions.hidden = true;
+  saveNote.hidden = true;
+  postActions.hidden = true;
+  retryErrorState = null;
+  retryError.hidden = true;
+  retryError.textContent = "";
+  form.classList.add("is-complete");
+  clearDraftButton.hidden = true;
+  booking.hidden = service() !== "ai";
+  followUp.hidden = !booking.hidden;
   status.dataset.i18n = short ? "intake.receivedShort" : "onboarding.received";
   status.textContent = t(status.dataset.i18n);
   status.className = "form-status ok briefing-success";
@@ -521,11 +578,21 @@ function answersFor(data) {
 }
 
 function setSending(value) {
+  const retrying = Boolean(lastReceipt?.notificationPending);
   sending = value;
   form.setAttribute("aria-busy", String(value));
-  for (const button of [nextButton,backButton,clearDraftButton,changeService,expandButton,removeExample]) button.disabled = value;
+  for (const button of [nextButton, backButton, clearDraftButton, changeService, expandButton, removeExample, retryNotificationButton, newBriefingButton]) {
+    button.disabled = value;
+  }
   if (!value) {
     setNextButtonLabel(sendLabel());
+    setActionButtonLabel(retryNotificationButton, en() ? "Retry notification" : "Reintentar aviso");
+    return;
+  }
+  if (retrying) {
+    retryNotificationButton.textContent = en() ? "Retrying notification…" : "Reintentando aviso…";
+    retryError.hidden = true;
+    retryError.textContent = "";
     return;
   }
   nextButton.textContent = t("onboarding.sending", "Enviando tu solicitud…", "Sending your request…");
@@ -534,18 +601,27 @@ function setSending(value) {
 }
 
 async function submitBriefing() {
-  if (nextButton.disabled || sending || draftConflict) return;
+  if (sending || draftConflict) return;
+  const isRetry = Boolean(lastReceipt?.notificationPending);
   setSending(true);
   const data = readData();
   if (quoteSelection) sentCurrency ??= window.waikaCurrency();
-  steps[currentStep].inert = true;
+  if (!isRetry && steps[currentStep]) steps[currentStep].inert = true;
   let challenge;
   try {
     challenge = await getFormChallenge();
     const remainingWait = challenge.issuedAt + challenge.minWaitMs - Date.now();
     if (remainingWait > 0) await new Promise((resolve) => window.setTimeout(resolve, remainingWait + 100));
   } catch {
-    showProblem(lastReceipt?.notificationPending ? lastReceipt : {message: t("onboarding.invalid", "No pudimos validar el formulario.", "We couldn't validate the form.")});
+    setSending(false);
+    if (lastReceipt?.notificationPending) {
+      showPendingConfirmation(lastReceipt, {
+        es: "No pudimos validar el reintento. Inténtalo de nuevo en unos segundos o escríbenos por correo.",
+        en: "We couldn't validate the retry. Try again in a few seconds or email us."
+      });
+    } else {
+      showProblem({ message: t("onboarding.invalid", "No pudimos validar el formulario.", "We couldn't validate the form.") });
+    }
     return;
   }
   const payload = {
@@ -576,9 +652,26 @@ async function submitBriefing() {
       body: JSON.stringify(payload)
     });
     const result = await response.json();
+    if (result.crmAccepted && result.notificationPending) {
+      lastReceipt = result;
+      formChallenge = null;
+      if (result.retryable === true) {
+        saveDraft();
+      } else {
+        removeOwnDraft();
+        window.clearTimeout(draftExpiryTimer);
+        draftLoaded = false;
+        savedRevision = 0;
+      }
+      setSending(false);
+      showPendingConfirmation(result, isRetry && result.retryable === true ? {
+        es: "El aviso sigue pendiente. Puedes volver a intentarlo más tarde o escribirnos con tu referencia.",
+        en: "The notification is still pending. You can try again later or email us with your reference."
+      } : null);
+      return;
+    }
     if (!response.ok || result.success !== true) {
-      if (result.notificationPending || !lastReceipt?.notificationPending) lastReceipt = result;
-      if (result.notificationPending) saveDraft();
+      if (!lastReceipt?.notificationPending) lastReceipt = result;
       throw new Error("Unconfirmed");
     }
     removeOwnDraft();
@@ -587,7 +680,15 @@ async function submitBriefing() {
     showCompletion(result);
   } catch {
     formChallenge = null;
-    showProblem(lastReceipt || {});
+    setSending(false);
+    if (lastReceipt?.notificationPending) {
+      showPendingConfirmation(lastReceipt, {
+        es: "No pudimos reenviar el aviso ahora mismo. Tu solicitud sigue registrada; inténtalo de nuevo o escríbenos por correo.",
+        en: "We couldn't resend the notification right now. Your request is still recorded; try again or email us."
+      });
+    } else {
+      showProblem(lastReceipt || {});
+    }
   }
 }
 
@@ -692,13 +793,22 @@ function clearDraft() {
   quoteSelection = null;
   renderQuoteSelection();
   lastReceipt = null;
+  retryErrorState = null;
+  retryError.hidden = true;
+  retryError.textContent = "";
+  form.classList.remove("is-complete");
+  actions.hidden = false;
+  saveNote.hidden = false;
+  postActions.hidden = true;
+  followUp.hidden = true;
+  booking.hidden = true;
   nextButton.hidden = false;
   const agenda = document.querySelector("#agenda");
   agenda.replaceChildren();
   agenda.hidden = true;
   openAgenda.setAttribute("aria-expanded", "false");
   form.reset();
-  allSteps.forEach(step => { step.inert = false; });
+  allSteps.forEach(step => { step.hidden = false; step.inert = false; });
   submissionId = createSubmissionId();
   formChallenge = null;
   selectRoute();
@@ -764,6 +874,15 @@ function showDraftConflict() {
   status.append(document.createElement("br"), reload);
   status.focus();
 }
+retryNotificationButton.addEventListener("click", () => {
+  if (sending || draftConflict || !lastReceipt?.notificationPending || lastReceipt.retryable !== true) return;
+  submitBriefing();
+});
+newBriefingButton.addEventListener("click", () => {
+  if (sending || draftConflict) return;
+  clearDraft();
+  showStep(0);
+});
 clearDraftButton.addEventListener("click", () => confirmDiscard());
 window.addEventListener("storage", event => {
   if (event.key !== storageKey || draftConflict || (!draftLoaded && !event.newValue)) return;
@@ -781,7 +900,7 @@ document.addEventListener("waika:locale-change", () => {
   if (draftConflict) { showDraftConflict(); return; }
   renderQuoteSelection();
   if (lastReceipt?.success) showReceipt(lastReceipt);
-  else if (lastReceipt?.notificationPending) showProblem(lastReceipt);
+  else if (lastReceipt?.notificationPending) showPendingConfirmation(lastReceipt, retryErrorState, false);
   else {
     const hadErrors = Boolean(form.querySelector("[aria-invalid]"));
     showStep(currentStep, false);
@@ -796,8 +915,11 @@ restoreDraft();
 previousService = service();
 selectRoute();
 showStep(service() && restoredStep < steps.length ? restoredStep : 0, false);
-if (lastReceipt?.notificationPending && currentStep === steps.length - 1) showProblem(lastReceipt);
-else lastReceipt = null;
+if (lastReceipt?.notificationPending && lastReceipt.retryable === true && currentStep === steps.length - 1) {
+  showPendingConfirmation(lastReceipt, null, false);
+} else {
+  lastReceipt = null;
+}
 const incoming = incomingSelection();
 if (incoming && !draftLoaded) startIncoming(incoming, false);
 else if (incoming && (incoming.route !== service() || ((incoming.quote || incoming.example) && lastReceipt?.notificationPending))) confirmDiscard(incoming);

@@ -13,7 +13,7 @@
     "prestart": "node scripts/preparar-satoshi.mjs",
     "start": "node server.js",
     "vista": "node scripts/vista-local.mjs",
-    "test": "node tests/worker.test.mjs && node tests/site.test.mjs",
+    "test": "node tests/worker.test.mjs && node tests/site.test.mjs && node tests/onboarding.test.mjs",
     "medir": "node scripts/medir-paginas.mjs"
   },
   "engines": {
