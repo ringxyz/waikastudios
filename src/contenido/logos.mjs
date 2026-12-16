@@ -48,12 +48,25 @@ export function aplicarLogos(doc, datos, textos) {
   const carrusel = nodos.find(el => tieneClase(el, 'portfolio-showcase'));
   if (carrusel && datos.tecnologias.length) {
     const titulo = textos['tools.eyebrow']?.es || 'Herramientas que usamos';
+    const pausar = textos['marquee.pause']?.es || 'Pausar movimiento';
     const grupos = [false,true].map(copia => elemento('ul', {
       class: 'tools-marquee-group', ...(copia ? { 'aria-hidden': 'true' } : {}),
     }, ...datos.tecnologias.map(dato => marca(dato, false, datos.urls))));
+    const controles = elemento('div', { class: 'tools-marquee-controls' },
+      elemento('button', {
+        class: 'ticker-motion-toggle tools-motion-toggle',
+        type: 'button',
+        'data-tools-toggle': '',
+        'data-i18n-aria': 'marquee.pause',
+        'aria-pressed': 'false',
+        'aria-label': pausar,
+      },
+        elemento('span', { 'aria-hidden': 'true' }, 'Ⅱ'),
+        elemento('span', { class: 'sr-only', 'data-i18n': 'marquee.pause' }, pausar)));
     const seccion = elemento('section', { class: 'portfolio-tools-strip', 'data-i18n-aria': 'tools.eyebrow', 'aria-label': titulo },
-      elemento('div', { class: 'tools-marquee', tabindex: '0', role: 'region', 'aria-label': titulo },
-        elemento('div', { class: 'tools-marquee-track' }, ...grupos)));
+      elemento('div', { class: 'tools-marquee', tabindex: '0' },
+        elemento('div', { class: 'tools-marquee-track' }, ...grupos)),
+      controles);
     dom.appendChild(carrusel.parentNode, seccion);
   }
 }

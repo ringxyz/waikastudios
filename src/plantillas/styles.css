@@ -741,6 +741,9 @@ footer {
 .tools-marquee:focus-visible .tools-marquee-track { animation: none; }
 .tools-marquee-track { display: flex; width: max-content; animation: tools-marquee 34s linear infinite; }
 .tools-marquee:hover .tools-marquee-track, .tools-marquee:focus-within .tools-marquee-track { animation-play-state: paused; }
+.portfolio-tools-strip.is-motion-paused .tools-marquee-track { animation-play-state: paused; }
+.tools-marquee-controls { display: flex; justify-content: flex-end; padding: .35rem clamp(1rem, 4vw, 4rem) 0; }
+.tools-motion-toggle { width: 44px; min-width: 44px; min-height: 44px; }
 .tools-marquee-group { display: flex; flex: none; align-items: center; gap: clamp(2.5rem, 5vw, 5rem); margin: 0; padding: .7rem clamp(1.25rem, 3vw, 3rem); list-style: none; }
 .tool-logo-item { display: inline-flex; align-items: center; gap: .65rem; min-height: 46px; color: var(--paper); white-space: nowrap; }
 .tool-logo-item img { width: 32px; height: 32px; flex: none; object-fit: contain; }
@@ -764,6 +767,7 @@ body:not([data-logos-cms]) :is(.payment-mark--mony, .payment-mark--zinli) .payme
   .tools-marquee { overflow-x: auto; mask-image: none; scrollbar-width: thin; scroll-snap-type: x proximity; scroll-padding-inline: 1.25rem; }
   .tool-logo-item { scroll-snap-align: start; }
   .tools-marquee-group[aria-hidden] { display: none; }
+  .tools-marquee-controls { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .ticker-controls { display: none; } }
 footer > img,

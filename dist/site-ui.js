@@ -254,7 +254,7 @@ function applyLocale(locale) {
     const text = element.querySelector(".footer-payments-label");
     if (text) text.textContent = label;
   });
-  const toolsRegion = document.querySelector(".tools-marquee");
+  const toolsRegion = document.querySelector(".portfolio-tools-strip");
   if (toolsRegion) toolsRegion.setAttribute("aria-label", waikaText("tools.eyebrow", next));
   const projectKinds = [
     ["work.kind.wellness", "Wellness hub · Panamá", "Wellness hub · Panama"],
@@ -410,7 +410,50 @@ function initBrandStrips() {
     footer.querySelector(":scope > span:last-child")?.before(link);
   });
 
+  const bindToolsMarqueeToggle = (section) => {
+    if (!section || section.dataset.toolsToggleReady) return;
+    let toggle = section.querySelector(".tools-motion-toggle");
+    if (!toggle) {
+      const controls = document.createElement("div");
+      controls.className = "tools-marquee-controls";
+      toggle = document.createElement("button");
+      toggle.type = "button";
+      toggle.className = "ticker-motion-toggle tools-motion-toggle";
+      toggle.dataset.toolsToggle = "";
+      toggle.dataset.i18nAria = "marquee.pause";
+      toggle.setAttribute("aria-pressed", "false");
+      const labelText = waikaText("marquee.pause", locale());
+      toggle.setAttribute("aria-label", labelText);
+      const icon = document.createElement("span");
+      icon.setAttribute("aria-hidden", "true");
+      icon.textContent = "Ⅱ";
+      const srLabel = document.createElement("span");
+      srLabel.className = "sr-only";
+      srLabel.dataset.i18n = "marquee.pause";
+      srLabel.textContent = labelText;
+      toggle.append(icon, srLabel);
+      controls.append(toggle);
+      section.append(controls);
+    }
+    const icon = toggle.querySelector('span[aria-hidden="true"]');
+    const srLabel = toggle.querySelector(".sr-only");
+    toggle.addEventListener("click", () => {
+      const paused = section.classList.toggle("is-motion-paused");
+      const labelKey = paused ? "marquee.resume" : "marquee.pause";
+      const labelText = waikaText(labelKey);
+      toggle.dataset.i18nAria = labelKey;
+      toggle.setAttribute("aria-pressed", String(paused));
+      toggle.setAttribute("aria-label", labelText);
+      if (icon) icon.textContent = paused ? "▶" : "Ⅱ";
+      if (srLabel) {
+        srLabel.dataset.i18n = labelKey;
+        srLabel.textContent = labelText;
+      }
+    });
+    section.dataset.toolsToggleReady = "true";
+  };
 
+  bindToolsMarqueeToggle(document.querySelector(".portfolio-tools-strip"));
 }
 
 function initTestimonialMarquee() {
