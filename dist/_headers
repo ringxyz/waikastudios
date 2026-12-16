@@ -12,13 +12,16 @@
   X-Robots-Tag: noindex, follow, noarchive
 
 /*.html
+  Cache-Control: public, max-age=0, s-maxage=300, stale-while-revalidate=86400
+
+/404.html
   Cache-Control: no-cache, max-age=0, must-revalidate
 
 /*.xml
-  Cache-Control: no-cache, max-age=0, must-revalidate
+  Cache-Control: public, max-age=0, s-maxage=300, stale-while-revalidate=86400
 
 /*.txt
-  Cache-Control: no-cache, max-age=0, must-revalidate
+  Cache-Control: public, max-age=0, s-maxage=300, stale-while-revalidate=86400
 
 /*.css
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
