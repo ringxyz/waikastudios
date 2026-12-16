@@ -18,6 +18,7 @@ export const paginasDeTexto = {
         'hero.titleTwo': 'Título · segunda frase', 'hero.copy': 'Descripción',
         'hero.previous': 'Botón anterior', 'hero.next': 'Botón siguiente',
         'hero.selection': 'Nombre de la galería para lectores de pantalla', 'cta.seeWork': 'Botón para ver los proyectos',
+        'hero.reviews': 'Enlace a las reseñas del estudio',
       }],
       cintas: ['Cintas de palabras en movimiento', {
         'marquee.strategy': 'Primera cinta · palabra 1', 'marquee.design': 'Primera cinta · palabra 2',
@@ -31,6 +32,9 @@ export const paginasDeTexto = {
         'service.aiTitle': 'IA · nombre', 'service.aiCopy': 'IA · descripción',
         'service.toolsTitle': 'Herramientas · nombre', 'service.toolsCopy': 'Herramientas · descripción',
         'service.contentTitle': 'Contenido · nombre', 'service.contentCopy': 'Contenido · descripción',
+        'service.webAction': 'Web · enlace de consulta', 'service.aiAction': 'IA · enlace de consulta',
+        'service.toolsAction': 'Aplicaciones · enlace de consulta', 'service.contentAction': 'Redes · enlace de consulta',
+        'service.quote': 'Enlace al presupuestador de la web',
       }],
       portafolio: ['Proyectos de la portada', {
         'portfolio.eyebrow': 'Línea sobre el título', 'portfolio.titleFirst': 'Título · primera frase',
@@ -45,6 +49,7 @@ export const paginasDeTexto = {
         'offer.eyebrow': 'Línea sobre el título de la oferta', 'offer.title': 'Título de la oferta', 'offer.copy': 'Descripción',
         'offer.commitment': 'Título de la garantía', 'offer.commitmentLabel': 'Garantía · para lectores de pantalla',
         'offer.refund': 'Descripción de la garantía', 'offer.guaranteeFine': 'Condiciones de la garantía',
+        'offer.quote': 'Garantía · botón corto de la calculadora',
         'home.proceso': 'Frase sobre el proceso de trabajo',
       }],
       opiniones: ['Reseñas de clientes y enlace a preguntas', {
@@ -91,7 +96,7 @@ export const paginasDeTexto = {
     archivo: 'aplicaciones', titulo: 'Textos de Aplicaciones', ruta: '/aplicaciones',
     secciones: {
       arribaDeLaPagina: ['Arriba de la página', {
-        'apps.title': 'Título principal', 'apps.intro': 'Texto debajo del título',
+        'apps.title': 'Título principal', 'apps.intro': 'Texto debajo del título', 'apps.contact': 'Enlace de consulta',
       }],
       juntoAFichas: ['Textos que se repiten en las fichas', {
         'apps.private': 'Etiqueta de muestra', 'apps.screenshotPending': 'Aviso cuando falta la captura',
@@ -118,12 +123,33 @@ export const paginasDeTexto = {
         'intake.quick': 'Opción de briefing web breve',
         'intake.web': 'Diseño web',
         'intake.webDetail': 'Una web nueva, un rediseño o una tienda online.',
+        'intake.apps': 'Aplicaciones', 'intake.appsDetail': 'Descripción de aplicaciones',
         'intake.social': 'Redes sociales',
         'intake.socialDetail': 'Estrategia, creación de contenido y gestión de perfiles.',
         'intake.ai': 'Inteligencia artificial',
         'intake.aiDetail': 'Asistentes y automatizaciones. Al final podrás reservar una videollamada.',
         'intake.store': 'Tienda online',
         'intake.otherWeb': 'Otra web o rediseño',
+      }],
+      consulta: ['Consulta breve y elección del recorrido', {
+        'intake.short': 'Botón de consulta breve', 'intake.long': 'Botón de proyecto detallado',
+        'intake.switch': 'Cambiar de servicio', 'intake.sendShort': 'Enviar consulta',
+        'intake.shortTitle': 'Título de la consulta', 'intake.shortHelp': 'Ayuda para la consulta',
+        'intake.question': 'Pregunta al cliente', 'intake.webHint': 'Ejemplo para webs',
+        'intake.fromChat': 'Ayuda para la pregunta que el cliente trae del asistente',
+        'intake.quoteHint': 'Ejemplo al enviar un presupuesto',
+        'intake.example': 'Proyecto elegido en la galería', 'intake.removeExample': 'Botón para quitar la referencia',
+        'intake.exampleHint': 'Ejemplo al elegir un proyecto como referencia',
+        'intake.socialHint': 'Ejemplo para redes', 'intake.aiHint': 'Ejemplo para IA', 'intake.appsHint': 'Ejemplo para aplicaciones',
+        'intake.receivedShort': 'Confirmación de la consulta',
+      }],
+      aplicaciones: ['Aplicaciones · Usuarios y funciones', {
+        'intake.appUsers': 'Quién usará la aplicación', 'intake.appUsersHint': 'Ejemplo de usuarios',
+        'intake.appTitle': 'Título del paso', 'intake.appHelp': 'Texto de ayuda',
+        'intake.workflow': 'Proceso actual', 'intake.workflowHint': 'Ejemplo del proceso',
+        'intake.features': 'Funciones clave', 'intake.featuresHint': 'Ejemplo de funciones',
+        'intake.appTools': 'Herramientas actuales', 'intake.appToolsHint': 'Ejemplo de herramientas',
+        'intake.appResult': 'Resultado deseado', 'intake.appResultHint': 'Ejemplo de resultado',
       }],
       redes: ['Redes sociales · Perfiles y contenido', {
         'intake.channelsTitle': '¿En qué redes te gustaría estar?',
@@ -169,7 +195,7 @@ export const paginasDeTexto = {
         'intake.bookedHelp': 'Reserva 30 minutos por Google Meet. Utiliza el mismo correo de tu solicitud. La cita quedará reservada cuando la confirmes en Google Calendar.',
         'intake.viewAgenda': 'Ver horarios disponibles',
         'intake.external': 'Abrir en Google Calendar',
-        'intake.follow': 'Revisaremos tus respuestas y te escribiremos para comentar los próximos pasos.',
+        'intake.follow': 'Ayuda para conservar la referencia',
       }],
       identidad: ['Nombre y proyecto', {
         'brief.paso1Titulo': 'Pregunta principal', 'brief.paso1Ayuda': 'Texto de ayuda',
@@ -225,6 +251,7 @@ export const paginasDeTexto = {
     secciones: {
       presentacion: ['Encabezado, fichas y final de la página', {
         'work.title': 'Título de la página', 'work.intro': 'Introducción', 'work.cta': 'Texto sobre el botón del final',
+        'work.use': 'Botón para elegir un proyecto como referencia',
         'work.demo': 'Etiqueta para demostraciones', 'work.client': 'Texto de las fichas de clientes directos', 'work.agency': 'Texto de las fichas en colaboración', 'work.open': 'Enlace al proyecto',
       }],
     },
@@ -245,6 +272,7 @@ export const paginasDeTexto = {
         'nav.services': 'Enlace a servicios', 'nav.work': 'Enlace al portafolio', 'nav.apps': 'Enlace a aplicaciones',
         'nav.pricing': 'Enlace al presupuesto', 'nav.faq': 'Enlace a preguntas', 'nav.start': 'Botón para empezar un proyecto en la cabecera',
         'nav.startProject': 'Enlace para empezar un proyecto en el menú móvil', 'cta.start': 'Botón para empezar un proyecto desde las páginas',
+        'cta.ask': 'Botón de consulta breve', 'cta.byEmail': 'Enlace de contacto por correo',
         'nav.main': 'Navegación principal · para lectores de pantalla', 'nav.mobile': 'Menú móvil · para lectores de pantalla',
       }],
       pie: ['Pie de página', {
@@ -254,7 +282,7 @@ export const paginasDeTexto = {
         'footer.cookieSettings': 'Botón de preferencias de cookies', 'nav.footer': 'Enlaces del pie · para lectores de pantalla',
       }],
       accesos: ['Botones flotantes de la web', {
-        'dock.top': 'Volver arriba · para lectores de pantalla', 'dock.topShort': 'Volver arriba · botón',
+        'dock.top': 'Volver arriba · para lectores de pantalla',
         'dock.language': 'Cambiar idioma · para lectores de pantalla', 'dock.chat': 'Abrir chat · para lectores de pantalla',
         'dock.chatShort': 'Abrir chat · botón', 'dock.more': 'Abrir los accesos rápidos',
         'dock.chatPrompt': 'Invitación del asistente', 'dock.currency': 'Cambiar moneda · para lectores de pantalla',
