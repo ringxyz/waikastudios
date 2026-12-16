@@ -215,6 +215,25 @@ if (!browserSources.get("onboarding.js").includes("function createSubmissionId()
 if (!onboardingPage.includes('id="briefing-quote"') || !browserSources.get("onboarding.js").includes("renderQuoteSelection()")) {
   errors.push("onboarding: quote-builder estimate must be visible and recalculated when the briefing opens");
 }
+const stylesSource = await readFile(join(publicRoot, "styles.css"), "utf8");
+const stylesWithoutComments = stylesSource.replace(/\/\*[\s\S]*?\*\//g, "");
+const mediaCounts = new Map();
+for (const [, rawCondition] of stylesWithoutComments.matchAll(/@media\s*([^{]+)\{/gi)) {
+  const normalized = rawCondition
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .replace(/\s*:\s*/g, ": ")
+    .replace(/\s*,\s*/g, ", ")
+    .replace(/\(\s+/g, "(")
+    .replace(/\s+\)/g, ")")
+    .trim();
+  mediaCounts.set(normalized, (mediaCounts.get(normalized) || 0) + 1);
+}
+for (const [condition, count] of mediaCounts) {
+  if (count > 1) {
+    errors.push(`styles.css: duplicate @media condition "${condition}" (${count} occurrences)`);
+  }
+}
 if (errors.length) {
   console.error(errors.map((error) => `- ${error}`).join("\n"));
   process.exitCode = 1;

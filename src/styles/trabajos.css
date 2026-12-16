@@ -42,10 +42,6 @@
     grid-template-columns: 1fr;
   }
 
-  .work-card figure {
-    aspect-ratio: 1.3;
-  }
-
   .work-grid[data-imagen-movil="compacta"] figure { aspect-ratio: 1.8; }
   .work-grid[data-imagen-movil="alta"] figure { aspect-ratio: 1; }
 

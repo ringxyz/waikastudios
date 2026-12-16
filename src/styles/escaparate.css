@@ -150,48 +150,6 @@ html:lang(en) .escaparate :where(h1:not(.sr-only), .titular-visual) { font-size:
 .muestra-controles button:active { transform: scale(.94); }
 .muestra :focus-visible { outline: 3px solid var(--acid-deep); outline-offset: 3px; }
 .muestra .muestra-web:focus-visible { outline-color: var(--acid); }
-@media (hover:hover) {
-  .muestra-controles button:hover { background: var(--acid); border-color: var(--acid); color: var(--texto-sobre-principal); }
-  .muestra-credito:hover strong { text-decoration: underline; text-underline-offset: .22em; }
-}
-@media (prefers-reduced-motion:no-preference) {
-  .escaparate-texto > *, .muestra { animation: entrada .55s cubic-bezier(.2,.8,.2,1) backwards; }
-  .escaparate :where(h1:not(.sr-only), .titular-visual) { animation-delay: 50ms; }
-  .escaparate-descripcion, .muestra { animation-delay: 110ms; }
-  .escaparate-acciones { animation-delay: 155ms; }
-}
-
-@media (max-width: 980px) {
-  .escaparate-interior { padding-inline: 3vw; gap: 1.25rem; min-height: min(84svh, 760px); }
-  .escaparate .cta-button { padding-inline: .95rem; font-size: .72rem; min-height: 50px; }
-  .muestra-controles { width: 96%; }
-}
-@media (max-width: 780px) {
-  .escaparate-interior {
-    grid-template-columns: minmax(0,1fr);
-    gap: clamp(1.6rem,4svh,3rem);
-    padding: calc(6.6rem + env(safe-area-inset-top)) 5% 2rem;
-    max-width: 39rem;
-    min-height: auto;
-  }
-  .escaparate .eyebrow { font-size: .62rem; }
-  .escaparate :where(h1:not(.sr-only), .titular-visual) { margin: 1.1rem 0 1rem; font-size: calc(clamp(2.75rem, 11.5vw, 4.15rem) * var(--escala-h1)); }
-  html:lang(en) .escaparate :where(h1:not(.sr-only), .titular-visual) { font-size: calc(clamp(2.1rem, 9.9vw, 3.85rem) * var(--escala-h1)); }
-  .escaparate-descripcion { line-height: 1.45; font-size: clamp(.95rem, 3.8vw, 1.15rem); }
-  .escaparate-acciones { margin-top: 1.2rem; }
-  .escaparate .hero-work-link { font-size: .68rem; }
-  .portatil { padding-top: 10%; }
-  .muestra-controles { gap: .4rem; margin-top: 1.3rem; }
-  .muestra-controles button { width: 44px; height: 44px; }
-  .muestra-datos small, .muestra-numero { font-size: .71rem; }
-}
-@media (max-width: 365px) {
-  .escaparate-acciones { gap: .7rem; }
-  .escaparate .cta-button { font-size: .66rem; padding-inline: .65rem; }
-  .escaparate .hero-work-link { font-size: .62rem; gap: .3rem; }
-  .muestra-numero { display: none; }
-  .muestra-datos { padding-left: 0; border: 0; }
-}
 
 /* Misma portada, variante de titular tipográfico. */
 .titular-animado {
@@ -249,18 +207,6 @@ html:lang(en) .escaparate :where(h1:not(.sr-only), .titular-visual) { font-size:
   align-self: center;
 }
 .palabra.actual { opacity: 1; visibility: visible; pointer-events: auto; }
-@media (prefers-reduced-motion:no-preference) {
-  @keyframes entra-palabra {
-    from { opacity: 0; transform: translateY(28%); filter: blur(5px); }
-    to { opacity: 1; transform: translateY(0); filter: blur(0); }
-  }
-  @keyframes sale-palabra {
-    from { opacity: 1; visibility: visible; transform: translateY(0); }
-    to { opacity: 0; visibility: hidden; transform: translateY(-28%); }
-  }
-  .palabra.actual { animation: entra-palabra .42s .075s cubic-bezier(.2,.8,.2,1) backwards; }
-  .palabra.anterior { animation: sale-palabra .21s ease-in both; }
-}
 .titular-animado .escaparate-descripcion {
   margin: auto;
   max-width: 53ch;
@@ -317,26 +263,6 @@ html:lang(en) .escaparate :where(h1:not(.sr-only), .titular-visual) { font-size:
   background: radial-gradient(ellipse 32% 64% at -5% 90%,color-mix(in srgb,var(--acid) 26%, transparent),transparent),
               radial-gradient(ellipse 37% 52% at 108% 36%,color-mix(in srgb,var(--acid) 22%, transparent),transparent);
 }
-@media (max-width:980px) {
-  .titular-animado .escaparate-interior { min-height: min(90svh,820px); }
-  .titular-animado .hero-work-link { min-height: 50px; font-size: .72rem; }
-}
-@media (max-width:780px) {
-  .titular-animado .escaparate-interior { padding: clamp(7.5rem,17svh,10rem) 4.5% 2rem; min-height: min(89svh,780px); }
-  .titular-animado .titular-visual, html:lang(en) .titular-animado .titular-visual { font-size: calc(clamp(2.65rem, 12.8vw, 4.65rem) * var(--escala-h1)); margin-block: 1.8rem 1.45rem; }
-  .titular-animado .palabras { font-size: .79em; line-height: 1.23; }
-  .titular-animado .escaparate-descripcion { max-width: 38ch; font-size: clamp(1rem, 3.6vw, 1.12rem); }
-  .titular-animado .escaparate-acciones { gap: .58rem; }
-  .titular-animado .escaparate-acciones a { font-size: .68rem; padding-inline: .95rem; }
-  .studio-proof { gap: 0 .9rem; font-size: .81rem; }
-  .ondas > span { width: 130vw; background-size: 100% 100%; }
-  .ondas > span:first-child { left: -90vw; bottom: -50vw; }
-  .ondas > span:last-child { right: -97vw; top: -28vw; }
-}
-@media (max-width:360px) {
-  .titular-animado .escaparate-acciones a { font-size: .62rem; padding-inline: .7rem; }
-  .studio-proof { flex-direction: column; align-items: center; }
-}
 
 /* El aviso queda al pie de la presentación y no cubre los botones al entrar. */
 .escaparate .cookie-banner {
@@ -347,17 +273,4 @@ html:lang(en) .escaparate :where(h1:not(.sr-only), .titular-visual) { font-size:
   box-shadow: none;
   border-color: var(--line);
   z-index: 1;
-}
-@media (min-width: 861px) {
-  .cookie-banner-visible .escaparate-interior {
-    min-height: min(95svh - var(--cookie-banner-height, 0px), 840px);
-    padding-block: clamp(6.5rem,13.3svh,12rem) 1.25rem;
-  }
-}
-@media (max-width:860px) {
-  .cookie-banner-visible .titular-animado .escaparate-interior {
-    min-height: max(66svh, 100svh - var(--cookie-banner-height, 0px) - 1rem);
-    padding-block: max(6.75rem,13svh) 1.25rem;
-  }
-  .cookie-banner-visible .control-titular { margin-top: 1rem; }
 }

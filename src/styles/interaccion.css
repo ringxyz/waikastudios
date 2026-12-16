@@ -96,13 +96,6 @@ a.cta-button::after, a.header-cta::after {
     transition: opacity .2s ease-out;
   }
 }
-@media (hover:hover) and (pointer:fine) {
-  .site-header nav a:hover::after { transform: scaleX(1); }
-  a.cta-button:hover::after, a.header-cta:hover::after { animation: flecha .32s ease-out; }
-  :is(.work-card,.review-card,.quote-summary,.briefing-form):hover::after,
-  :is(.service,.app-item):hover::before { opacity: 1; }
-  .service:hover h3, .app-item:hover h2 { transform: translateX(.45rem); }
-}
 :is(.work-card,.quote-summary,.briefing-form):focus-within::after { opacity: 1; }
 
 /* El elemento nativo details conserva el teclado y el contenido sin JavaScript. */
@@ -157,27 +150,6 @@ a.cta-button::after, a.header-cta::after {
 }
 .faq-siguiente span:first-child { text-decoration: underline; text-underline-offset: .25em; }
 .faq-siguiente:is(:hover, :focus-visible) { color: var(--ink); }
-@media (hover:hover) {
-  :is(.faq-list,.home-faq-list) details:hover { border-color: var(--acid-deep); }
-}
-@media (prefers-reduced-motion:no-preference) {
-  @keyframes entrada { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
-  @keyframes recorte { from { clip-path: inset(0 0 32% round var(--radius-surface)); } to { clip-path: inset(0 0 0 round var(--radius-surface)); } }
-  .page-intro h1, .page-intro > p { animation: entrada .54s cubic-bezier(.2,.8,.2,1) backwards; }
-  .page-intro > p { animation-delay: .08s; }
-  .en-vista { animation: entrada .46s cubic-bezier(.2,.8,.2,1) backwards; }
-  .work-card.en-vista figure { animation: recorte .58s cubic-bezier(.2,.8,.2,1) backwards; }
-  :is(.faq-list,.home-faq-list) details[open] > p { animation: entrada .22s ease-out; }
-  @supports (interpolate-size:allow-keywords) and selector(details::details-content) {
-    :is(.faq-list,.home-faq-list) details::details-content {
-      interpolate-size: allow-keywords;
-      height: 0;
-      overflow: clip;
-      transition: height .23s ease-out, content-visibility .23s allow-discrete;
-    }
-    :is(.faq-list,.home-faq-list) details[open]::details-content { height: auto; }
-  }
-}
 .briefing-intro { position: static; }
 .briefing-form [hidden] { display: none !important; }
 .briefing-step[data-route="start"] { gap: .75rem; }
@@ -219,24 +191,10 @@ a.cta-button::after, a.header-cta::after {
 #show-agenda { justify-self: start; border: 0; border-radius: var(--radius-pill); font: 700 1rem var(--sans); padding: 1rem 1.35rem; cursor: pointer; }
 #agenda iframe { display: block; border: 0; width: 100%; height: clamp(520px,75vh,720px); background: white; }
 .briefing-shell:has(#agenda:not([hidden])) { grid-template-columns: minmax(240px,.5fr) minmax(0,1.5fr); gap: 2rem; }
-@media(max-width: 680px) {
-  .briefing-step label.service-option:not(.choice):not(.consent) { padding: .9rem .7rem; gap: .65rem; grid-template-columns: 1.35rem minmax(0,1fr) 1rem; }
-  .onboarding-page .briefing-intro { margin-bottom: 1.75rem; }
-  .onboarding-page .briefing-intro h1 { margin: 1rem 0; }
-  .onboarding-page .briefing-aside { display: none; }
-  .onboarding-page .briefing-shell { padding-top: 1.35rem; }
-  #agenda { margin-inline: -1rem; }
-}
 .briefing-aside { margin-top: 2.25rem; }
 .briefing-shell { padding-top: clamp(2.2rem,6vw,6rem); }
 .briefing-intro .site-dock.is-footer-visible { display: flex; }
 body.cookie-banner-visible .briefing-intro .site-dock { display: none; }
-@media (max-width: 860px) {
-  .site-header .header-cta::after { display: none; }
-  .home-faq::before { display: none; }
-  .page-intro::before { mask-image: radial-gradient(ellipse 44% 85% at 96% 103%,black,transparent); }
-}
-
 body:not(.chat-open) .site-dock.is-obstructing:not(:focus-within) { visibility: hidden; pointer-events: none; }
 .briefing-form .web-short[hidden] { display: none; }
 .briefing-form .web-short { margin: -.5rem 0 0; min-height: 48px; font-size: .94rem; line-height: 1.4; }
@@ -248,14 +206,6 @@ body:not(.chat-open) .site-dock.is-obstructing:not(:focus-within) { visibility: 
 #briefing-status.error { margin-top: 1.25rem; line-height: 1.55; }
 .onboarding-page :is(.clear-draft,.consent) { min-height: 44px; }
 .onboarding-page .briefing-step :is(input,textarea) { min-width: 0; }
-@media (max-width: 480px) {
-  .briefing-actions button { flex: 1 1 auto; min-width: 0; }
-  .briefing-form { padding-bottom: max(2rem, env(safe-area-inset-bottom)); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .briefing-step.is-active { animation: none; }
-}
-
 /* La solicitud deja las dos formas de contacto a la vista. */
 .briefing-intro h1 em { font-style: normal; color: var(--secundario-en-claro); }
 .briefing-aside a { font-size: .98rem; letter-spacing: normal; text-transform: none; text-decoration: underline; text-underline-offset: .25em; width: fit-content; }
@@ -314,36 +264,3 @@ body:not(.chat-open) .site-dock.is-obstructing:not(:focus-within) { visibility: 
 .draft-dialog p { line-height: 1.5; margin-bottom: 1.5rem; }
 .draft-dialog button { min-height: 46px; width: 100%; padding: .6rem 1rem; color: var(--paper); background: var(--ink); font-weight: 700; border: 0; border-radius: var(--radius-pill); cursor: pointer; }
 .draft-dialog button[value="discard"] { background: transparent; color: var(--ink); text-decoration: underline; margin-top: .45rem; }
-@media (max-width: 900px) {
-  .onboarding-page .briefing-shell { display: block; padding-block: 1.4rem 2rem; }
-  .onboarding-page .briefing-intro { margin-bottom: 1rem; }
-  .onboarding-page .briefing-intro h1 { font-size: calc(clamp(1.9rem,7.8vw,2.6rem) * var(--escala-h1)); margin: 0 0 .45rem; max-width: none; }
-  .briefing-intro br { display: none; }
-  .briefing-intro h1 em::before { content: " "; }
-  .briefing-intro > p:not(.eyebrow) { font-size: .98rem; line-height: 1.45; margin: 0; }
-  .onboarding-page .briefing-aside { display: none; }
-  .onboarding-page .briefing-intro .site-dock { margin: .7rem 0 0; }
-  .onboarding-page .briefing-form { padding: 1.25rem 1rem; }
-  .briefing-step label.service-option:not(.choice):not(.consent) { gap: .65rem; padding: .65rem .75rem; grid-template-columns: 1.3rem minmax(0,1fr) 1.15rem; }
-  .briefing-step[data-route="start"] { gap: .55rem; }
-  .service-option strong { font-size: 1rem; }
-  .service-option small { font-size: .875rem; line-height: 1.3; }
-  .onboarding-page .briefing-step legend { font-size: 1.65rem; }
-  .onboarding-page .briefing-actions { flex-wrap: wrap; gap: .65rem; margin-top: 1rem; }
-  .onboarding-page .briefing-actions button { font-size: .94rem; padding: .7rem .8rem; }
-  .briefing-service strong { font-size: 1rem; }
-  .briefing-service button { font-size: .875rem; }
-}
-@media (max-width: 550px) {
-  .briefing-form:has([data-route="start"].is-active) .briefing-actions { display: grid; grid-template-columns: minmax(0,1fr); }
-  .onboarding-page .briefing-actions button { min-height: 47px; }
-  .onboarding-page .briefing-form .briefing-service { margin: -.5rem 0 .3rem; }
-  .onboarding-page .briefing-shell:has(.briefing-service:not([hidden])) .briefing-intro > :is(h1,p) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .onboarding-page .briefing-shell:has(.briefing-service:not([hidden])) .briefing-intro .site-dock { margin: 0; }
-}
-@media (max-width: 380px) {
-  .onboarding-page .briefing-shell { padding-inline: .75rem; }
-  .onboarding-page .briefing-step .choice-grid { grid-template-columns: 1fr; }
-  .onboarding-page .briefing-step .choice { min-height: 48px; }
-  .onboarding-page .briefing-actions button { padding-inline: .65rem; }
-}

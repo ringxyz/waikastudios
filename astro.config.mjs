@@ -22,13 +22,14 @@ const pages = new Set(['index', 'trabajos', 'aplicaciones', 'planes', 'onboardin
 const versionDe = source => createHash('sha256').update(source).digest('hex').slice(0, 12);
 
 async function publicStyles() {
-  const [base, interactions, showcase, settings] = await Promise.all([
+  const [base, interactions, showcase, responsive, settings] = await Promise.all([
     readFile(join(templates, 'styles.css'), 'utf8'),
     readFile(join(templates, '../styles/interaccion.css'), 'utf8'),
     readFile(join(templates, '../styles/escaparate.css'), 'utf8'),
+    readFile(join(templates, '../styles/responsive.css'), 'utf8'),
     readFile(themeFile, 'utf8'),
   ]);
-  return [base, interactions, showcase, generarEstilosWeb(JSON.parse(settings))].map(part => part.trimEnd()).join('\n') + '\n';
+  return [base, interactions, showcase, responsive, generarEstilosWeb(JSON.parse(settings))].map(part => part.trimEnd()).join('\n') + '\n';
 }
 
 const existingSite = {
