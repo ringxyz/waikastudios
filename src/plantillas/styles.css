@@ -467,6 +467,7 @@ p { line-height: 1.55; }
 .briefing-step.is-active { display: grid; gap: 1.25rem; animation: briefing-in .45s cubic-bezier(.2,.8,.2,1) both; }
 @keyframes briefing-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
 .briefing-step legend { scroll-margin-top: 5rem; max-width: 18ch; padding: 0; color: var(--principal-en-oscuro); font-size: clamp(1.95rem, 3vw, 3rem); font-weight: 800; line-height: 1.06; letter-spacing: -.02em; }
+.briefing-step legend:focus { outline: none; }
 .step-help { max-width: 34rem; margin: .25rem 0 1.8rem; color: rgba(255,255,255,.7); line-height: 1.5; }
 .briefing-step label:not(.choice):not(.consent) { display: grid; gap: .55rem; color: var(--principal-en-oscuro); font: 500 11px var(--sans); text-transform: uppercase; letter-spacing: .06em; }
 .briefing-step input:not([type="radio"]):not([type="checkbox"]), .briefing-step textarea { width: 100%; border: 1px solid rgba(255,255,255,.38); background: rgba(255,255,255,.04); color: var(--paper); padding: .95rem 1rem; font: 500 1rem var(--sans); outline: none; border-radius: var(--radius-control); }
@@ -489,7 +490,7 @@ p { line-height: 1.55; }
 .button-primary:hover { background: var(--paper); color: var(--ink); }
 .briefing-actions button:focus-visible, .header-quiet-link:focus-visible, .choice:has(input:focus-visible) { outline: 3px solid var(--acid); outline-offset: 3px; }
 .briefing-actions button:not([hidden]) { display: inline-flex; align-items: center; justify-content: center; gap: .65rem; }
-.briefing-actions button span:last-child { font-size: 1.15rem; }
+.briefing-actions .button-primary span:last-child:not(:first-child) { font-size: 1.15rem; line-height: 1; }
 .briefing-save { margin: 1.4rem 0 0; color: rgba(255,255,255,.5); font: 12px var(--sans); line-height: 1.45; }
 .briefing-form.is-complete { min-height: 520px; display: grid; align-content: center; }
 .briefing-success { max-width: 15ch; margin: 0; color: var(--principal-en-oscuro); font-size: clamp(2rem, 3.65vw, 3.2rem); font-weight: 800; line-height: 1.06; letter-spacing: -.02em; }
