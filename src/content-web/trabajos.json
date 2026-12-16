@@ -1,12 +1,12 @@
 {
   "presentacion": {
     "work_title": {
-      "es": "Webs reales. Contexto claro.",
-      "en": "Real websites. Clear context."
+      "es": "Proyectos web",
+      "en": "Web projects"
     },
     "work_intro": {
-      "es": "Un recorrido por proyectos para clientes de Waika Studios, colaboraciones con otras agencias y demostraciones propias.",
-      "en": "A selection of websites built for Waika Studios clients, agency collaborations and demo projects."
+      "es": "Abre una web para probarla o elígela como referencia para tu proyecto. Cada ficha indica si es un encargo, una colaboración o una demo.",
+      "en": "Open a site to explore it or choose it as a reference for your own project. Each entry identifies client work, agency collaborations and demos."
     },
     "work_cta": {
       "es": "¿Tienes un proyecto parecido?",
@@ -27,6 +27,10 @@
     "work_open": {
       "es": "Visitar web ↗",
       "en": "Visit website ↗"
+    },
+    "work_use": {
+      "es": "Usar como referencia",
+      "en": "Use as a reference"
     }
   }
 }
