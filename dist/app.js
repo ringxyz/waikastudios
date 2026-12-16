@@ -20,25 +20,41 @@ function updateHeader() {
   header?.classList.toggle("is-scrolled", window.scrollY > 24);
 }
 
-function closeMobileNav() {
-  document.body.classList.remove("menu-open");
-  menuToggle?.setAttribute("aria-expanded", "false");
-  menuToggle?.querySelector("b")?.replaceChildren(document.createTextNode("Abrir menú"));
+function setMobileNav(open) {
+  if (!menuToggle || !mobileNav) return;
+  document.body.classList.toggle("menu-open", open);
+  const en = document.documentElement.lang === "en";
+  const label = open ? (en ? "Close menu" : "Cerrar menú") : (en ? "Open menu" : "Abrir menú");
+  menuToggle.setAttribute("aria-expanded", String(open));
+  menuToggle.setAttribute("aria-label", label);
+  const text = menuToggle.querySelector(".sr-only");
+  if (text) text.textContent = label;
+  mobileNav.inert = !open;
 }
 
-menuToggle?.addEventListener("click", () => {
-  const open = document.body.classList.toggle("menu-open");
-  menuToggle.setAttribute("aria-expanded", String(open));
-  menuToggle.querySelector("b")?.replaceChildren(document.createTextNode(open ? "Cerrar menú" : "Abrir menú"));
+setMobileNav(false);
+menuToggle?.addEventListener("click", () => setMobileNav(!document.body.classList.contains("menu-open")));
+document.addEventListener("waika:locale-change", () => setMobileNav(document.body.classList.contains("menu-open")));
+mobileNav?.addEventListener("click", event => {
+  if (event.target.closest("a")) setMobileNav(false);
 });
-mobileNav?.querySelectorAll("a").forEach((link) => link.addEventListener("click", closeMobileNav));
-window.addEventListener("keydown", (event) => { if (event.key === "Escape") closeMobileNav(); });
+document.addEventListener("pointerdown", event => {
+  if (document.body.classList.contains("menu-open") && !mobileNav?.contains(event.target) && !menuToggle?.contains(event.target)) setMobileNav(false);
+});
+window.addEventListener("keydown", event => {
+  if (event.key === "Escape" && document.body.classList.contains("menu-open")) {
+    setMobileNav(false);
+    menuToggle?.focus();
+  }
+});
+window.matchMedia("(min-width: 861px)").addEventListener("change", () => setMobileNav(false));
 
 function initCoverflow() {
   const carousel = document.querySelector("[data-coverflow]");
   const viewport = carousel?.querySelector("[data-coverflow-viewport]");
   const cards = [...(carousel?.querySelectorAll("[data-coverflow-card]") || [])];
   const current = carousel?.querySelector("[data-coverflow-current]");
+  const useProject = document.querySelector("[data-use-project]");
   if (!carousel || !viewport || cards.length === 0) return;
 
   const state = { pos: 0, target: 0, width: 0, frame: null, drag: null, suppressClick: false, selected: 0, wheelSnapTimer: null };
@@ -73,9 +89,17 @@ function initCoverflow() {
         const active = index === selected;
         card.classList.toggle("is-active", active);
         card.tabIndex = active ? 0 : -1;
+        card.setAttribute("aria-hidden", String(!active));
         card.setAttribute("aria-current", active ? "true" : "false");
       });
       if (current) current.textContent = String(selected + 1).padStart(2, "0");
+      if (useProject && cards[selected].dataset.example) {
+        const target = new URL(useProject.href);
+        target.searchParams.set("ejemplo", cards[selected].dataset.example);
+        useProject.href = target.pathname + target.search;
+        const selectedTitle = cards[selected].querySelector(".portfolio-card-info strong")?.textContent;
+        if (selectedTitle) useProject.setAttribute("aria-description", selectedTitle);
+      }
     }
   };
 
