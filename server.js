@@ -99,13 +99,39 @@ function envForHostinger() {
   };
 }
 
+function isValidHostHeader(host) {
+  if (typeof host !== "string" || !host || host.length > 255 || /[\u0000-\u0020\u007f\\/?#@]/.test(host)) {
+    return false;
+  }
+  if (host.startsWith("[")) {
+    const match = /^\[([0-9a-fA-F:]+)\](?::([1-9]\d{0,4}))?$/.exec(host);
+    if (!match || isIP(match[1]) !== 6) return false;
+    return match[2] === undefined || Number(match[2]) <= 65535;
+  }
+  const match = /^([a-zA-Z0-9.-]+)(?::([1-9]\d{0,4}))?$/.exec(host);
+  if (!match) return false;
+  const hostname = match[1];
+  if (hostname.startsWith(".") || hostname.endsWith(".") || hostname.includes("..")) return false;
+  if (match[2] !== undefined && Number(match[2]) > 65535) return false;
+  return isIP(hostname) === 4 || hostname.split(".").every((label) => /^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?$/.test(label));
+}
+
 function nodeRequest(request) {
-  const protocol = request.headers["x-forwarded-proto"]?.split(",")[0].trim() === "https" ? "https" : "http";
-  const host = request.headers.host || "localhost:" + port;
-  if (!request.url?.startsWith("/") || /[\s\\/?#@]/.test(host)) return null;
+  let protocol = "http";
+  if (process.env.TRUST_HOSTINGER_CDN === "true") {
+    const forwardedProto = String(request.headers["x-forwarded-proto"] || "")
+      .split(",")
+      .map((value) => value.trim().toLowerCase())
+      .filter(Boolean)
+      .at(-1);
+    if (forwardedProto === "https" || forwardedProto === "http") protocol = forwardedProto;
+  }
+  const host = request.headers.host === undefined ? "localhost:" + port : request.headers.host;
+  if (!request.url?.startsWith("/") || !isValidHostHeader(host)) return null;
   let url;
   try { url = new URL(protocol + "://" + host + request.url); }
   catch { return null; }
+  if (url.username || url.password) return null;
   const headers = new Headers();
   for (const [key, value] of Object.entries(request.headers)) {
     if (Array.isArray(value)) headers.set(key, value.join(", "));
