@@ -1,0 +1,10 @@
+/* Estilos exclusivos de páginas legales (privacidad, cookies, términos). */
+.legal-copy { width: min(760px, 100%); margin: 0 auto; }
+.legal-copy .page-intro { grid-template-columns: minmax(0, 1fr); align-items: start; gap: 1rem; padding-bottom: 2rem; }
+.legal-copy .page-intro h1 { max-width: 16ch; font-size: calc(clamp(2.2rem, 4.2vw, 3.6rem) * var(--escala-h1)); line-height: 1.08; }
+.legal-copy h2 { margin-top: 2.5rem; font-size: calc(clamp(1.4rem, 3vw, 2rem) * var(--escala-h2)); }
+.legal-copy p, .legal-copy li { line-height: 1.7; }
+.legal-warning { margin-top: 2rem; padding: 1rem 1.2rem; background: var(--acid-soft); line-height: 1.55; }
+.cookie-page-action { margin-top: 1.5rem; }
+.cookie-page-action button { min-height: 48px; padding: .75rem 1rem; border: 0; border-radius: var(--radius-control); background: var(--acid-deep); color: var(--texto-sobre-secundario); font-weight: 800; cursor: pointer; }
+.cookie-page-action button:hover, .cookie-page-action button:focus-visible { background: var(--ink); color: var(--paper); }

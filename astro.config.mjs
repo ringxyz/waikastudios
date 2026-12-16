@@ -16,19 +16,63 @@ import { editarPagina, leerContenido, leerTextos, scriptConTextos } from './src/
 const localEditor = process.env.NODE_ENV !== 'production';
 const legacyRoot = fileURLToPath(new URL('./dist', import.meta.url));
 const templates = fileURLToPath(new URL('./src/plantillas', import.meta.url));
-const generated = new Set(['_astro', 'keystatic', 'site-ui.js', 'styles.css']);
+const stylesDir = fileURLToPath(new URL('./src/styles', import.meta.url));
+const generated = new Set(['_astro', 'keystatic', 'site-ui.js']);
+const isGeneratedStyle = name => /^styles(?:-[a-z-]+)?\.css$/.test(name);
 const themeFile = new URL('./src/config/estilos-web.json', import.meta.url);
 const pages = new Set(['index', 'trabajos', 'aplicaciones', 'planes', 'onboarding', 'preguntas', 'cookies', 'privacidad', 'terminos', '404']);
 const versionDe = source => createHash('sha256').update(source).digest('hex').slice(0, 12);
 
-async function publicStyles() {
-  const [base, interactions, showcase, settings] = await Promise.all([
+const routeBundles = {
+  'styles-home.css': [join(stylesDir, 'home.css'), join(stylesDir, 'escaparate.css')],
+  'styles-portada-proyectos.css': [join(stylesDir, 'portada-proyectos.css')],
+  'styles-onboarding.css': [join(stylesDir, 'onboarding.css')],
+  'styles-planes.css': [join(stylesDir, 'planes.css')],
+  'styles-aplicaciones.css': [join(stylesDir, 'aplicaciones.css')],
+  'styles-legal.css': [join(stylesDir, 'legal.css')],
+};
+
+const pageStyles = {
+  'index.html': ['styles-home.css'],
+  'onboarding.html': ['styles-onboarding.css'],
+  'planes.html': ['styles-planes.css'],
+  'aplicaciones.html': ['styles-aplicaciones.css'],
+  'privacidad.html': ['styles-legal.css'],
+  'cookies.html': ['styles-legal.css'],
+  'terminos.html': ['styles-legal.css'],
+};
+
+function extraStylesFor(pageName, distribucion) {
+  const extras = [...(pageStyles[pageName] || [])];
+  if (pageName === 'index.html' && distribucion?.estiloCabecera === 'proyectos') {
+    extras.push('styles-portada-proyectos.css');
+  }
+  return extras;
+}
+
+function minifyCss(filename, source) {
+  return transform({ filename, code: Buffer.from(source), minify: true }).code.toString();
+}
+
+function linkStyles(html, extras, versions) {
+  const href = name => versions ? `/${name}?v=${versions[name]}` : `/${name}`;
+  const tags = ['styles.css', ...extras].map(name => `<link rel="stylesheet" href="${href(name)}">`).join('');
+  return html.replace(/<link\s+rel="stylesheet"\s+href="\/styles\.css"\s*\/?>/, tags);
+}
+
+async function publicStyles(bundle = 'styles.css') {
+  if (bundle !== 'styles.css') {
+    const files = routeBundles[bundle];
+    if (!files) throw new Error(`Unknown stylesheet bundle: ${bundle}`);
+    const parts = await Promise.all(files.map(file => readFile(file, 'utf8')));
+    return parts.map(part => part.trimEnd()).join('\n') + '\n';
+  }
+  const [base, interactions, settings] = await Promise.all([
     readFile(join(templates, 'styles.css'), 'utf8'),
-    readFile(join(templates, '../styles/interaccion.css'), 'utf8'),
-    readFile(join(templates, '../styles/escaparate.css'), 'utf8'),
+    readFile(join(stylesDir, 'interaccion.css'), 'utf8'),
     readFile(themeFile, 'utf8'),
   ]);
-  return [base, interactions, showcase, generarEstilosWeb(JSON.parse(settings))].map(part => part.trimEnd()).join('\n') + '\n';
+  return [base, interactions, generarEstilosWeb(JSON.parse(settings))].map(part => part.trimEnd()).join('\n') + '\n';
 }
 
 const existingSite = {
@@ -40,17 +84,25 @@ const existingSite = {
         force: false,
         filter: source => {
           const name = source.slice(legacyRoot.length + 1);
-          return !generated.has(name) && !name.endsWith('.html');
+          return !generated.has(name) && !isGeneratedStyle(name) && !name.endsWith('.html');
         },
       });
       await cp(templates, fileURLToPath(dir), { recursive: true });
       await compilarEditor(fileURLToPath(dir));
-      const [sourceCss, content] = await Promise.all([publicStyles(), leerContenido()]);
-      const css = transform({ filename: 'styles.css', code: Buffer.from(sourceCss), minify: true }).code.toString();
+      const bundleNames = ['styles.css', ...Object.keys(routeBundles)];
+      const [content, ...rawBundles] = await Promise.all([
+        leerContenido(),
+        ...bundleNames.map(name => publicStyles(name)),
+      ]);
+      const styleVersions = {};
+      const writeJobs = bundleNames.map((name, i) => {
+        const minified = minifyCss(name, rawBundles[i]);
+        styleVersions[name] = versionDe(minified);
+        return writeFile(new URL(name, dir), minified);
+      });
       const script = await scriptConTextos(content.textos);
-      await Promise.all([writeFile(new URL('styles.css', dir), css), writeFile(new URL('site-ui.js', dir), script)]);
+      await Promise.all([...writeJobs, writeFile(new URL('site-ui.js', dir), script)]);
       // The public server caches these assets. A new URL picks up an edit on the next visit.
-      const versionCss = versionDe(css);
       const versionScript = versionDe(script);
       const versionApp = versionDe(await readFile(new URL('app.js', dir)));
       const versionForm = versionDe(await readFile(new URL('onboarding.js', dir)));
@@ -59,10 +111,10 @@ const existingSite = {
       await Promise.all(htmlFiles.map(async name => {
         const page = new URL(name, dir);
         const html = await editarPagina(await readFile(page, 'utf8'), name, content);
-        await writeFile(page, html.replaceAll('src="/onboarding.js"', `src="/onboarding.js?v=${versionForm}"`)
+        const withStyles = linkStyles(html, extraStylesFor(name, content.distribucion), styleVersions);
+        await writeFile(page, withStyles.replaceAll('src="/onboarding.js"', `src="/onboarding.js?v=${versionForm}"`)
           .replaceAll('src="/quote.js"', `src="/quote.js?v=${versionQuote}"`)
           .replaceAll('src="/app.js"', `src="/app.js?v=${versionApp}"`)
-          .replaceAll('href="/styles.css"', `href="/styles.css?v=${versionCss}"`)
           .replaceAll('src="/site-ui.js"', `src="/site-ui.js?v=${versionScript}"`));
       }));
     },
@@ -96,7 +148,9 @@ export default defineConfig({
           }
           const slug = url.pathname.replace(/^\/|\/$/g, '').replace(/\.html$/, '') || 'index';
           const legacyPage = pages.has(slug) && slug !== 'trabajos';
-          if ((legacyPage || url.pathname === '/styles.css' || url.pathname === '/site-ui.js') &&
+          const styleFile = url.pathname.startsWith('/') ? url.pathname.slice(1) : '';
+          const styleRequest = styleFile === 'styles.css' || Object.hasOwn(routeBundles, styleFile);
+          if ((legacyPage || styleRequest || url.pathname === '/site-ui.js') &&
               (request.method === 'GET' || request.method === 'HEAD')) {
             try {
               let type, body;
@@ -108,13 +162,14 @@ export default defineConfig({
                 if (slug === 'index' && ['texto','proyectos'].includes(muestra)) {
                   datos.distribucion = { ...datos.distribucion, estiloCabecera: muestra };
                 }
-                body = await editarPagina(await readFile(join(templates, file), 'utf8'), file, datos);
+                const rendered = await editarPagina(await readFile(join(templates, file), 'utf8'), file, datos);
+                body = linkStyles(rendered, extraStylesFor(file, datos.distribucion));
                 type = 'text/html';
               } else if (url.pathname === '/site-ui.js') {
                 body = await scriptConTextos((await leerTextos()).textos);
                 type = 'text/javascript';
               } else {
-                body = await publicStyles();
+                body = await publicStyles(styleFile);
                 type = 'text/css';
               }
               response.writeHead(200, { 'Content-Type': type + '; charset=utf-8', 'Cache-Control': 'no-store' });

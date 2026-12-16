@@ -1,4 +1,4 @@
-import { access, readFile } from "node:fs/promises";
+import { access, readFile, readdir } from "node:fs/promises";
 import { constants } from "node:fs";
 import { Script } from "node:vm";
 import { dirname, join, normalize, sep } from "node:path";
@@ -214,6 +214,48 @@ if (!browserSources.get("onboarding.js").includes("function createSubmissionId()
 }
 if (!onboardingPage.includes('id="briefing-quote"') || !browserSources.get("onboarding.js").includes("renderQuoteSelection()")) {
   errors.push("onboarding: quote-builder estimate must be visible and recalculated when the briefing opens");
+}
+const emittedStyles = (await readdir(publicRoot)).filter((name) => /^styles(?:-[a-z-]+)?\.css$/.test(name)).sort();
+const deletedLegacySelectors = [
+  ".horizontal-section", ".rail-counter", ".pricing-rows", ".about-map",
+  ".onboarding-copy", ".manifesto-copy", ".home-faq-cta", ".site-dock-toggle"
+];
+if (!emittedStyles.includes("styles.css")) {
+  errors.push("styles.css: missing generated shared stylesheet");
+}
+for (const styleName of emittedStyles) {
+  const css = await readFile(join(publicRoot, styleName), "utf8");
+  if (!css.trim()) {
+    errors.push(`${styleName}: stylesheet is empty`);
+    continue;
+  }
+  if (/\/\*[\s\S]*?\*\//.test(css) || css.trim().includes("\n")) {
+    errors.push(`${styleName}: stylesheet must be minified`);
+  }
+  for (const selector of deletedLegacySelectors) {
+    if (css.includes(selector)) errors.push(`${styleName}: deleted legacy selector remains (${selector})`);
+  }
+}
+const expectedRouteStyles = {
+  "index.html": ["styles-home.css"],
+  "onboarding.html": ["styles-onboarding.css"],
+  "planes.html": ["styles-planes.css"],
+  "aplicaciones.html": ["styles-aplicaciones.css"],
+  "privacidad.html": ["styles-legal.css"],
+  "cookies.html": ["styles-legal.css"],
+  "terminos.html": ["styles-legal.css"],
+  "trabajos.html": [],
+  "preguntas.html": [],
+  "404.html": [],
+};
+for (const page of pages) {
+  const html = files.get(page);
+  const linked = [...html.matchAll(/<link\s+rel="stylesheet"\s+href="\/(styles(?:-[a-z-]+)?\.css)\?v=[a-f0-9]+"/gi)].map((m) => m[1]);
+  const expected = ["styles.css", ...(expectedRouteStyles[page] || [])];
+  if (page === "index.html" && /class="[^"]*\bportatil\b/.test(html)) expected.push("styles-portada-proyectos.css");
+  if (linked.join(",") !== expected.join(",")) {
+    errors.push(`${page}: expected stylesheets [${expected.join(", ")}] but found [${linked.join(", ")}]`);
+  }
 }
 if (errors.length) {
   console.error(errors.map((error) => `- ${error}`).join("\n"));
