@@ -198,8 +198,13 @@ function allowedPageRequest(request, env) {
   if (request.headers.get("Sec-Fetch-Site") === "cross-site") return false;
   const allowedOrigin = publicOrigin(env, request);
   const configuredOrigin = configuredPublicOrigin(env);
-  let requestHostname = "";
-  try { requestHostname = new URL(request.url).hostname.toLowerCase(); } catch {}
+  let requestUrl = null;
+  try { requestUrl = new URL(request.url); } catch { return false; }
+  const requestHostname = requestUrl.hostname.toLowerCase();
+  if (configuredOrigin && requestUrl.origin !== configuredOrigin) {
+    const bothLoopback = isLoopbackHost(new URL(configuredOrigin).hostname) && isLoopbackHost(requestHostname);
+    if (!bothLoopback) return false;
+  }
   const legacyPreviewAllowed = !configuredOrigin && allowedOrigin === DEFAULT_ORIGIN
     && requestHostname === "waikastudios.waikastudios.chatgpt.site";
   const isAllowedOrigin = (candidate) => candidate === allowedOrigin
@@ -449,12 +454,15 @@ async function sendBriefingToMake(env, fields, idempotencyKey) {
 function briefingCrmDestination(request, env) {
   if (!env.PILOT_INTAKE_TOKEN) return null;
   const site = new URL(request.url);
+  const configured = configuredPublicOrigin(env);
   if (!env.PILOT_INTAKE_TEST_URL) {
-    return site.origin === PRODUCTION_ORIGIN && publicOrigin(env, request) === PRODUCTION_ORIGIN
+    return configured === PRODUCTION_ORIGIN
+      || (site.origin === PRODUCTION_ORIGIN && publicOrigin(env, request) === PRODUCTION_ORIGIN)
       ? { url: CRM_INTAKE_URL, fixture: false }
       : null;
   }
-  if (!isLoopbackHost(site.hostname) || configuredPublicOrigin(env) !== site.origin) return null;
+  if (configured === PRODUCTION_ORIGIN) return null;
+  if (!isLoopbackHost(site.hostname) || configured !== site.origin) return null;
   try {
     const crm = new URL(env.PILOT_INTAKE_TEST_URL);
     const make = new URL(env.MAKE_ONBOARDING_WEBHOOK_URL);
@@ -500,9 +508,11 @@ async function handleBriefing(request, env) {
   if (!env.MAKE_ONBOARDING_WEBHOOK_URL) {
     return json({ success: false, message: apiMessage(request, "El servicio de recepción no está configurado.", "The briefing service is not configured.") }, 503);
   }
+  const site = new URL(request.url);
+  const configuredOrigin = configuredPublicOrigin(env);
   const crm = briefingCrmDestination(request, env);
-  if ((!crm && (env.PILOT_INTAKE_TEST_URL || new URL(request.url).origin === PRODUCTION_ORIGIN))
-    || (!crm?.fixture && (isLoopbackHost(new URL(request.url).hostname) || !isMakeWebhook(env.MAKE_ONBOARDING_WEBHOOK_URL)))) {
+  if ((!crm && (env.PILOT_INTAKE_TEST_URL || configuredOrigin === PRODUCTION_ORIGIN || site.origin === PRODUCTION_ORIGIN))
+    || (!crm?.fixture && (isLoopbackHost(site.hostname) || !isMakeWebhook(env.MAKE_ONBOARDING_WEBHOOK_URL)))) {
     return json({ success: false, message: apiMessage(request, "El servicio de recepción no está configurado.", "The briefing service is not configured.") }, 503);
   }
   if (!isJsonRequest(request)) {
@@ -763,7 +773,9 @@ export default {
     const url = new URL(request.url);
     const configuredOrigin = configuredPublicOrigin(env);
     const canonicalOrigin = publicOrigin(env, request);
-    if (configuredOrigin && url.origin !== configuredOrigin && url.origin !== DEFAULT_ORIGIN && url.origin !== LEGACY_PREVIEW_ORIGIN && !isLoopbackHost(url.hostname)) {
+    const configuredLoopback = Boolean(configuredOrigin && isLoopbackHost(new URL(configuredOrigin).hostname));
+    if (configuredOrigin && url.origin !== configuredOrigin && url.origin !== DEFAULT_ORIGIN && url.origin !== LEGACY_PREVIEW_ORIGIN
+      && !(configuredLoopback && isLoopbackHost(url.hostname))) {
       return canonicalRedirect(url, configuredOrigin);
     }
     if (!configuredOrigin && PRODUCTION_HOSTS.has(url.hostname.toLowerCase()) && url.origin !== canonicalOrigin) {

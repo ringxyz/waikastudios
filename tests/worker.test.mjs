@@ -1,4 +1,8 @@
 import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { once } from "node:events";
+import { createServer } from "node:http";
+import { connect } from "node:net";
 import worker from "../worker/index.js";
 const originalFetch = globalThis.fetch;
 const origin = "https://waikastudios.waikastudios.chatgpt.site";
@@ -496,6 +500,203 @@ try {
   assert.equal(asset.headers.get("X-Frame-Options"), "DENY");
   assert.match(asset.headers.get("Content-Security-Policy"), /img-src 'self' data:/);
   assert.match(asset.headers.get("X-Content-Type-Options"), /nosniff/);
+
+  // Hardened production origin and CRM guard checks in worker.fetch.
+  const strictProdEnv = { ...productionIntake, PUBLIC_SITE_ORIGIN: implicitProductionOrigin };
+  const makeBeforeGuard = makeCalls.length;
+  const crmBeforeGuard = crmCalls.length;
+  const spoofedLoopbackChallenge = await worker.fetch(new Request("http://127.0.0.1/api/form-challenge", {
+    headers: requestHeaders("198.51.100.91", { Origin: implicitProductionOrigin })
+  }), strictProdEnv);
+  assert.equal(spoofedLoopbackChallenge.status, 308);
+  assert.equal(spoofedLoopbackChallenge.headers.get("Location"), `${implicitProductionOrigin}/api/form-challenge`);
+
+  const strictProdChallenge = await getChallenge("198.51.100.92", strictProdEnv, implicitProductionOrigin);
+  await new Promise((resolve) => setTimeout(resolve, strictProdChallenge.minWaitMs + 100));
+  const payloadWithoutId = { ...validPayload, formChallenge: strictProdChallenge.token };
+  delete payloadWithoutId.submissionId;
+
+  const spoofedLoopbackBriefing = await worker.fetch(new Request("http://127.0.0.1/api/briefing", {
+    method: "POST",
+    headers: requestHeaders("198.51.100.92", { Origin: implicitProductionOrigin, "Content-Type": "application/json" }),
+    body: JSON.stringify(payloadWithoutId)
+  }), strictProdEnv);
+  assert.equal(spoofedLoopbackBriefing.status, 308);
+  assert.equal(spoofedLoopbackBriefing.headers.get("Location"), `${implicitProductionOrigin}/api/briefing`);
+
+  const spoofedPreviewBriefing = await worker.fetch(new Request(`${origin}/api/briefing`, {
+    method: "POST",
+    headers: requestHeaders("198.51.100.92", { Origin: implicitProductionOrigin, "Content-Type": "application/json" }),
+    body: JSON.stringify(payloadWithoutId)
+  }), strictProdEnv);
+  assert.equal(spoofedPreviewBriefing.status, 403);
+
+  const missingTokenProdBriefing = await worker.fetch(new Request(`${implicitProductionOrigin}/api/briefing`, {
+    method: "POST",
+    headers: requestHeaders("198.51.100.92", { Origin: implicitProductionOrigin, "Content-Type": "application/json" }),
+    body: JSON.stringify(payloadWithoutId)
+  }), { ...env, PUBLIC_SITE_ORIGIN: implicitProductionOrigin });
+  assert.equal(missingTokenProdBriefing.status, 503);
+  assert.equal(makeCalls.length, makeBeforeGuard);
+  assert.equal(crmCalls.length, crmBeforeGuard);
+
+  // Raw HTTP integration tests against server.js for Host and X-Forwarded-Proto validation.
+  const sendRawHttp = (port, method, path, headers, body = "") => new Promise((resolve, reject) => {
+    const socket = connect(port, "127.0.0.1");
+    const chunks = [];
+    const payload = typeof body === "string" ? body : JSON.stringify(body);
+    const headerLines = Object.entries(headers).map(([key, value]) => `${key}: ${value}`);
+    if (payload) {
+      headerLines.push(`Content-Length: ${Buffer.byteLength(payload)}`);
+    }
+    const raw = `${method} ${path} HTTP/1.1\r\n${headerLines.join("\r\n")}\r\nConnection: close\r\n\r\n${payload}`;
+    socket.on("connect", () => socket.write(raw));
+    socket.on("data", (chunk) => chunks.push(chunk));
+    socket.on("error", reject);
+    socket.on("end", () => {
+      const responseText = Buffer.concat(chunks).toString("utf8");
+      const [head, ...rest] = responseText.split("\r\n\r\n");
+      const [statusLine, ...rawHeaders] = head.split("\r\n");
+      const status = Number(statusLine.split(" ")[1]);
+      const parsedHeaders = Object.fromEntries(
+        rawHeaders.map((line) => {
+          const idx = line.indexOf(":");
+          return [line.slice(0, idx).toLowerCase(), line.slice(idx + 1).trim()];
+        })
+      );
+      resolve({ status, headers: parsedHeaders, body: rest.join("\r\n\r\n") });
+    });
+  });
+
+  const startServer = async (extraEnv) => {
+    const child = spawn(process.execPath, ["server.js"], {
+      windowsHide: true,
+      env: {
+        SystemRoot: process.env.SystemRoot || "",
+        PATH: process.env.PATH,
+        WAIKA_BIND_ADDRESS: "127.0.0.1",
+        PORT: "0",
+        FORM_SIGNING_SECRET: env.FORM_SIGNING_SECRET,
+        ...extraEnv
+      },
+      stdio: ["ignore", "pipe", "pipe"]
+    });
+    const [line] = await once(child.stdout, "data", { signal: AbortSignal.timeout(10_000) });
+    const match = line.toString().match(/port (\d+)/);
+    assert(match, "server.js did not report a listening port");
+    return { child, port: Number(match[1]) };
+  };
+
+  let mockMakeDeliveries = 0;
+  const mockMakeServer = createServer((req, res) => {
+    mockMakeDeliveries += 1;
+    res.writeHead(200, { "Content-Type": "text/plain" });
+    res.end("ok");
+  });
+  await new Promise((resolve) => mockMakeServer.listen(0, "127.0.0.1", resolve));
+  const mockMakePort = mockMakeServer.address().port;
+  const mockMakeUrl = `http://127.0.0.1:${mockMakePort}/hook`;
+
+  let untrustedServer;
+  let trustedServer;
+  let ipv6LocalServer;
+  try {
+    untrustedServer = await startServer({
+      PUBLIC_SITE_ORIGIN: implicitProductionOrigin,
+      PILOT_INTAKE_TOKEN: intakeToken,
+      MAKE_ONBOARDING_WEBHOOK_URL: mockMakeUrl,
+      TRUST_HOSTINGER_CDN: "false"
+    });
+    trustedServer = await startServer({
+      PUBLIC_SITE_ORIGIN: implicitProductionOrigin,
+      PILOT_INTAKE_TOKEN: intakeToken,
+      MAKE_ONBOARDING_WEBHOOK_URL: mockMakeUrl,
+      TRUST_HOSTINGER_CDN: "true"
+    });
+
+    // Trusted proxy honors last X-Forwarded-Proto hop ("http, https" -> "https").
+    const trustedChallengeRes = await sendRawHttp(trustedServer.port, "GET", "/api/form-challenge", {
+      Host: "waikastudios.com",
+      "X-Forwarded-Proto": "http, https",
+      Origin: implicitProductionOrigin
+    });
+    assert.equal(trustedChallengeRes.status, 200);
+    const trustedChallenge = JSON.parse(trustedChallengeRes.body);
+    assert.ok(trustedChallenge.token);
+
+    // Client-prepended "https, http" behind trusted proxy must resolve to "http" (308 redirect).
+    const downgradedProto = await sendRawHttp(trustedServer.port, "GET", "/api/form-challenge", {
+      Host: "waikastudios.com",
+      "X-Forwarded-Proto": "https, http",
+      Origin: implicitProductionOrigin
+    });
+    assert.equal(downgradedProto.status, 308);
+
+    // Untrusted server ignores X-Forwarded-Proto: https and redirects to canonical HTTPS origin.
+    const untrustedProto = await sendRawHttp(untrustedServer.port, "GET", "/api/form-challenge", {
+      Host: "waikastudios.com",
+      "X-Forwarded-Proto": "https",
+      Origin: implicitProductionOrigin
+    });
+    assert.equal(untrustedProto.status, 308);
+    assert.equal(untrustedProto.headers.location, `${implicitProductionOrigin}/api/form-challenge`);
+
+    await new Promise((resolve) => setTimeout(resolve, trustedChallenge.minWaitMs + 100));
+    const rawPayload = { ...validPayload, formChallenge: trustedChallenge.token };
+    delete rawPayload.submissionId;
+
+    // Vector A: Spoofed loopback Host header against production-configured server.
+    for (const srv of [untrustedServer, trustedServer]) {
+      const resA = await sendRawHttp(srv.port, "POST", "/api/briefing", {
+        Host: "127.0.0.1",
+        Origin: implicitProductionOrigin,
+        "Content-Type": "application/json"
+      }, rawPayload);
+      assert.equal(resA.status, 308);
+      assert.equal(resA.headers.location, `${implicitProductionOrigin}/api/briefing`);
+
+      // Vector B: Crafted X-Forwarded-Proto with production Host.
+      const resB = await sendRawHttp(srv.port, "POST", "/api/briefing", {
+        Host: "waikastudios.com",
+        "X-Forwarded-Proto": "http://127.0.0.1/api/briefing?",
+        Origin: implicitProductionOrigin,
+        "Content-Type": "application/json"
+      }, rawPayload);
+      assert.equal(resB.status, 308);
+      assert.equal(resB.headers.location, `${implicitProductionOrigin}/api/briefing`);
+    }
+
+    // Malformed Host headers must be rejected with HTTP 400.
+    for (const badHost of [
+      "127.0.0.1/api",
+      "waikastudios.com@evil.example",
+      "waikastudios.com?foo=bar",
+      "waikastudios.com#frag",
+      "waikastudios.com:99999",
+      "waikastudios.com:0",
+      "bad host"
+    ]) {
+      const res = await sendRawHttp(untrustedServer.port, "GET", "/", { Host: badHost });
+      assert.equal(res.status, 400, `Expected 400 for Host: ${badHost}`);
+    }
+    assert.equal(mockMakeDeliveries, 0);
+
+    // IPv6 Host header such as [::1]:3000 must remain valid when running locally.
+    ipv6LocalServer = await startServer({
+      PUBLIC_SITE_ORIGIN: "http://[::1]:3000"
+    });
+    const ipv6Res = await sendRawHttp(ipv6LocalServer.port, "GET", "/api/form-challenge", {
+      Host: "[::1]:3000",
+      Origin: "http://[::1]:3000"
+    });
+    assert.equal(ipv6Res.status, 200);
+  } finally {
+    untrustedServer?.child.kill();
+    trustedServer?.child.kill();
+    ipv6LocalServer?.child.kill();
+    mockMakeServer.close();
+  }
+
   console.log("worker security, routing, chat and idempotency tests passed");
 } finally {
   globalThis.fetch = originalFetch;
