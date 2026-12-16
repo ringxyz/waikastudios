@@ -26,11 +26,21 @@ const exists = async (path) => access(path, constants.F_OK).then(() => true, () 
 const files = new Map();
 for (const page of pages) files.set(page, await readFile(join(publicRoot, page), "utf8"));
 const uiSource = await readFile(join(publicRoot, "site-ui.js"), "utf8");
-const copyKeys = new Set([...uiSource.matchAll(/"([^"]+)":\s*\{/g)].map((match) => match[1]));
+if (!/data-back-top aria-label="[^"]+"><svg[^>]*>.*?<\/svg><\/button>/.test(uiSource) || uiSource.includes("dock.topShort")) {
+  errors.push("La flecha de retorno debe tener nombre accesible y ningún texto visible.");
+}
+const panel = await readFile(join(publicRoot, "keystatic/index.html"), "utf8");
+if (!uiSource.includes('editor.href = "/keystatic"') || !panel.includes("noindex") ||
+    !panel.includes('/keystatic/panel.js?v=') || !(await exists(join(publicRoot, "keystatic/panel.js")))) {
+  errors.push("Verifica el acceso a Keystatic y la compilación del editor.");
+}
+const commonKeys = [...uiSource.matchAll(/"([^"]+)":\s*\{/g)].map((match) => match[1]);
 
 for (const page of pages) {
   const html = files.get(page);
   const fail = (message) => errors.push(`${page}: ${message}`);
+  const copy = html.match(/<script id="waika-textos" type="application\/json">([\s\S]*?)<\/script>/)?.[1];
+  const copyKeys = new Set([...commonKeys, ...Object.keys(JSON.parse(copy || '{}'))]);
   for (const el of elementos(parse(html))) {
     if (el.tagName === "link" && atributo(el, "rel")?.toLowerCase().split(/\s+/).includes("manifest")) {
       fail("the public website must not link an installable app manifest");
@@ -196,8 +206,11 @@ if (headings.length !== 1 || [...elementos(headings[0])].some(el => tieneClase(e
   errors.push("index.html: the primary heading must be unique and static");
 }
 if (!/id="back-button"[^>]*\bhidden\b/.test(onboardingPage)) errors.push("onboarding.html: back button should be hidden until the first step initializes");
-if (!browserSources.get("onboarding.js").includes("function createSubmissionId()") || !browserSources.get("onboarding.js").includes("lines.splice(markerIndex, 4)")) {
-  errors.push("onboarding.js: quote refresh must replace an earlier saved quote and tolerate browsers without randomUUID");
+if (!browserSources.get("onboarding.js").includes("function createSubmissionId()") ||
+    !browserSources.get("onboarding.js").includes("Presupuesto: quoteSelection") ||
+    !browserSources.get("onboarding.js").includes("quoteSelection = incoming.quote;") ||
+    browserSources.get("onboarding.js").includes("importQuoteSelection(")) {
+  errors.push("onboarding.js: send one structured quote without overwriting answers and tolerate browsers without randomUUID");
 }
 if (!onboardingPage.includes('id="briefing-quote"') || !browserSources.get("onboarding.js").includes("renderQuoteSelection()")) {
   errors.push("onboarding: quote-builder estimate must be visible and recalculated when the briefing opens");
@@ -205,7 +218,13 @@ if (!onboardingPage.includes('id="briefing-quote"') || !browserSources.get("onbo
 
 const stylesSource = await readFile(join(publicRoot, "styles.css"), "utf8");
 const stylesNoComments = stylesSource.replace(/\/\*[\s\S]*?\*\//g, "");
+const normalizeSelector = (selector) =>
+  selector
+    .trim()
+    .replace(/\s+/g, " ")
+    .replace(/\[([^=\]]+)="([a-zA-Z0-9_-]+)"\]/g, "[$1=$2]");
 const cssSelectors = new Set();
+const hasSelector = (selector) => cssSelectors.has(normalizeSelector(selector));
 const extractSelectors = (css) => {
   let depth = 0;
   let buffer = "";
@@ -219,7 +238,7 @@ const extractSelectors = (css) => {
         inAtRule = true;
       } else if (!inAtRule || depth >= 1) {
         for (const selector of prelude.split(",")) {
-          const normalized = selector.trim().replace(/\s+/g, " ");
+          const normalized = normalizeSelector(selector);
           if (normalized) cssSelectors.add(normalized);
         }
       }
@@ -271,10 +290,10 @@ const requiredInteractiveNonButtons = [
   ".mobile-nav a"
 ];
 for (const selector of requiredInteractiveNonButtons) {
-  if (!cssSelectors.has(`${selector}:hover`)) {
+  if (!hasSelector(`${selector}:hover`)) {
     errors.push(`styles.css: missing :hover rule for ${selector}`);
   }
-  if (!cssSelectors.has(`${selector}:active`)) {
+  if (!hasSelector(`${selector}:active`)) {
     errors.push(`styles.css: missing :active rule for ${selector}`);
   }
 }
@@ -299,29 +318,29 @@ const requiredInteractiveButtons = [
   ".cookie-dialog-actions button[type=\"button\"]"
 ];
 for (const selector of requiredInteractiveButtons) {
-  if (cssSelectors.has(`${selector}:hover`)) {
+  if (hasSelector(`${selector}:hover`)) {
     errors.push(`styles.css: unguarded :hover rule on button ${selector} (must use :hover:not(:disabled))`);
   }
-  if (!cssSelectors.has(`${selector}:hover:not(:disabled)`)) {
+  if (!hasSelector(`${selector}:hover:not(:disabled)`)) {
     errors.push(`styles.css: missing :hover:not(:disabled) rule for ${selector}`);
   }
-  if (!cssSelectors.has(`${selector}:active:not(:disabled)`)) {
+  if (!hasSelector(`${selector}:active:not(:disabled)`)) {
     errors.push(`styles.css: missing :active:not(:disabled) rule for ${selector}`);
   }
-  if (!cssSelectors.has(`${selector}:disabled`)) {
+  if (!hasSelector(`${selector}:disabled`)) {
     errors.push(`styles.css: missing :disabled rule for ${selector}`);
   }
 }
-if (cssSelectors.has(".cookie-actions [data-cookie-settings]:hover")) {
+if (hasSelector(".cookie-actions [data-cookie-settings]:hover")) {
   errors.push("styles.css: unguarded :hover rule on .cookie-actions [data-cookie-settings] (must use :hover:not(:disabled))");
 }
-if (!cssSelectors.has(".cookie-actions [data-cookie-settings]:hover:not(:disabled)")) {
+if (!hasSelector(".cookie-actions [data-cookie-settings]:hover:not(:disabled)")) {
   errors.push("styles.css: missing :hover:not(:disabled) rule for .cookie-actions [data-cookie-settings]");
 }
-if (!cssSelectors.has(".cookie-actions [data-cookie-settings]:active:not(:disabled)")) {
+if (!hasSelector(".cookie-actions [data-cookie-settings]:active:not(:disabled)")) {
   errors.push("styles.css: missing :active:not(:disabled) rule for .cookie-actions [data-cookie-settings]");
 }
-if (!cssSelectors.has(".cookie-setting input:disabled")) {
+if (!hasSelector(".cookie-setting input:disabled")) {
   errors.push("styles.css: missing :disabled rule for .cookie-setting input");
 }
 
