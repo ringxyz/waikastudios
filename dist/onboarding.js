@@ -282,7 +282,7 @@ function restoreDraft() {
 function incomingSelection() {
   const url = new URL(window.location.href);
   const raw = url.searchParams.get("quote");
-  const requested = url.searchParams.get("servicio");
+  const requested = url.searchParams.get("servicio") || url.searchParams.get("service");
   const from = url.searchParams.get("desde");
   const source = allowedEntries.has(from) && from !== "presupuesto" ? from : undefined;
   try {
@@ -302,7 +302,7 @@ function incomingSelection() {
   const selectedExample = route === "web" ? publicExample(url.searchParams.get("ejemplo")) : undefined;
   let quote = null;
   try { if (raw && raw.length <= 1000) quote = normalizeQuoteSelection(JSON.parse(raw)); } catch {}
-  const parameters = ["quote", "servicio", "consulta", "desde", "ejemplo"];
+  const parameters = ["quote", "servicio", "service", "consulta", "desde", "ejemplo"];
   if (parameters.some(key => url.searchParams.has(key))) {
     for (const key of parameters) url.searchParams.delete(key);
     history.replaceState(null, "", url.pathname + url.search + url.hash);

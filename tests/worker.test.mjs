@@ -323,7 +323,7 @@ try {
     ["apps", "apps", { Proceso: "Anotamos pedidos a mano", Herramientas: "Hoja de cálculo" }],
     ["web", "website", { Necesidades: "tienda", Idioma: "en" }]
   ];
-  const tokens = await Promise.all([...routes, ...routes, null, null, null].map((_, i) => getChallenge("198.51.100." + (21 + i), productionIntake, implicitProductionOrigin)));
+  const tokens = await Promise.all([...routes, ...routes, null, null, null, null].map((_, i) => getChallenge("198.51.100." + (21 + i), productionIntake, implicitProductionOrigin)));
   await new Promise(resolve => setTimeout(resolve, tokens[0].minWaitMs + 100));
   for (const [i, [Servicio, target, extra]] of routes.entries()) {
     const request = { ...productionLead, Servicio, ...extra, submissionId: crypto.randomUUID(), formChallenge: tokens[i].token };
@@ -346,6 +346,12 @@ try {
     assert.equal(delivered.Origen, implicitProductionOrigin + "/onboarding.html");
     if (Servicio === "web") assert.match(delivered.Asunto_cliente, /We received/);
   }
+  const webToolRequest = {
+    ...productionLead, Servicio: "web", Necesidades: "corporativa, herramienta",
+    submissionId: crypto.randomUUID(), formChallenge: tokens.at(-4).token
+  };
+  assert.equal((await postBriefing(implicitProductionOrigin, webToolRequest, productionIntake)).status, 200);
+  assert.equal(crmCalls.at(-1).body.service, "apps");
   for (const [i, [Servicio, target]] of routes.entries()) {
     const query = {
       name: "Prueba", email: "consulta@example.com", Proyecto: "Mi proyecto", Consentimiento: "Sí",

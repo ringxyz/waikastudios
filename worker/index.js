@@ -468,9 +468,14 @@ function briefingCrmDestination(request, env) {
 }
 
 async function sendBriefingToCrm(destination, token, fields, idempotencyKey) {
-  const service = fields.Necesidades.split(",")
+  const mappedNeeds = fields.Necesidades.split(",")
     .map((need) => BRIEFING_SERVICES.get(need.trim()))
-    .find(Boolean);
+    .filter(Boolean);
+  const needService = mappedNeeds.includes("apps") ? "apps" : mappedNeeds[0];
+  const routeService = ROUTES[fields.Servicio]?.crm;
+  const crmService = fields.Servicio === "web" && needService === "apps"
+    ? "apps"
+    : (routeService || needService || "website");
   const response = await fetch(destination.url, {
     method: "POST",
     headers: {
@@ -484,7 +489,7 @@ async function sendBriefingToCrm(destination, token, fields, idempotencyKey) {
       name: fields.name.replace(/[\r\n\t]+/g, " "),
       email: fields.email,
       project: fields.Proyecto.replace(/\t+/g, " "),
-      service: ROUTES[fields.Servicio]?.crm || service || "website"
+      service: crmService
     }),
     redirect: "error",
     signal: AbortSignal.timeout(8_000)
