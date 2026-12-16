@@ -14,6 +14,22 @@ let lastReceipt = null;
 const booking = form.querySelector(".ai-booking");
 const openAgenda = document.querySelector("#show-agenda");
 const followUp = document.querySelector("#follow-up");
+const exampleBox = form.querySelector("#briefing-example");
+const exampleName = form.querySelector("#example-name");
+const removeExample = form.querySelector("#remove-example");
+const examples = JSON.parse(exampleBox?.dataset.examples || "{}");
+const allowedServices = [...form.querySelectorAll('input[name="service"]')].map((field) => field.value);
+const allowedEntries = new Set(["inicio", "servicios", "cartera", "oferta", "trabajos", "planes", "aplicaciones", "preguntas", "chat", "presupuesto"]);
+const publicExample = (key) => typeof key === "string" && Object.hasOwn(examples, key) ? key : undefined;
+let example;
+let entryPoint;
+
+function renderExample() {
+  if (!exampleBox) return;
+  const visible = Boolean(example && (activeMode === "quick" || service() === "web"));
+  exampleBox.hidden = !visible;
+  if (exampleName) exampleName.textContent = visible ? examples[example] : "";
+}
 
 function selectRoute() {
   const route = service() || "web";
@@ -24,16 +40,19 @@ function selectRoute() {
     step.classList.remove("is-active");
     return !step.disabled;
   });
-  form.querySelectorAll("[data-only-ai], [data-unless-ai], [data-only-web]").forEach((block) => {
+  form.querySelectorAll("[data-only-ai], [data-only-apps], [data-unless-ai], [data-only-web]").forEach((block) => {
     const visible = block.hasAttribute("data-only-ai")
       ? route === "ai"
-      : block.hasAttribute("data-only-web")
-        ? route === "web"
-        : route !== "ai";
+      : block.hasAttribute("data-only-apps")
+        ? route === "apps"
+        : block.hasAttribute("data-only-web")
+          ? route === "web"
+          : !["ai", "apps"].includes(route);
     block.hidden = !visible;
     block.querySelectorAll("input, textarea").forEach((field) => { field.disabled = !visible; });
   });
   renderQuoteSelection();
+  renderExample();
 }
 const backButton = document.querySelector("#back-button");
 const nextButton = document.querySelector("#next-button");
@@ -54,7 +73,11 @@ const storageKey = "waika-briefing-draft-v1";
 const deliveryEndpoint = "/api/briefing";
 const challengeEndpoint = "/api/form-challenge";
 const draftLifetimeMs = 48 * 60 * 60 * 1000;
-const quotePrices = Object.freeze({ admin: 100, form: 45, chatbot: 180, onboarding: 90, signup: 55, weekly: 140 });
+const pricing = window.waikaPrices || {
+  base: 250, adicional: 75, eur: 0.92,
+  extras: { admin: 100, form: 45, chatbot: 180, onboarding: 90, signup: 55, weekly: 140 }
+};
+const quotePrices = pricing.extras;
 const quoteAddonNames = Object.freeze({
   admin: "quote.addon.admin", form: "quote.addon.form", chatbot: "quote.addon.chatbot",
   onboarding: "quote.addon.onboarding", signup: "quote.addon.signup", weekly: "quote.addon.weekly"
@@ -81,7 +104,8 @@ function createSubmissionId() {
 }
 
 function t(key, spanish, english) {
-  return window.waikaTranslate?.(key) || (document.documentElement.lang === "en" ? english : spanish);
+  const text = window.waikaTranslate?.(key);
+  return text && text !== key ? text : (document.documentElement.lang === "en" ? english : spanish) || "";
 }
 
 function isValidEmail(value) {
@@ -132,7 +156,8 @@ function syncAllSharedFields(direction) {
 function normalizeQuoteSelection(selection) {
   const pages = Number(selection?.pages);
   if (!Number.isInteger(pages) || pages < 1 || pages > 10 || !Array.isArray(selection?.addons)) return null;
-  return { pages, addons: [...new Set(selection.addons)].filter((key) => Object.hasOwn(quotePrices, key)) };
+  const currency = selection?.currency === "EUR" ? "EUR" : "USD";
+  return { pages, addons: [...new Set(selection.addons)].filter((key) => typeof key === "string" && Object.hasOwn(quotePrices, key)), currency };
 }
 
 function renderQuoteSelection() {
@@ -143,7 +168,7 @@ function renderQuoteSelection() {
   const en = document.documentElement.lang === "en";
   const pages = quoteSelection.pages;
   const addons = quoteSelection.addons;
-  const estimate = 250 + ((pages - 1) * 75) + addons.reduce((sum, key) => sum + quotePrices[key], 0);
+  const estimate = pricing.base + ((pages - 1) * pricing.adicional) + addons.reduce((sum, key) => sum + quotePrices[key], 0);
   quotePagesLabel.textContent = `${t("quote.briefPages", "Páginas", "Pages")}: ${pages}`;
   quoteFeaturesLabel.textContent = `${t("quote.briefExtras", "Funciones", "Features")}: ${addons.length
     ? addons.map((key) => t(quoteAddonNames[key], key, key)).join(", ")
@@ -224,6 +249,8 @@ function saveDraft() {
       maxVisitedStep,
       data: readData(),
       quoteSelection,
+      example,
+      entryPoint,
       pending
     }));
     scheduleDraftExpiry(savedAt + draftLifetimeMs);
@@ -245,7 +272,10 @@ function restoreDraft() {
   }
   if (/^[0-9a-f-]{36}$/i.test(saved.submissionId || "")) submissionId = saved.submissionId;
   quoteSelection = normalizeQuoteSelection(saved.quoteSelection);
+  example = publicExample(saved.example);
+  entryPoint = allowedEntries.has(saved.entryPoint) ? saved.entryPoint : undefined;
   renderQuoteSelection();
+  renderExample();
   if (saved.mode === "quick" || saved.mode === "full") activeMode = saved.mode;
   Object.entries(saved.data).forEach(([key, value]) => {
     if (key === "needs" || key === "channels") {
@@ -276,53 +306,43 @@ function restoreDraft() {
   else syncAllSharedFields("toQuick");
 }
 
-function importQuoteSelection() {
+function applyIncomingParams() {
   const url = new URL(window.location.href);
-  const raw = url.searchParams.get("quote");
-  if (!raw || raw.length > 1000) return;
-
-  try {
-    const selection = JSON.parse(raw);
-    currentStep = 0;
-    quoteSelection = normalizeQuoteSelection(selection);
-    if (!quoteSelection) return;
-    activeMode = "full";
+  const incoming = {};
+  const entry = url.searchParams.get("desde");
+  if (allowedEntries.has(entry)) entryPoint = entry;
+  const requestedExample = publicExample(url.searchParams.get("ejemplo"));
+  if (requestedExample) {
+    example = requestedExample;
     const serviceControl = form.elements.namedItem("service");
     if (serviceControl) serviceControl.value = "web";
     selectRoute();
-    renderQuoteSelection();
-    const { pages, addons } = quoteSelection;
-    const estimate = 250 + ((pages - 1) * 75) + addons.reduce((sum, key) => sum + quotePrices[key], 0);
-    const money = window.waikaMoney?.(estimate) || new Intl.NumberFormat(document.documentElement.lang === "en" ? "en-US" : "es-US", {
-      style: "currency", currency: "USD", maximumFractionDigits: 0
-    }).format(estimate);
-    const summary = [
-      t("quote.briefTitle", "Estimación seleccionada en el presupuestador:", "Estimate selected in the quote builder:"),
-      `${t("quote.briefPages", "Páginas", "Pages")}: ${pages}`,
-      `${t("quote.briefExtras", "Funciones", "Features")}: ${addons.length
-        ? addons.map((key) => t(quoteAddonNames[key], key, key)).join(", ")
-        : t("quote.briefNoExtras", "Sin extras seleccionados", "No extras selected")}`,
-      `${t("quote.briefEstimate", "Estimación orientativa", "Indicative estimate")}: ${money}`
-    ].join("\n");
-    const field = fieldByName("mustHave");
-    if (field) {
-      const markers = ["Estimación seleccionada en el presupuestador:", "Estimate selected in the quote builder:"];
-      const lines = field.value.split("\n");
-      let markerIndex;
-      while ((markerIndex = lines.findIndex((line) => markers.includes(line.trim()))) !== -1) {
-        lines.splice(markerIndex, 4);
+    renderExample();
+  }
+  const requestedService = url.searchParams.get("servicio");
+  if (allowedServices.includes(requestedService)) {
+    const serviceControl = form.elements.namedItem("service");
+    if (serviceControl) serviceControl.value = requestedService;
+    selectRoute();
+  }
+  const rawQuote = url.searchParams.get("quote");
+  if (rawQuote && rawQuote.length <= 1000) {
+    try {
+      incoming.quote = normalizeQuoteSelection(JSON.parse(rawQuote));
+      if (incoming.quote) {
+        currentStep = 0;
+        quoteSelection = incoming.quote;
+        quoteSelection.currency = window.waikaCurrency?.() || quoteSelection.currency;
+        activeMode = "full";
+        const serviceControl = form.elements.namedItem("service");
+        if (serviceControl) serviceControl.value = "web";
+        selectRoute();
+        renderQuoteSelection();
+        saveDraft();
       }
-      const existingText = lines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
-      const separator = existingText ? "\n\n" : "";
-      const available = Math.max(0, field.maxLength - existingText.length - separator.length);
-      field.value = `${existingText}${separator}${summary.slice(0, available)}`;
-      saveDraft();
-    }
+    } catch {}
     url.searchParams.delete("quote");
-    history.replaceState(null, "", `${url.pathname}${url.hash}`);
-  } catch {
-    url.searchParams.delete("quote");
-    history.replaceState(null, "", `${url.pathname}${url.hash}`);
+    history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
   }
 }
 
@@ -538,9 +558,10 @@ function showStep(index, focusHeading = true) {
   const percent = Math.round(((clamped + 1) / steps.length) * 100);
   const en = document.documentElement.lang === "en";
   progress.setAttribute("aria-label", t("onboarding.progress", "Progreso del briefing", "Briefing progress"));
+  progress.setAttribute("aria-valuenow", String(percent));
   stepLabel.textContent = `${t("onboarding.step", "Paso", "Step")} ${clamped + 1} ${en ? "of" : "de"} ${steps.length}`;
   progressPercent.textContent = `${percent}%`;
-  progressBar.style.width = `${percent}%`;
+  progressBar.style.transform = `scaleX(${percent / 100})`;
   updateStepTabs();
   backButton.hidden = activeMode === "quick" || clamped === 0;
   updatePrimaryActionLabel();
@@ -677,6 +698,17 @@ openAgenda?.addEventListener("click", () => {
 });
 
 function answersFor(data) {
+  if (data.service === "apps") return {
+    Audiencia: (data.appUsers || "").trim(),
+    Objetivo: "Aplicación a medida",
+    Resultado_esperado: (data.appResult || "").trim(),
+    Necesidades: "herramienta",
+    Imprescindible: (data.features || "").trim(),
+    Secciones: (data.workflow || "").trim(),
+    Materiales: (data.appTools || "").trim() || "Sin indicar",
+    Proceso: (data.workflow || "").trim(),
+    Herramientas: (data.appTools || "").trim()
+  };
   if (data.service === "social") return {
     Audiencia: (data.audience || "").trim(),
     Objetivo: "Redes sociales",
@@ -741,6 +773,7 @@ async function submitBriefing() {
   }
   const lang = document.documentElement.lang === "en" ? "en" : "es";
   const trapValue = form.elements.namedItem("website")?.value || "";
+  const selectedService = data.service || "web";
   const payload = activeMode === "quick"
     ? {
         mode: "quick",
@@ -748,6 +781,7 @@ async function submitBriefing() {
         website: trapValue,
         formChallenge: challenge.token,
         submissionId,
+        ...(entryPoint ? { Entrada: entryPoint } : {}),
         name: (data.quickName || "").trim(),
         email: (data.quickEmail || "").trim(),
         Proyecto: (data.quickProject || "").trim().replace(/[\r\n]+/g, " ").slice(0, 180),
@@ -760,11 +794,14 @@ async function submitBriefing() {
         website: trapValue,
         formChallenge: challenge.token,
         submissionId,
+        ...(entryPoint ? { Entrada: entryPoint } : {}),
+        ...(selectedService === "web" && example ? { Ejemplo: example } : {}),
+        ...(selectedService === "web" && quoteSelection ? { Presupuesto: quoteSelection } : {}),
         name: (data.name || "").trim(),
         email: (data.email || "").trim(),
         Proyecto: (data.project || "").trim(),
         Negocio: (data.business || "").trim(),
-        Servicio: data.service || "web",
+        Servicio: selectedService,
         Idioma: lang,
         ...answersFor(data),
         Timing: (data.timing || "").trim() || "No indicado",
@@ -895,6 +932,12 @@ form.addEventListener("change", (event) => {
   resetClearConfirmation();
   saveDraft();
 });
+removeExample?.addEventListener("click", () => {
+  example = undefined;
+  renderExample();
+  saveDraft();
+});
+
 clearDraftButton?.addEventListener("click", () => {
   if (!clearConfirmPending) {
     clearConfirmPending = true;
@@ -960,13 +1003,13 @@ document.addEventListener("waika:locale-change", () => {
 });
 
 document.addEventListener("waika:currency-change", () => {
+  if (quoteSelection) quoteSelection.currency = window.waikaCurrency?.() || quoteSelection.currency;
   renderQuoteSelection();
-  importQuoteSelection();
 });
 
 restoreDraft();
+applyIncomingParams();
 selectRoute();
-importQuoteSelection();
 setMode(activeMode, { focus: false, persist: false });
 if (lastReceipt?.notificationPending && (activeMode === "quick" || currentStep === steps.length - 1)) showProblem(lastReceipt);
 else lastReceipt = null;

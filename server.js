@@ -2,7 +2,10 @@ import { readFile } from "node:fs/promises";
 import { extname, join, normalize, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createServer } from "node:http";
+import { createHash } from "node:crypto";
 import { isIP } from "node:net";
+import { promisify } from "node:util";
+import { brotliCompress, constants, gzip } from "node:zlib";
 import worker from "./worker/index.js";
 
 const root = fileURLToPath(new URL(".", import.meta.url));
@@ -31,6 +34,7 @@ const contentTypes = {
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
   ".webp": "image/webp",
+  ".avif": "image/avif",
   ".ico": "image/x-icon"
 };
 
@@ -52,10 +56,12 @@ function assetPath(urlPath) {
   let pathname;
   try { pathname = decodeURIComponent(urlPath.split("?")[0]); }
   catch { return null; }
+  if (/[\u0000-\u001f\\:]/.test(pathname) || pathname.split("/").some(part => part === ".." ||
+      (part.startsWith(".") && part !== ".well-known"))) return null;
   if (pathname.endsWith("/") && pathname !== "/") pathname = pathname.slice(0, -1);
   const relative = pathname === "/" ? "index.html" : cleanRoutes.get(pathname) || pathname.replace(/^\/+/, "");
   const candidate = normalize(join(publicRoot, relative));
-  if (candidate !== publicRoot && !candidate.startsWith(publicRoot + sep)) return null;
+  if (!candidate.startsWith(publicRoot + sep) || !Object.hasOwn(contentTypes, extname(candidate).toLowerCase())) return null;
   return candidate;
 }
 
@@ -94,9 +100,12 @@ function envForHostinger() {
 }
 
 function nodeRequest(request) {
-  const protocol = request.headers["x-forwarded-proto"] || "http";
+  const protocol = request.headers["x-forwarded-proto"]?.split(",")[0].trim() === "https" ? "https" : "http";
   const host = request.headers.host || "localhost:" + port;
-  const url = protocol + "://" + host + request.url;
+  if (!request.url?.startsWith("/") || /[\s\\/?#@]/.test(host)) return null;
+  let url;
+  try { url = new URL(protocol + "://" + host + request.url); }
+  catch { return null; }
   const headers = new Headers();
   for (const [key, value] of Object.entries(request.headers)) {
     if (Array.isArray(value)) headers.set(key, value.join(", "));
@@ -114,20 +123,88 @@ function nodeRequest(request) {
   return new Request(url, { method: request.method, headers, body: hasBody ? request : undefined, duplex: hasBody ? "half" : undefined });
 }
 
+// Only compress cacheable public files. Keep private responses out of the cache.
+const brotliAsync = promisify(brotliCompress);
+const gzipAsync = promisify(gzip);
+const encoded = new Map();
+let encodedBytes = 0;
+const encodedLimit = 4 * 1024 * 1024;
+function negotiatedEncoding(header) {
+  const weights = new Map();
+  for (const token of (header || "").toLowerCase().split(",")) {
+    const [encoding, param] = token.trim().split(/\s*;\s*/);
+    if (!["br", "gzip", "*", "identity"].includes(encoding)) continue;
+    const weight = param === undefined ? 1 : /^q=([01](?:\.\d{0,3})?)$/.test(param) ? Number(param.slice(2)) : 0;
+    weights.set(encoding, weight <= 1 ? weight : 0);
+  }
+  const br = weights.get("br") ?? weights.get("*") ?? 0;
+  const gz = weights.get("gzip") ?? weights.get("*") ?? 0;
+  if (!Math.max(br, gz) || (weights.get("identity") || 0) > Math.max(br, gz)) return null;
+  return br >= gz ? "br" : "gzip";
+}
+
+async function encodeFile(buffer, tag, method) {
+  const key = tag + method;
+  if (encoded.has(key)) return encoded.get(key);
+  const result = await (method === "br"
+    ? brotliAsync(buffer, { params: { [constants.BROTLI_PARAM_QUALITY]: 5 } })
+    : gzipAsync(buffer, { level: 5 }));
+  if (result.length > encodedLimit || encoded.has(key)) return result;
+  while (encodedBytes + result.length > encodedLimit) {
+    const oldest = encoded.keys().next().value;
+    encodedBytes -= encoded.get(oldest).length;
+    encoded.delete(oldest);
+  }
+  encoded.set(key, result);
+  encodedBytes += result.length;
+  return result;
+}
+
 async function sendResponse(response, reply) {
   reply.statusCode = response.status;
   response.headers.forEach((value, key) => reply.setHeader(key, value));
-  if (!response.body || reply.req.method === "HEAD") return reply.end();
-  const buffer = Buffer.from(await response.arrayBuffer());
+  const cacheable = response.status === 200 && ["GET","HEAD"].includes(reply.req.method) &&
+    !/no-store|private/i.test(response.headers.get("Cache-Control") || "");
+  const compressible = cacheable && !response.headers.has("Content-Encoding") &&
+    /^(text\/|application\/(?:json|xml)|image\/svg\+xml)/i.test(response.headers.get("Content-Type") || "");
+  const method = compressible && negotiatedEncoding(reply.req.headers["accept-encoding"]);
+  if (compressible) reply.appendHeader("Vary", "Accept-Encoding");
+  if (!response.body || reply.req.method === "HEAD") {
+    if (method) reply.removeHeader("Content-Length");
+    return reply.end();
+  }
+  let buffer = Buffer.from(await response.arrayBuffer());
+  if (cacheable) {
+    // Hash the final representation, including canonical URLs after rewriting.
+    const tag = '"' + createHash("sha256").update(buffer).digest("base64url").slice(0, 24) + '"';
+    reply.setHeader("ETag", "W/" + tag);
+    const validators = reply.req.headers["if-none-match"]?.split(",") || [];
+    if (validators.some(value => [tag, "*"].includes(value.trim().replace(/^W\//, "")))) {
+      reply.statusCode = 304;
+      reply.removeHeader("Content-Length");
+      return reply.end();
+    }
+    if (method && buffer.length >= 1024) {
+      buffer = await encodeFile(buffer, tag, method);
+      reply.setHeader("Content-Encoding", method);
+      reply.setHeader("Content-Length", String(buffer.length));
+    }
+  }
   reply.end(buffer);
 }
 
-const server = createServer(async (request, reply) => {
+const server = createServer({ headersTimeout: 15_000, requestTimeout: 45_000 }, async (request, reply) => {
   try {
-    const response = await worker.fetch(nodeRequest(request), envForHostinger());
+    const incoming = nodeRequest(request);
+    if (!incoming) {
+      reply.writeHead(400, { "Content-Type": "text/plain", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
+      return reply.end("Bad request");
+    }
+    const response = await worker.fetch(incoming, envForHostinger());
     await sendResponse(response, reply);
   } catch (error) {
-    console.error("Request failed", error);
+    console.error("Request failed", { name: error?.name || "Error" });
+    if (reply.headersSent) return reply.end();
     const headers = {
       "Content-Type": "text/plain; charset=utf-8",
       "Cache-Control": "no-store",
@@ -148,5 +225,5 @@ const server = createServer(async (request, reply) => {
 });
 
 server.listen(port, process.env.WAIKA_BIND_ADDRESS || "0.0.0.0", () => {
-  console.log("Waika Studios listening on port " + port);
+  console.log("Waika Studios listening on port " + server.address().port);
 });
