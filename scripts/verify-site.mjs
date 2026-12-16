@@ -26,6 +26,9 @@ const exists = async (path) => access(path, constants.F_OK).then(() => true, () 
 const files = new Map();
 for (const page of pages) files.set(page, await readFile(join(publicRoot, page), "utf8"));
 const uiSource = await readFile(join(publicRoot, "site-ui.js"), "utf8");
+if (/<section\b[^>]*\baria-modal\b/i.test(uiSource)) {
+  errors.push("site-ui.js: aria-modal must not be used on a <section> element");
+}
 if (!/data-back-top aria-label="[^"]+"><svg[^>]*>.*?<\/svg><\/button>/.test(uiSource) || uiSource.includes("dock.topShort")) {
   errors.push("La flecha de retorno debe tener nombre accesible y ningún texto visible.");
 }
