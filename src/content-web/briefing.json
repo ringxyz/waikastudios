@@ -530,6 +530,18 @@
       "es": "Ver horarios disponibles",
       "en": "See available times"
     },
+    "intake_hideAgenda": {
+      "es": "Ocultar horarios",
+      "en": "Hide available times"
+    },
+    "intake_agendaLoading": {
+      "es": "Cargando horarios disponibles…",
+      "en": "Loading available times…"
+    },
+    "intake_agendaError": {
+      "es": "No hemos podido cargar el calendario aquí. Puedes abrirlo directamente en Google Calendar.",
+      "en": "We couldn't load the calendar here. You can open it directly in Google Calendar."
+    },
     "intake_external": {
       "es": "Abrir en Google Calendar",
       "en": "Open in Google Calendar"

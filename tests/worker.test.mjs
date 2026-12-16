@@ -104,9 +104,13 @@ try {
   const securityTxt = await worker.fetch(new Request(`${productionOrigin}/.well-known/security.txt`), productionEnv);
   assert.equal(securityTxt.status, 200);
   assert.match(await securityTxt.text(), new RegExp(`${productionOrigin.replaceAll(".", "\\.")}/\\.well-known/security\\.txt`));
-  const onboardingAlias = await worker.fetch(new Request(`${productionOrigin}/onboarding`), productionEnv);
-  assert.equal(onboardingAlias.status, 200);
-  assert.match(onboardingAlias.headers.get("X-Robots-Tag") || "", /noindex/);
+  assert.doesNotMatch(canonicalPage.headers.get("Content-Security-Policy") || "", /frame-src/);
+  for (const onboardingPath of ["/onboarding", "/onboarding/", "/onboarding///", "/onboarding.html"]) {
+    const onboardingResponse = await worker.fetch(new Request(`${productionOrigin}${onboardingPath}`), productionEnv);
+    assert.equal(onboardingResponse.status, 200, `${onboardingPath} should return 200`);
+    assert.match(onboardingResponse.headers.get("X-Robots-Tag") || "", /noindex, follow, noarchive/, `${onboardingPath} should set X-Robots-Tag`);
+    assert.match(onboardingResponse.headers.get("Content-Security-Policy") || "", /frame-src https:\/\/calendar\.google\.com/, `${onboardingPath} should allow Google Calendar framing`);
+  }
   const alias = await worker.fetch(new Request("https://www.waika.example/planes?from=old"), productionEnv);
   for (const [source, expectedOrigin, config] of [
     ["https://www.waika.example//elsewhere.example/test?q=1", productionOrigin, productionEnv],

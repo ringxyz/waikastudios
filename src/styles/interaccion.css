@@ -217,7 +217,13 @@ a.cta-button::after, a.header-cta::after {
 .ai-booking h2 { font-size: clamp(1.6rem,2.7vw,2.3rem); line-height: 1.1; }
 .ai-booking a { color: var(--principal-en-oscuro); text-decoration: underline; text-underline-offset: .25em; }
 #show-agenda { justify-self: start; border: 0; border-radius: var(--radius-pill); font: 700 1rem var(--sans); padding: 1rem 1.35rem; cursor: pointer; }
-#agenda iframe { display: block; border: 0; width: 100%; height: clamp(520px,75vh,720px); background: white; }
+#agenda { position: relative; }
+#agenda[hidden] { display: none; }
+#agenda .agenda-status { margin: 0; padding: 1rem 1.2rem; border-radius: var(--radius-control); border: 1px solid rgb(255 255 255 / .18); background: rgb(255 255 255 / .05); color: rgb(255 255 255 / .86); line-height: 1.5; }
+#agenda[data-state="error"] .agenda-status { border-color: color-mix(in srgb, var(--acid) 55%, transparent); background: color-mix(in srgb, var(--acid) 10%, transparent); color: var(--paper); }
+#agenda iframe { display: block; border: 0; border-radius: var(--radius-control); width: 100%; height: clamp(520px,75vh,720px); background: white; }
+#agenda[data-state="loading"] iframe { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+#agenda[data-state="error"] iframe { display: none; }
 .briefing-shell:has(#agenda:not([hidden])) { grid-template-columns: minmax(240px,.5fr) minmax(0,1.5fr); gap: 2rem; }
 @media(max-width: 680px) {
   .briefing-step label.service-option:not(.choice):not(.consent) { padding: .9rem .7rem; gap: .65rem; grid-template-columns: 1.35rem minmax(0,1fr) 1rem; }

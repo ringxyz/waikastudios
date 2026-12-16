@@ -89,7 +89,8 @@ const EDITOR_CSP = [
 
 function applySecurityHeaders(response, pathname = "", { noindex = false } = {}) {
   const secured = new Response(response.body, response);
-  const agenda = /^\/onboarding(?:\.html)?\/*$/.test(pathname);
+  const normalizedPath = pathname.length > 1 ? pathname.replace(/\/+$/, "") || "/" : pathname;
+  const agenda = normalizedPath === "/onboarding.html" || normalizedPath === "/onboarding";
   secured.headers.set("Content-Security-Policy", CONTENT_SECURITY_POLICY + (agenda ? "; frame-src https://calendar.google.com" : ""));
   secured.headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
   secured.headers.set("X-Content-Type-Options", "nosniff");
@@ -112,7 +113,7 @@ function applySecurityHeaders(response, pathname = "", { noindex = false } = {})
   }
   if (pathname.startsWith("/api/")) secured.headers.set("X-Robots-Tag", "noindex, nofollow");
   if (noindex) secured.headers.set("X-Robots-Tag", "noindex, nofollow");
-  if (pathname === "/404.html" || response.status === 404) secured.headers.set("X-Robots-Tag", "noindex, follow");
+  if (normalizedPath === "/404.html" || response.status === 404) secured.headers.set("X-Robots-Tag", "noindex, follow");
   if (agenda) {
     secured.headers.set("X-Robots-Tag", "noindex, follow, noarchive");
   }
@@ -804,7 +805,7 @@ export default {
       if (!script) editor.headers.set("Cache-Control", "private, no-store");
       return editor;
     }
-    const normalizedPath = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, "") : url.pathname;
+    const normalizedPath = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, "") || "/" : url.pathname;
     const cleanRoute = CLEAN_ROUTES.get(normalizedPath);
     const assetRequest = cleanRoute
       ? new Request(new URL(cleanRoute, request.url), request)
@@ -816,6 +817,6 @@ export default {
     }
     response = await rewriteSeoOrigin(response, url.pathname, canonicalOrigin);
     const stagingHost = !configuredOrigin && url.origin === LEGACY_PREVIEW_ORIGIN;
-    return applySecurityHeaders(response, url.pathname, { noindex: url.origin !== canonicalOrigin || stagingHost });
+    return applySecurityHeaders(response, normalizedPath, { noindex: url.origin !== canonicalOrigin || stagingHost });
   }
 };
