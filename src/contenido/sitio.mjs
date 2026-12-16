@@ -6,7 +6,8 @@ import { ajustarEnlacesDePortada, leerDistribucionPortada, prepararPortada } fro
 import { aplicarFaqYLegales } from './faq-legales.mjs';
 import { aplicarFichasAplicaciones, leerFichasAplicaciones } from './aplicaciones.mjs';
 import { aplicarLogos, leerLogos } from './logos.mjs';
-import { asignar, atributo, elementos, tieneClase } from './html.mjs';
+import { tarifaWeb } from '../../worker/precios.js';
+import { asignar, atributo, elemento, elementos, tieneClase } from './html.mjs';
 
 const raiz = process.cwd();
 const json = async archivo => JSON.parse(await readFile(join(raiz, archivo), 'utf8'));
@@ -23,32 +24,69 @@ export async function leerTextos() {
   };
 }
 
+async function proyectosPublicos() {
+  const dir = 'src/content/proyectos';
+  const archivos = await readdir(join(raiz, dir)).catch(error => {
+    if (error.code === 'ENOENT') return [];
+    throw error;
+  });
+  const proyectos = await Promise.all(archivos.filter(nombre => nombre.endsWith('.json')).map(async nombre => ({
+    ...await json(dir + '/' + nombre), slug: nombre.slice(0, -5),
+  })));
+  return proyectos.filter(proyecto => !proyecto.oculto);
+}
+
 export async function leerContenido() {
-  const [copy, distribucion, logos] = await Promise.all([
-    leerTextos(), leerDistribucionPortada(raiz), leerLogos(raiz),
+  const [copy, distribucion, logos, proyectos] = await Promise.all([
+    leerTextos(), leerDistribucionPortada(raiz), leerLogos(raiz), proyectosPublicos(),
   ]);
-  return { ...copy, distribucion, logos };
+  return { ...copy, distribucion, logos, proyectos };
 }
 
 export async function scriptConTextos(textos) {
   const script = await readFile(join(raiz, 'src/plantillas/site-ui.js'), 'utf8');
-  return script.replace('/* TEXTOS_DEL_PANEL */', () => 'Object.assign(waikaCopy, ' + JSON.stringify(textos) + ');');
+  const shared = Object.fromEntries(Object.entries(textos).filter(([key]) => esComun(key)));
+  return script.replace('/* TEXTOS_DEL_PANEL */', () =>
+    'Object.assign(waikaCopy, ' + JSON.stringify(shared) + ');\nwindow.waikaPrices = ' + JSON.stringify(tarifaWeb) + ';');
+}
+
+// The shared script is cacheable across pages. Each HTML only carries the other
+// translations it renders, including controls that change state after a click.
+const esComun = key => /^(nav|footer|dock|chat|cookie|cta|work)\./.test(key);
+const dinamicos = {
+  'index.html': /^(marquee|headline|testimonials)\./,
+  'onboarding.html': /^(intake|brief|onboarding|quote\.brief\w*|quote\.addon)\b/,
+  'planes.html': /^(quote|pricing)\./,
+  '404.html': /^notFound\./,
+};
+
+function incluirTextos(doc, archivo, textos) {
+  const usados = new Set();
+  let script;
+  for (const nodo of elementos(doc)) {
+    if (nodo.tagName === 'script' && atributo(nodo, 'src') === '/site-ui.js') script = nodo;
+    for (const attr of nodo.attrs) if (attr.name.startsWith('data-i18n')) usados.add(attr.value);
+  }
+  if (!script) return;
+  const pagina = Object.fromEntries(Object.entries(textos).filter(([key]) =>
+    !esComun(key) && (usados.has(key) || dinamicos[archivo]?.test(key))));
+  if (!Object.keys(pagina).length) return;
+  const json = JSON.stringify(pagina).replaceAll('<', '\\u003c');
+  dom.insertBefore(script.parentNode, elemento('script', { id: 'waika-textos', type: 'application/json' }, json), script);
 }
 
 export async function editarPagina(html, archivo, datos) {
   if (archivo === 'index.html') {
-    const dir = 'src/content/proyectos';
-    const archivos = await readdir(join(raiz, dir)).catch(error => {
-      if (error.code === 'ENOENT') return [];
-      throw error;
-    });
-    const nombres = archivos.filter(nombre => nombre.endsWith('.json'));
-    const proyectos = await Promise.all(nombres.map(async nombre => ({
-      ...await json(dir + '/' + nombre), slug: nombre.slice(0, -5),
-    })));
-    html = prepararPortada(html, { ...datos, proyectos });
+    html = prepararPortada(html, datos);
   }
   const doc = parse(html);
+  if (archivo === 'onboarding.html') {
+    const eleccion = [...elementos(doc)].find(nodo => atributo(nodo, 'id') === 'briefing-example');
+    if (eleccion) {
+      const referencias = Object.fromEntries(datos.proyectos.map(({slug, nombre}) => [slug, nombre]));
+      asignar(eleccion, 'data-examples', JSON.stringify(referencias));
+    }
+  }
   if (archivo === 'aplicaciones.html') aplicarFichasAplicaciones(doc, await leerFichasAplicaciones(raiz), datos.textos);
   ajustarEnlacesDePortada(doc, datos.distribucion);
   await aplicarFaqYLegales(doc, archivo);
@@ -72,5 +110,6 @@ export async function editarPagina(html, archivo, datos) {
       if (traduccion) asignar(nodo, attr, traduccion.es);
     }
   }
+  incluirTextos(doc, archivo, datos.textos);
   return serialize(doc);
 }

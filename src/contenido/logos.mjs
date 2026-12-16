@@ -67,6 +67,6 @@ export function aplicarLogos(doc, datos, textos) {
       elemento('div', { class: 'tools-marquee', tabindex: '0' },
         elemento('div', { class: 'tools-marquee-track' }, ...grupos)),
       controles);
-    dom.insertBefore(carrusel.parentNode, seccion, carrusel);
+    dom.appendChild(carrusel.parentNode, seccion);
   }
 }
