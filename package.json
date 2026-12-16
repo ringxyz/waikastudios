@@ -12,7 +12,9 @@
     "postinstall": "node scripts/preparar-satoshi.mjs",
     "prestart": "node scripts/preparar-satoshi.mjs",
     "start": "node server.js",
-    "test": "node tests/worker.test.mjs"
+    "vista": "node scripts/vista-local.mjs",
+    "test": "node tests/worker.test.mjs && node tests/site.test.mjs",
+    "medir": "node scripts/medir-paginas.mjs"
   },
   "engines": {
     "node": ">=22 <25"
@@ -22,10 +24,16 @@
     "@keystatic/astro": "^6.0.0",
     "@keystatic/core": "^0.6.10",
     "astro": "^7.4.14",
+    "lightningcss": "1.33.0",
     "parse5": "^7.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "sirv": "^3.0.2"
+  },
+  "overrides": {
+    "svgo": {
+      "css-what": "8.1.0"
+    }
   },
   "dependencies": {
     "fflate": "0.8.4"
