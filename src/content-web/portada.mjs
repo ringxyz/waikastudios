@@ -65,7 +65,8 @@ function ficha(proyecto, index, total, textos) {
     'data-descripcion-es': proyecto.descripcion, 'data-descripcion-en': proyecto.descripcionEn || proyecto.descripcion,
   }, proyecto.descripcion);
   return elemento('a', {
-    class: 'portfolio-card', 'data-coverflow-card': '', href: proyecto.enlace, target: '_blank', rel: 'noopener noreferrer',
+    class: 'portfolio-card', 'data-coverflow-card': '', 'data-example': proyecto.slug,
+    href: proyecto.enlace, target: '_blank', rel: 'noopener noreferrer',
   },
     imagen,
     elemento('span', { class: 'portfolio-card-tag', 'data-i18n': clave }, credito),
@@ -98,6 +99,14 @@ function actualizarPortafolio(seccion, proyectos, destacados, textos) {
   if (!escenario) return;
   escenario.childNodes = [];
   tarjetas.forEach((proyecto, i) => dom.appendChild(escenario, ficha(proyecto, i, tarjetas.length, textos)));
+  const usar = nodos.find(nodo => atributo(nodo, 'data-use-project') !== undefined);
+  if (usar && tarjetas.length) {
+    asignar(usar, 'href', '/onboarding.html?desde=cartera&servicio=web&ejemplo=' + encodeURIComponent(tarjetas[0].slug));
+    asignar(usar, 'data-i18n', 'work.use');
+  } else if (usar) {
+    const bloque = nodos.find(nodo => tieneClase(nodo, 'portfolio-cta'));
+    if (bloque) dom.detachNode(bloque);
+  }
 
   const controles = nodos.find(nodo => tieneClase(nodo, 'coverflow-controls'));
   if (tarjetas.length > 1) {
@@ -253,6 +262,10 @@ export function prepararPortada(htmlOriginal, { distribucion, proyectos, destaca
     }
   }
   const visibles = ordenVisible(distribucion).filter(id => porId.has(id));
+  if (!visibles.includes('testimonios')) {
+    const resenas = nodos.find(nodo => atributo(nodo, 'href') === '#testimonios');
+    if (resenas) dom.detachNode(resenas);
+  }
   const ordenPersonalizado = visibles.join(',') !== ordenOriginal.join(',');
   if (ordenPersonalizado) {
     for (const bloque of porId.values()) dom.detachNode(bloque);
