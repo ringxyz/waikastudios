@@ -343,21 +343,21 @@ html:lang(en) .escaparate :where(h1:not(.sr-only), .titular-visual) { font-size:
   position: relative;
   inset: auto;
   transform: none;
-  margin: 0 auto max(1rem,env(safe-area-inset-bottom));
+  margin: 0 auto calc(max(1rem,env(safe-area-inset-bottom)) + 5rem);
   box-shadow: none;
   border-color: var(--line);
   z-index: 1;
 }
 @media (min-width: 861px) {
   .cookie-banner-visible .escaparate-interior {
-    min-height: min(95svh - var(--cookie-banner-height, 0px), 840px);
+    min-height: min(95svh - var(--cookie-banner-height, 0px) - 5rem, 760px);
     padding-block: clamp(6.5rem,13.3svh,12rem) 1.25rem;
   }
 }
 @media (max-width:860px) {
   .cookie-banner-visible .titular-animado .escaparate-interior {
-    min-height: max(66svh, 100svh - var(--cookie-banner-height, 0px) - 1rem);
-    padding-block: max(6.75rem,13svh) 1.25rem;
+    min-height: max(54svh, 100svh - var(--cookie-banner-height, 0px) - 6.25rem);
+    padding-block: max(5.5rem,11svh) .75rem;
   }
-  .cookie-banner-visible .control-titular { margin-top: 1rem; }
+  .cookie-banner-visible .control-titular { margin-top: .75rem; }
 }
