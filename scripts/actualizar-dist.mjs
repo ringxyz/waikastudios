@@ -4,7 +4,7 @@ import { cp, readdir } from 'node:fs/promises';
 const from = new URL('../.publicacion-local/dist/', import.meta.url);
 const to = new URL('../dist/', import.meta.url);
 for (const name of await readdir(from)) {
-  if (name.endsWith('.html') || ['styles.css', 'site-ui.js', '_astro'].includes(name)) {
+  if (name.endsWith('.html') || ['styles.css', 'site-ui.js', '_astro', 'keystatic'].includes(name)) {
     await cp(new URL(name, from), new URL(name, to), { recursive: true });
   }
 }

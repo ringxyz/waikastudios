@@ -1,11 +1,11 @@
 {
   "titulo": {
-    "es": "Preguntas claras. Decisiones mejores.",
-    "en": "Clear answers. Better decisions."
+    "es": "Preguntas frecuentes",
+    "en": "Frequently asked questions"
   },
   "introduccion": {
-    "es": "Lo que conviene saber antes de iniciar una web, solicitar una propuesta o completar el briefing.",
-    "en": "What to know before starting a website, requesting a proposal or completing the project briefing."
+    "es": "Cómo pedir una propuesta, qué incluye el precio y qué pasa después de escribirnos.",
+    "en": "How to request a proposal, what the price covers and what happens after you get in touch."
   },
   "llamada": {
     "es": "¿No encuentras tu respuesta?",
@@ -14,25 +14,27 @@
   "preguntas": [
     {
       "pregunta": {
-        "es": "¿Cómo funciona el plazo de 24-48 horas?",
-        "en": "How does the 24-48 hour timeline work?"
-      },
-      "respuesta": {
-        "es": "Se refiere a la primera versión de una landing cubierta por la propuesta. El reloj empieza cuando el pago, el briefing y los materiales necesarios están completos. Si Waika no cumple ese plazo, devuelve el 50% del importe cubierto. No es una promesa de publicación final en ese mismo plazo.",
-        "en": "It applies to the first version of a landing page covered by the proposal. The clock starts when payment, the briefing and required materials are complete. If Waika misses that deadline, 50% of the covered fee is refunded. It is not a promise of final publication within that same window."
-      },
-      "enPortada": true
-    },
-    {
-      "pregunta": {
         "es": "¿Cómo se calcula el presupuesto de mi web?",
         "en": "How is my website estimate calculated?"
       },
       "respuesta": {
-        "es": "La landing de una página parte de $250, con dominio y hosting incluidos durante el primer año. Las páginas y funciones adicionales suman importes estimativos en el presupuestador; el alcance y el precio final se confirman por escrito.",
-        "en": "A one-page landing starts at $250, including domain and hosting for the first year. Additional pages and features add indicative amounts in the quote builder; the final scope and price are confirmed in writing."
+        "es": "Una web de una página parte de $250 e incluye el primer año de dominio y alojamiento. En el presupuestador puedes sumar páginas y funciones y enviarnos tu selección. Confirmamos el alcance y el precio final por escrito.",
+        "en": "A one-page website starts at $250, including the first year of domain registration and hosting. Choose extra pages and features in the quote builder and send us your selection. We confirm the final scope and price in writing."
       },
-      "enPortada": true
+      "enPortada": true,
+      "siguiente": "precio"
+    },
+    {
+      "pregunta": {
+        "es": "¿Qué incluye el plazo de 24 a 48 horas laborables?",
+        "en": "What does the 24 to 48 business hour turnaround cover?"
+      },
+      "respuesta": {
+        "es": "Es el plazo para entregar la primera versión de la landing incluida en tu propuesta. Empieza al recibir el pago, las respuestas sobre tu negocio y los materiales necesarios. Si incumplimos ese plazo, devolvemos el 50 % del importe cubierto. Las revisiones y la publicación llevan su propio calendario.",
+        "en": "It covers delivery of the first draft of the landing page in your proposal. The clock starts once we have your payment, project details and required materials. If we miss that deadline, we refund 50% of the covered fee. Revisions and publication are scheduled separately."
+      },
+      "siguiente": "web",
+      "enPortada": false
     },
     {
       "pregunta": {
@@ -43,7 +45,8 @@
         "es": "La landing base incluye el dominio y el hosting durante el primer año. Las renovaciones posteriores y los servicios de terceros pueden generar costes adicionales y se detallan en la propuesta.",
         "en": "The base landing page includes domain and hosting for the first year. Later renewals and third-party services may add costs, which are detailed in the proposal."
       },
-      "enPortada": true
+      "enPortada": false,
+      "siguiente": "precio"
     },
     {
       "pregunta": {
@@ -51,21 +54,11 @@
         "en": "Can I request a custom app or CRM?"
       },
       "respuesta": {
-        "es": "Sí. Primero estudiamos el proceso, los usuarios y las integraciones necesarias. Después preparamos un presupuesto específico. No publicamos un precio cerrado sin conocer el alcance.",
-        "en": "Yes. We first assess the workflow, users and required integrations, then prepare a project-specific quote. We do not publish a fixed price without understanding the scope."
+        "es": "Sí. Cuéntanos qué hace tu equipo a mano y qué herramientas usa. Con eso podemos valorar las funciones e integraciones y preparar un presupuesto a medida.",
+        "en": "Yes. Tell us what your team does manually and which tools you use. We’ll review the features and integrations you need and prepare a custom quote."
       },
-      "enPortada": false
-    },
-    {
-      "pregunta": {
-        "es": "¿Qué ocurre después de enviar el briefing?",
-        "en": "What happens after I send the briefing?"
-      },
-      "respuesta": {
-        "es": "El briefing se envía a nuestro flujo interno para organizar la información del proyecto. Revisamos las respuestas y nos ponemos en contacto para aclarar el alcance y preparar los siguientes pasos.",
-        "en": "Your briefing goes to our internal workflow so we can organize the project information. We review it and follow up to clarify scope and agree on next steps."
-      },
-      "enPortada": true
+      "enPortada": true,
+      "siguiente": "apps"
     },
     {
       "pregunta": {
@@ -73,10 +66,35 @@
         "en": "Do you manage social media and create content?"
       },
       "respuesta": {
-        "es": "La gestión de redes empieza en $250. La frecuencia, las piezas y el alcance se detallan en la propuesta. Los paquetes de creación de contenido se están definiendo; consúltanos para valorar el formato adecuado.",
-        "en": "Social media management starts at $250. Frequency, assets and scope are specified in the proposal. Content-creation packages are still being defined; contact us to discuss the right format."
+        "es": "Sí. La gestión de redes parte de $250. Dinos en qué canales quieres estar y qué material tienes. En la propuesta concretamos las piezas, la frecuencia y el coste de crear contenido.",
+        "en": "Yes. Social media management starts at $250. Tell us which channels you want to use and what material you have. Our proposal covers deliverables, posting frequency and content production costs."
       },
-      "enPortada": false
+      "enPortada": true,
+      "siguiente": "social"
+    },
+    {
+      "pregunta": {
+        "es": "¿Cómo sé si la IA puede ayudar a mi negocio?",
+        "en": "How can I tell if AI would help my business?"
+      },
+      "respuesta": {
+        "es": "Empieza por una tarea que repites, como ordenar correos o resumir documentos. Al enviar tu consulta de IA podrás elegir una videollamada de 30 minutos por Google Meet para revisar el caso. La cita se confirma en Google Calendar.",
+        "en": "Start with a repetitive task, such as sorting emails or summarising documents. After sending your AI enquiry you can choose a 30-minute Google Meet call to discuss it. Confirm the appointment in Google Calendar."
+      },
+      "siguiente": "ai",
+      "enPortada": true
+    },
+    {
+      "pregunta": {
+        "es": "¿Qué pasa cuando envío mi consulta?",
+        "en": "What happens when I send an enquiry?"
+      },
+      "respuesta": {
+        "es": "Verás una referencia para identificar tu solicitud. Revisaremos tu idea y te escribiremos al correo que indiques. Si todavía no tienes todos los detalles, puedes empezar con una pregunta breve.",
+        "en": "You’ll get a reference for your request. We’ll review your idea and reply to the email address you provide. If you haven’t worked out all the details, start with a short question."
+      },
+      "siguiente": "consulta",
+      "enPortada": true
     },
     {
       "pregunta": {
@@ -87,7 +105,8 @@
         "es": "Sí, la asesoría puede contratarse por hora. Confirmaremos la tarifa y el formato antes de reservar.",
         "en": "Yes, consulting can be booked by the hour. We confirm the rate and format before booking."
       },
-      "enPortada": false
+      "enPortada": false,
+      "siguiente": "ninguno"
     }
   ]
 }
