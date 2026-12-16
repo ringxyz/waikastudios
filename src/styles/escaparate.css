@@ -4,7 +4,7 @@
   background: var(--papel);
   overflow: clip;
 }
-body:has(.escaparate) .site-header:not(.is-scrolled) {
+body:not(.menu-open):has(.escaparate) .site-header:not(.is-scrolled) {
   background: transparent;
   border-bottom-color: color-mix(in srgb, var(--ink) 12%, transparent);
 }

@@ -30,6 +30,7 @@
 .work-card, .portfolio-card { overflow: clip; }
 .site-header { background: linear-gradient(180deg,rgba(247,249,245,.56),transparent); }
 .site-header.is-scrolled { background: color-mix(in srgb, var(--paper-2) 91%, transparent); }
+body.menu-open .site-header { background: var(--paper); border-color: var(--line); }
 .site-header nav a { position: relative; font-weight: 700; }
 .site-header nav a::after {
   content: "";
