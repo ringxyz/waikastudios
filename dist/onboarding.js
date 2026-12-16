@@ -183,14 +183,30 @@ async function fetchChallenge() {
   return formChallenge;
 }
 
-function readData() {
+function readData({ includeDisabled = false } = {}) {
   const data = {};
-  new FormData(form).forEach((value, key) => {
-    if (key === "website") return;
-    if (key === "needs" || key === "channels") {
-      (data[key] ??= []).push(value);
-    } else if (key !== "consent") data[key] = value;
-  });
+  if (includeDisabled) {
+    form.querySelectorAll("input, textarea").forEach((field) => {
+      const key = field.name;
+      if (!key || key === "website" || key === "consent") return;
+      if (field.type === "radio") {
+        if (field.checked) data[key] = field.value;
+      } else if (field.type === "checkbox") {
+        if (!field.checked) return;
+        if (key === "needs" || key === "channels") (data[key] ??= []).push(field.value);
+        else data[key] = field.value;
+      } else {
+        data[key] = field.value;
+      }
+    });
+  } else {
+    new FormData(form).forEach((value, key) => {
+      if (key === "website") return;
+      if (key === "needs" || key === "channels") {
+        (data[key] ??= []).push(value);
+      } else if (key !== "consent") data[key] = value;
+    });
+  }
   data.consent = form.elements.namedItem("consent")?.checked === true;
   return data;
 }
@@ -219,8 +235,8 @@ function saveDraft() {
     const pending = lastReceipt?.notificationPending
       ? { reference: lastReceipt.reference, retryable: lastReceipt.retryable === true, currency: sentCurrency }
       : null;
-    // Keep details for a return to the long path. Only readData() goes to the server.
-    const visible = readData();
+    // Keep details for a return to the long path and disabled fields. Only readData() goes to the server.
+    const visible = readData({ includeDisabled: true });
     if (!short) details = { ...visible };
     const data = short ? { ...details, ...visible } : visible;
     // A previous choice is not consent for a new session or for a different request.
@@ -575,10 +591,14 @@ async function submitBriefing() {
       signal: AbortSignal.timeout(30000),
       body: JSON.stringify(payload)
     });
-    const result = await response.json();
-    if (!response.ok || result.success !== true) {
-      if (result.notificationPending || !lastReceipt?.notificationPending) lastReceipt = result;
-      if (result.notificationPending) saveDraft();
+    if (response.status === 403) formChallenge = null;
+    let result = null;
+    try {
+      result = await response.json();
+    } catch {}
+    if (!response.ok || result?.success !== true) {
+      if (result && (result.notificationPending || !lastReceipt?.notificationPending)) lastReceipt = result;
+      if (result?.notificationPending) saveDraft();
       throw new Error("Unconfirmed");
     }
     removeOwnDraft();
@@ -586,7 +606,6 @@ async function submitBriefing() {
     setSending(false);
     showCompletion(result);
   } catch {
-    formChallenge = null;
     showProblem(lastReceipt || {});
   }
 }
