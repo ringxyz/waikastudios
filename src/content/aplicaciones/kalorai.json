@@ -1,11 +1,45 @@
 {
   "nombre": "Kalorai",
+  "captura": "/media/aplicaciones/kalorai/captura.webp",
+  "tipoAcceso": "privada",
   "tipo": "Producto digital · Bienestar",
   "descripcion": "Analiza una comida desde una foto, registra calorías y macronutrientes y propone la siguiente comida según los objetivos de cada persona.",
+  "alt": "Interfaz de Kalorai analizando un bowl de salmón y aguacate con 640 kcal, desglose de macronutrientes y sugerencia para la siguiente comida.",
   "orden": 20,
+  "capacidades": [
+    {
+      "es": "Estimación de calorías y macros a partir de una foto",
+      "en": "Calorie and macro estimation from a meal photo"
+    },
+    {
+      "es": "Seguimiento diario de objetivos nutricionales",
+      "en": "Daily tracking aligned with personal nutrition goals"
+    },
+    {
+      "es": "Propuesta automática de la siguiente comida según macros restantes",
+      "en": "Automatic next-meal suggestions based on remaining macros"
+    }
+  ],
+  "galeria": [
+    {
+      "imagen": "/media/aplicaciones/kalorai/objetivos.webp",
+      "etiquetaEs": "Balance diario",
+      "etiquetaEn": "Daily balance",
+      "altEs": "Panel de progreso calórico diario y barras de proteínas, carbohidratos y grasas en Kalorai.",
+      "altEn": "Daily calorie progress ring and protein, carbs and fat tracking bars in Kalorai."
+    },
+    {
+      "imagen": "/media/aplicaciones/kalorai/plan.webp",
+      "etiquetaEs": "Sugerencias",
+      "etiquetaEn": "Meal ideas",
+      "altEs": "Comparativa de tres opciones de cena sugeridas por Kalorai según calorías y proteínas pendientes.",
+      "altEn": "Comparison of three dinner options suggested by Kalorai based on remaining calories and protein."
+    }
+  ],
   "ingles": {
     "nombre": "",
     "tipo": "Digital product · Wellbeing",
-    "descripcion": "Analyze a meal from a photo, track calories and macros, and suggest a next meal based on personal goals."
+    "descripcion": "Analyze a meal from a photo, track calories and macros, and suggest a next meal based on personal goals.",
+    "alt": "Kalorai interface analyzing a salmon and avocado bowl at 640 kcal with macro breakdown and next-meal suggestion."
   }
 }

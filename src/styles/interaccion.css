@@ -63,9 +63,9 @@ a.cta-button::after, a.header-cta::after {
   46% { transform: translate(-40%,40%); opacity: 0; }
   to { transform: translate(0); opacity: 1; }
 }
-.service, .app-item { position: relative; isolation: isolate; }
-.service h3, .app-item h2 { transition: transform .28s cubic-bezier(.2,.8,.2,1); }
-.service::before, .app-item::before {
+.service { position: relative; isolation: isolate; }
+.service h3 { transition: transform .28s cubic-bezier(.2,.8,.2,1); }
+.service::before {
   content: "";
   pointer-events: none;
   position: absolute;
@@ -100,8 +100,8 @@ a.cta-button::after, a.header-cta::after {
   .site-header nav a:hover::after { transform: scaleX(1); }
   a.cta-button:hover::after, a.header-cta:hover::after { animation: flecha .32s ease-out; }
   :is(.work-card,.review-card,.quote-summary,.briefing-form):hover::after,
-  :is(.service,.app-item):hover::before { opacity: 1; }
-  .service:hover h3, .app-item:hover h2 { transform: translateX(.45rem); }
+  .service:hover::before { opacity: 1; }
+  .service:hover h3 { transform: translateX(.45rem); }
 }
 :is(.work-card,.quote-summary,.briefing-form):focus-within::after { opacity: 1; }
 

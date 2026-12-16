@@ -13,7 +13,7 @@ const pages = [
   "index.html", "onboarding.html", "planes.html", "trabajos.html", "aplicaciones.html",
   "preguntas.html", "privacidad.html", "cookies.html", "terminos.html", "404.html"
 ];
-const indexablePages = new Set(["index.html", "planes.html", "trabajos.html", "preguntas.html"]);
+const indexablePages = new Set(["index.html", "planes.html", "trabajos.html", "aplicaciones.html", "preguntas.html"]);
 const canonicalOrigin = "https://waikastudios.com";
 const legacyOrigin = "https://waikastudios.waikastudios.chatgpt.site";
 const cleanRoutes = new Map([
@@ -138,24 +138,54 @@ function* descendientes(nodo) {
   }
 }
 const textoDe = nodo => [...descendientes(nodo)].filter(el => el.nodeName === "#text").map(el => el.value).join("");
+const appsDoc = parse(apps);
+const appsNodos = [...elementos(appsDoc)];
+const drawer = appsNodos.find(el => el.tagName === "dialog" && atributo(el, "id") === "app-drawer");
+const appsDataNode = appsNodos.find(el => el.tagName === "script" && atributo(el, "id") === "waika-apps-data");
+if (!drawer) errors.push("aplicaciones.html: missing native <dialog id=\"app-drawer\"> detail drawer");
+if (!appsDataNode) errors.push("aplicaciones.html: missing serialized drawer metadata (#waika-apps-data)");
+else {
+  try { JSON.parse(textoDe(appsDataNode)); } catch { errors.push("aplicaciones.html: invalid JSON in #waika-apps-data"); }
+}
 // The prepared site must reflect the actual Keystatic collection, including an empty one.
 if (process.argv[2]) {
   const fichas = await leerFichasAplicaciones(root);
-  const tarjetas = [...elementos(parse(apps))].filter(el => tieneClase(el, "app-item"));
+  const tarjetas = appsNodos.filter(el => tieneClase(el, "app-item"));
   if (fichas.length !== tarjetas.length) errors.push("aplicaciones.html: card count differs from the CMS");
-  tarjetas.forEach((tarjeta, i) => {
+  for (let i = 0; i < tarjetas.length; i++) {
+    const tarjeta = tarjetas[i];
     const ficha = fichas[i];
-    if (!ficha) return;
+    if (!ficha) continue;
+    if (!ficha.captura || !ficha.alt) {
+      errors.push(`aplicaciones.html: CMS entry ${ficha.slug} is missing required captura or alt`);
+    } else {
+      const rutaCaptura = ficha.captura.split("?")[0].replace(/^\/+/, "");
+      if (!(await exists(join(publicRoot, rutaCaptura)))) {
+        errors.push(`aplicaciones.html: missing primary screenshot ${rutaCaptura} for ${ficha.slug}`);
+      }
+    }
+    for (const item of ficha.galeria || []) {
+      const rutaGaleria = (item.imagen || "").split("?")[0].replace(/^\/+/, "");
+      if (!rutaGaleria || !(await exists(join(publicRoot, rutaGaleria)))) {
+        errors.push(`aplicaciones.html: missing gallery screenshot ${rutaGaleria} for ${ficha.slug}`);
+      }
+    }
     const hijos = [...elementos(tarjeta)];
     const titulo = hijos.find(el => el.tagName === "h2");
     const imagen = hijos.find(el => el.tagName === "img");
-    const enlace = hijos.find(el => el.tagName === "a");
+    const trigger = hijos.find(el => el.tagName === "button" && atributo(el, "data-app-open") === ficha.slug);
+    const consulta = hijos.find(el => el.tagName === "a" && tieneClase(el, "app-inquire-link"));
+    const demo = hijos.find(el => el.tagName === "a" && tieneClase(el, "app-demo-link"));
+    const consultaEsperada = `/onboarding.html?app=${encodeURIComponent(ficha.slug)}`;
     if (atributo(tarjeta, "id") !== "aplicacion-" + ficha.slug || !titulo || textoDe(titulo) !== ficha.nombre ||
         (imagen && atributo(imagen, "src")) !== (ficha.captura || undefined) ||
-        (enlace && atributo(enlace, "href")) !== (ficha.enlace || undefined)) {
-      errors.push(`aplicaciones.html: wrong project, image, or link at position ${i + 1} (${ficha.slug})`);
+        !imagen || !atributo(imagen, "alt") || !atributo(imagen, "data-alt-es") || !atributo(imagen, "data-alt-en") ||
+        !trigger ||
+        !consulta || atributo(consulta, "href") !== consultaEsperada ||
+        (demo && atributo(demo, "href")) !== (ficha.enlace || undefined)) {
+      errors.push(`aplicaciones.html: wrong project, image, trigger, or link at position ${i + 1} (${ficha.slug})`);
     }
-  });
+  }
 }
 const nodosFaq = [...descendientes(parse(files.get("preguntas.html")))];
 const listaFaq = nodosFaq.find(el => el.attrs?.some(attr => attr.name === "class" && attr.value.split(/\s+/).includes("faq-list")));

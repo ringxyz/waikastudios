@@ -1,11 +1,45 @@
 {
   "nombre": "Presupuestador",
+  "captura": "/media/aplicaciones/presupuestador/captura.webp",
+  "tipoAcceso": "privada",
   "tipo": "Herramienta interna · Construcción",
   "descripcion": "Herramienta para preparar y revisar presupuestos con partidas, costes y control de cambios adaptados al trabajo de reformas.",
+  "alt": "Interfaz del Presupuestador con capítulos de obra de muestra, costes directos, margen bruto y total de versión v2.",
   "orden": 50,
+  "capacidades": [
+    {
+      "es": "Estructura por capítulos y catálogo reutilizable de partidas",
+      "en": "Chapter-based structure with a reusable line-item catalog"
+    },
+    {
+      "es": "Cálculo automático de costes directos y margen por proyecto",
+      "en": "Automatic direct-cost and gross-margin calculation per project"
+    },
+    {
+      "es": "Control de versiones y trazabilidad de cambios entre revisiones",
+      "en": "Version control and clear change tracking between revisions"
+    }
+  ],
+  "galeria": [
+    {
+      "imagen": "/media/aplicaciones/presupuestador/partidas.webp",
+      "etiquetaEs": "Partidas",
+      "etiquetaEn": "Line items",
+      "altEs": "Desglose de partidas de albañilería con unidades, mediciones y precios unitarios de muestra en el Presupuestador.",
+      "altEn": "Masonry line-item breakdown with units, measurements and sample unit prices in the Estimator."
+    },
+    {
+      "imagen": "/media/aplicaciones/presupuestador/cambios.webp",
+      "etiquetaEs": "Control de cambios",
+      "etiquetaEn": "Change control",
+      "altEs": "Comparativa de desviaciones entre la versión v1 y v2 de un presupuesto de muestra en el Presupuestador.",
+      "altEn": "Revision comparison showing delta between v1 and v2 of a sample estimate in the Estimator."
+    }
+  ],
   "ingles": {
-    "nombre": "",
+    "nombre": "Estimate Builder",
     "tipo": "Internal tool · Construction",
-    "descripcion": "A tool for preparing and reviewing renovation estimates, line items, costs and changes."
+    "descripcion": "A tool for preparing and reviewing renovation estimates, line items, costs and changes.",
+    "alt": "Estimate Builder interface displaying sample renovation chapters, direct costs, gross margin and v2 total."
   }
 }

@@ -15,16 +15,48 @@
   },
   "juntoAFichas": {
     "apps_private": {
-      "es": "Muestra de producto · sin datos de clientes",
-      "en": "Product showcase · no client data"
+      "es": "Muestra sin datos de clientes",
+      "en": "Sample · no client data"
+    },
+    "apps_demoBadge": {
+      "es": "Demo interactiva disponible",
+      "en": "Interactive demo available"
     },
     "apps_screenshotPending": {
       "es": "Captura de demostración pendiente",
       "en": "Demo screenshot pending"
     },
     "apps_open": {
-      "es": "Abrir aplicación",
-      "en": "Open app"
+      "es": "Abrir demo",
+      "en": "Open demo"
+    },
+    "apps_details": {
+      "es": "Ver detalles",
+      "en": "View details"
+    },
+    "apps_inquire": {
+      "es": "Consultar proyecto similar",
+      "en": "Inquire about similar project"
+    },
+    "apps_capabilities": {
+      "es": "Capacidades clave",
+      "en": "Key capabilities"
+    },
+    "apps_closeDrawer": {
+      "es": "Cerrar panel de detalles",
+      "en": "Close details panel"
+    },
+    "apps_galleryLabel": {
+      "es": "Vistas de pantalla",
+      "en": "Screen views"
+    },
+    "apps_mainView": {
+      "es": "Vista principal",
+      "en": "Main view"
+    },
+    "apps_drawerNote": {
+      "es": "Muestra de producto · sin datos de clientes",
+      "en": "Product showcase · no client data"
     }
   },
   "debajoDeLasFichas": {
