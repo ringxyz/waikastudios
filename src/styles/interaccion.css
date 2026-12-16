@@ -28,7 +28,7 @@
   border-radius: var(--radius-surface);
 }
 .work-card, .portfolio-card { overflow: clip; }
-.site-header { background: linear-gradient(180deg,rgba(247,249,245,.56),transparent); }
+.site-header { background: linear-gradient(180deg, var(--paper-header-fade), transparent); }
 .site-header.is-scrolled { background: color-mix(in srgb, var(--paper-2) 91%, transparent); }
 .site-header nav a { position: relative; font-weight: 700; }
 .site-header nav a::after {
@@ -84,7 +84,7 @@ a.cta-button::after, a.header-cta::after {
   z-index: 2;
   pointer-events: none;
   border-radius: inherit;
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .15);
+  box-shadow: inset 0 0 0 1px var(--surface-card-rim);
 }
 @supports (mask-composite:exclude) {
   :is(.work-card,.review-card,.quote-summary,.briefing-form)::after {
@@ -111,7 +111,7 @@ a.cta-button::after, a.header-cta::after {
   scroll-margin-top: 6rem;
   border-radius: var(--radius-control);
   border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
-  background: rgb(255 255 255 / .28);
+  background: var(--paper-surface-28);
   transition: border-color .2s ease-out, background-color .2s ease-out;
 }
 :is(.faq-list,.home-faq-list) details[open] {
@@ -188,7 +188,7 @@ a.cta-button::after, a.header-cta::after {
   grid-template-columns: 1.65rem minmax(0,1fr) 1.15rem;
   gap: 1rem;
   align-items: center;
-  border: 1px solid rgb(255 255 255 / .26);
+  border: 1px solid var(--line-dark);
   border-radius: var(--radius-control);
   padding: 1.05rem 1.2rem;
   cursor: pointer;
@@ -201,7 +201,7 @@ a.cta-button::after, a.header-cta::after {
 .service-option svg { grid-area: 1 / 1; width: 100%; fill: none; stroke: var(--principal-en-oscuro); stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round; }
 .service-option input { grid-area: 1 / 3; width: 1.1rem; height: 1.1rem; accent-color: var(--acid); margin: 0; color-scheme: dark; }
 .service-option strong { display: block; font-size: 1.14rem; letter-spacing: -.015em; }
-.service-option small { display: block; margin-top: .2rem; color: rgb(255 255 255 / .75); font-size: .91rem; }
+.service-option small { display: block; margin-top: .2rem; color: var(--ink-on-dark-muted); font-size: .91rem; }
 .briefing-form .briefing-step label.service-option:not(.choice):not(.consent):is(:hover,:has(input:checked)) {
   border-color: var(--acid);
   background-color: color-mix(in srgb,var(--acid) 9%, transparent);
@@ -211,13 +211,13 @@ a.cta-button::after, a.header-cta::after {
 .onboarding-page .briefing-step legend { max-width: 24ch; font-size: clamp(1.7rem,2.4vw,2.3rem); }
 .onboarding-page .briefing-actions { margin-top: 1.75rem; }
 .briefing-step textarea[rows="2"] { min-height: 5.5rem; }
-.call-hint, #follow-up, .ai-booking p { line-height: 1.5; color: rgb(255 255 255 / .8); }
+.call-hint, #follow-up, .ai-booking p { line-height: 1.5; color: var(--ink-on-dark-strong); }
 .call-hint { border-left: 2px solid var(--acid); padding-left: 1rem; }
-.ai-booking { display: grid; gap: 1rem; border-top: 1px solid rgb(255 255 255 / .24); margin-top: 2rem; padding-top: 2rem; }
+.ai-booking { display: grid; gap: 1rem; border-top: 1px solid var(--line-dark); margin-top: 2rem; padding-top: 2rem; }
 .ai-booking h2 { font-size: clamp(1.6rem,2.7vw,2.3rem); line-height: 1.1; }
 .ai-booking a { color: var(--principal-en-oscuro); text-decoration: underline; text-underline-offset: .25em; }
 #show-agenda { justify-self: start; border: 0; border-radius: var(--radius-pill); font: 700 1rem var(--sans); padding: 1rem 1.35rem; cursor: pointer; }
-#agenda iframe { display: block; border: 0; width: 100%; height: clamp(520px,75vh,720px); background: white; }
+#agenda iframe { display: block; border: 0; width: 100%; height: clamp(520px,75vh,720px); background: var(--paper); }
 .briefing-shell:has(#agenda:not([hidden])) { grid-template-columns: minmax(240px,.5fr) minmax(0,1.5fr); gap: 2rem; }
 @media(max-width: 680px) {
   .briefing-step label.service-option:not(.choice):not(.consent) { padding: .9rem .7rem; gap: .65rem; grid-template-columns: 1.35rem minmax(0,1fr) 1rem; }
@@ -271,7 +271,7 @@ body:not(.chat-open) .site-dock.is-obstructing:not(:focus-within) { visibility: 
   display: flex; justify-content: space-between; align-items: center; gap: .75rem;
   margin-bottom: 1.5rem; border-inline-start: 2px solid var(--principal-en-oscuro); padding-inline-start: 1rem;
 }
-.briefing-example span { display: block; color: rgb(255 255 255 / .75); font-size: .9rem; }
+.briefing-example span { display: block; color: var(--ink-on-dark-muted); font-size: .9rem; }
 .briefing-example strong { overflow-wrap: anywhere; }
 .briefing-service button, .brief-link, .briefing-example button {
   display: inline-flex; align-items: center; min-height: 44px;
@@ -286,7 +286,7 @@ body:not(.chat-open) .site-dock.is-obstructing:not(:focus-within) { visibility: 
   font-size: .96rem; font-weight: 600; text-transform: none; letter-spacing: normal; line-height: 1.4;
   color: var(--paper);
 }
-.briefing-step :is(input,textarea)::placeholder { color: rgb(255 255 255 / .66); }
+.briefing-step :is(input,textarea)::placeholder { color: var(--ink-on-dark-subtle); }
 .briefing-step textarea { min-height: 5.5rem; }
 .briefing-step .step-help { margin-bottom: .4rem; }
 .briefing-step[data-route="start"] .step-help { margin-bottom: .35rem; }
@@ -298,18 +298,18 @@ body:not(.chat-open) .site-dock.is-obstructing:not(:focus-within) { visibility: 
 .onboarding-page .briefing-actions { margin-top: 1.35rem; gap: .8rem; align-items: center; }
 .onboarding-page .briefing-actions button { min-width: 0; line-height: 1.35; text-align: center; }
 .briefing-actions .button-primary { flex: 1 1 auto; }
-.briefing-actions #detail-button { order: 2; border-color: rgb(255 255 255 / .45); }
+.briefing-actions #detail-button { order: 2; border-color: var(--line-dark-strong); }
 .briefing-form .form-status:empty { display: none; }
-.briefing-form .briefing-save { margin-block: 1rem 0; color: rgb(255 255 255 / .75); line-height: 1.45; }
-.briefing-form .field-error { margin: -.65rem 0 0; color: #ffbaaa; font-size: .95rem; line-height: 1.45; }
-.briefing-form .briefing-step :is(input,textarea)[aria-invalid="true"] { border-color: #ffbaaa; }
-.briefing-form .briefing-step label:has([aria-invalid="true"]) { border-color: #ffbaaa; }
+.briefing-form .briefing-save { margin-block: 1rem 0; color: var(--ink-on-dark-muted); line-height: 1.45; }
+.briefing-form .field-error { margin: -.65rem 0 0; color: var(--status-error-on-dark); font-size: .95rem; line-height: 1.45; }
+.briefing-form .briefing-step :is(input,textarea)[aria-invalid="true"] { border-color: var(--status-error-on-dark); }
+.briefing-form .briefing-step label:has([aria-invalid="true"]) { border-color: var(--status-error-on-dark); }
 .briefing-form .briefing-step label.choice:has(input:focus-visible) { outline: 2px solid var(--paper); outline-offset: 3px; }
 .draft-dialog {
   width: min(28rem, calc(100% - 2rem)); margin: auto; padding: clamp(1.25rem,4vw,2rem);
   border-radius: var(--radius-surface); border: 0; color: var(--ink); background: var(--paper);
 }
-.draft-dialog::backdrop { background: rgb(16 17 15 / .6); }
+.draft-dialog::backdrop { background: var(--surface-dark-backdrop); }
 .draft-dialog h2 { font-size: 1.75rem; margin: 0 0 1rem; }
 .draft-dialog p { line-height: 1.5; margin-bottom: 1.5rem; }
 .draft-dialog button { min-height: 46px; width: 100%; padding: .6rem 1rem; color: var(--paper); background: var(--ink); font-weight: 700; border: 0; border-radius: var(--radius-pill); cursor: pointer; }
