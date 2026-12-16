@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
+import { request as httpRequest } from 'node:http';
 import { randomUUID } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
@@ -180,7 +181,80 @@ try {
   const absent = await request('/no-existe-waika', { headers: { Accept: 'text/html' } });
   assert.equal(absent.status, 404);
   assert.match(absent.headers.get('X-Robots-Tag'), /noindex/);
+  assert.equal(absent.headers.get('Cache-Control'), 'no-cache, max-age=0, must-revalidate');
   await absent.body.cancel();
+
+  // Verify canonical production host behavior (short-TTL CDN HTML caching, ETag/Last-Modified, 304, immutable versioned CSS/JS, binary validators).
+  const canonicalServer = spawn(process.execPath, ['server.js'], {
+    windowsHide: true,
+    env: { SystemRoot: process.env.SystemRoot || '', PATH: process.env.PATH,
+      WAIKA_BIND_ADDRESS: '127.0.0.1', PORT: '0', PUBLIC_SITE_ORIGIN: 'https://waikastudios.com' },
+    stdio: ['ignore', 'pipe', 'inherit']
+  });
+  try {
+    const [canonicalLine] = await once(canonicalServer.stdout, 'data', { signal: AbortSignal.timeout(10000) });
+    const canonicalPort = Number(canonicalLine.toString().match(/port (\d+)/)[1]);
+    const canonicalFetch = (path, headers = {}, method = 'GET') => new Promise((resolve, reject) => {
+      const req = httpRequest({
+        host: '127.0.0.1', port: canonicalPort, path, method,
+        headers: { host: 'waikastudios.com', 'x-forwarded-proto': 'https', ...headers }
+      }, (res) => {
+        const chunks = [];
+        res.on('data', (chunk) => chunks.push(chunk));
+        res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body: Buffer.concat(chunks) }));
+      });
+      req.on('error', reject);
+      req.end();
+    });
+
+    for (const path of ['/', '/planes', '/sitemap.xml', '/robots.txt']) {
+      const res = await canonicalFetch(path, { 'accept-encoding': 'identity' });
+      assert.equal(res.status, 200, path);
+      assert.equal(res.headers['cache-control'], 'public, max-age=0, s-maxage=300, stale-while-revalidate=86400', path);
+      assert.ok(res.headers['etag'], path + ' etag');
+      assert.ok(res.headers['last-modified'], path + ' last-modified');
+      assert.equal(res.headers['x-waika-seo-canonical'], undefined, path + ' internal header stripped');
+      assert.equal(res.headers['x-robots-tag'], undefined, path + ' indexable');
+
+      const byEtag = await canonicalFetch(path, { 'if-none-match': '"other", ' + res.headers['etag'] });
+      assert.equal(byEtag.status, 304, path + ' 304 by etag');
+      assert.equal(byEtag.body.byteLength, 0, path + ' 304 empty body');
+      assert.equal(byEtag.headers['etag'], res.headers['etag'], path);
+      assert.equal(byEtag.headers['last-modified'], res.headers['last-modified'], path);
+      assert.equal(byEtag.headers['cache-control'], 'public, max-age=0, s-maxage=300, stale-while-revalidate=86400', path);
+      assert.equal(byEtag.headers['x-frame-options'], 'DENY', path);
+
+      const byStrongEtag = await canonicalFetch(path, { 'if-none-match': res.headers['etag'].replace(/^W\//, '') });
+      assert.equal(byStrongEtag.status, 304, path + ' 304 by strong etag');
+      assert.equal(byStrongEtag.body.byteLength, 0);
+
+      const byMtime = await canonicalFetch(path, { 'if-modified-since': res.headers['last-modified'] });
+      assert.equal(byMtime.status, 304, path + ' 304 by if-modified-since');
+      assert.equal(byMtime.body.byteLength, 0);
+    }
+
+    const unversionedCss = await canonicalFetch('/styles.css');
+    assert.equal(unversionedCss.headers['cache-control'], 'public, max-age=86400, stale-while-revalidate=604800');
+    const versionedCss = await canonicalFetch('/styles.css?v=0123456789ab');
+    assert.equal(versionedCss.headers['cache-control'], 'public, max-age=31536000, immutable');
+    const versionedJs = await canonicalFetch('/site-ui.js?v=abcdef012345');
+    assert.equal(versionedJs.headers['cache-control'], 'public, max-age=31536000, immutable');
+
+    for (const binaryPath of ['/waikastudios_logo.jpg', '/fonts/satoshi/Satoshi-Variable.woff2']) {
+      const binRes = await canonicalFetch(binaryPath);
+      assert.equal(binRes.status, 200, binaryPath);
+      assert.ok(binRes.headers['etag'], binaryPath + ' etag');
+      assert.ok(binRes.headers['last-modified'], binaryPath + ' last-modified');
+      const bin304 = await canonicalFetch(binaryPath, { 'if-none-match': binRes.headers['etag'] });
+      assert.equal(bin304.status, 304, binaryPath + ' 304');
+      assert.equal(bin304.body.byteLength, 0);
+      const binMtime304 = await canonicalFetch(binaryPath, { 'if-modified-since': binRes.headers['last-modified'] });
+      assert.equal(binMtime304.status, 304, binaryPath + ' 304 by mtime');
+      assert.equal(binMtime304.body.byteLength, 0);
+    }
+  } finally {
+    canonicalServer.kill();
+  }
   console.log('Local Node server, Brotli, gzip, cache validation, private admin and form headers passed');
 } finally {
   child.kill();

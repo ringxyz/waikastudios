@@ -496,6 +496,85 @@ try {
   assert.equal(asset.headers.get("X-Frame-Options"), "DENY");
   assert.match(asset.headers.get("Content-Security-Policy"), /img-src 'self' data:/);
   assert.match(asset.headers.get("X-Content-Type-Options"), /nosniff/);
+  assert.equal(asset.headers.get("Cache-Control"), "no-cache, max-age=0, must-revalidate");
+
+  // CDN Cache-Control, versioned CSS/JS immutable caching, 304 preservation, and canonical SEO fast path.
+  assert.equal(canonicalPage.headers.get("Cache-Control"), "public, max-age=0, s-maxage=300, stale-while-revalidate=86400");
+  assert.equal(securityTxt.headers.get("Cache-Control"), "public, max-age=0, s-maxage=300, stale-while-revalidate=86400");
+  assert.equal(branded404.headers.get("Cache-Control"), "no-cache, max-age=0, must-revalidate");
+  assert.equal(onboardingAlias.headers.get("Cache-Control"), "public, max-age=0, s-maxage=300, stale-while-revalidate=86400");
+
+  let fastPathBodyRef = null;
+  const cachingEnv = {
+    ...env,
+    ASSETS: {
+      fetch: async (request) => {
+        const path = new URL(request.url).pathname;
+        if (request.headers.get("If-None-Match") === 'W/"abc1234567890def"') {
+          return new Response(null, {
+            status: 304,
+            headers: {
+              "Content-Type": "text/html; charset=utf-8",
+              "ETag": 'W/"abc1234567890def"',
+              "Last-Modified": "Wed, 16 Dec 2026 15:00:00 GMT",
+              "X-Waika-Seo-Canonical": implicitProductionOrigin
+            }
+          });
+        }
+        if (path === "/index.html" || path === "/") {
+          const res = new Response(`<!doctype html><link rel="canonical" href="${implicitProductionOrigin}/">`, {
+            headers: {
+              "Content-Type": "text/html; charset=utf-8",
+              "ETag": 'W/"abc1234567890def"',
+              "Last-Modified": "Wed, 16 Dec 2026 15:00:00 GMT",
+              "X-Waika-Seo-Canonical": implicitProductionOrigin
+            }
+          });
+          fastPathBodyRef = res.body;
+          return res;
+        }
+        if (path === "/styles.css") return new Response("body{}", { headers: { "Content-Type": "text/css; charset=utf-8" } });
+        if (path === "/site-ui.js") return new Response("console.log(1);", { headers: { "Content-Type": "text/javascript; charset=utf-8" } });
+        return new Response("Not found", { status: 404 });
+      }
+    }
+  };
+  const fastPathRes = await worker.fetch(new Request(`${implicitProductionOrigin}/`), cachingEnv);
+  assert.equal(fastPathRes.status, 200);
+  assert.equal(fastPathRes.body, fastPathBodyRef, "canonical fast path should preserve body stream without reading/cloning");
+  assert.equal(fastPathRes.headers.get("X-Waika-Seo-Canonical"), null, "internal canonical marker must be stripped");
+  assert.equal(fastPathRes.headers.get("Cache-Control"), "public, max-age=0, s-maxage=300, stale-while-revalidate=86400");
+  assert.equal(fastPathRes.headers.get("ETag"), 'W/"abc1234567890def"');
+  await fastPathRes.body.cancel();
+
+  const notModified = await worker.fetch(new Request(`${implicitProductionOrigin}/`, {
+    headers: { "If-None-Match": 'W/"abc1234567890def"' }
+  }), cachingEnv);
+  assert.equal(notModified.status, 304);
+  assert.equal(notModified.body, null);
+  assert.equal(notModified.headers.get("ETag"), 'W/"abc1234567890def"');
+  assert.equal(notModified.headers.get("Last-Modified"), "Wed, 16 Dec 2026 15:00:00 GMT");
+  assert.equal(notModified.headers.get("Cache-Control"), "public, max-age=0, s-maxage=300, stale-while-revalidate=86400");
+  assert.equal(notModified.headers.get("X-Frame-Options"), "DENY");
+  assert.equal(notModified.headers.get("X-Content-Type-Options"), "nosniff");
+  assert.equal(notModified.headers.get("X-Waika-Seo-Canonical"), null);
+
+  const previewNotModified = await worker.fetch(new Request(`${origin}/`, {
+    headers: { "If-None-Match": 'W/"abc1234567890def"' }
+  }), cachingEnv);
+  assert.equal(previewNotModified.status, 304);
+  assert.equal(previewNotModified.headers.get("Cache-Control"), "no-cache, max-age=0, must-revalidate");
+  assert.match(previewNotModified.headers.get("X-Robots-Tag") || "", /noindex/);
+
+  const unversionedCss = await worker.fetch(new Request(`${implicitProductionOrigin}/styles.css`), cachingEnv);
+  assert.equal(unversionedCss.headers.get("Cache-Control"), "public, max-age=86400, stale-while-revalidate=604800");
+  const versionedCss = await worker.fetch(new Request(`${implicitProductionOrigin}/styles.css?v=0123456789ab`), cachingEnv);
+  assert.equal(versionedCss.headers.get("Cache-Control"), "public, max-age=31536000, immutable");
+  const versionedJs = await worker.fetch(new Request(`${implicitProductionOrigin}/site-ui.js?v=abcdef012345`), cachingEnv);
+  assert.equal(versionedJs.headers.get("Cache-Control"), "public, max-age=31536000, immutable");
+  const invalidVersionJs = await worker.fetch(new Request(`${implicitProductionOrigin}/site-ui.js?v=not-a-hash`), cachingEnv);
+  assert.equal(invalidVersionJs.headers.get("Cache-Control"), "public, max-age=86400, stale-while-revalidate=604800");
+
   console.log("worker security, routing, chat and idempotency tests passed");
 } finally {
   globalThis.fetch = originalFetch;

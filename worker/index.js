@@ -87,8 +87,16 @@ const EDITOR_CSP = [
   "worker-src 'self' blob:"
 ].join("; ");
 
-function applySecurityHeaders(response, pathname = "", { noindex = false } = {}) {
-  const secured = new Response(response.body, response);
+const VERSIONED_ASSET_PARAM = /^[a-f0-9]{8,64}$/i;
+
+function isVersionedAsset(search) {
+  if (!search) return false;
+  const version = new URLSearchParams(search).get("v");
+  return Boolean(version && VERSIONED_ASSET_PARAM.test(version));
+}
+
+function applySecurityHeaders(response, pathname = "", { noindex = false, search = "" } = {}) {
+  const secured = new Response(response.status === 304 ? null : response.body, response);
   const agenda = /^\/onboarding(?:\.html)?\/*$/.test(pathname);
   secured.headers.set("Content-Security-Policy", CONTENT_SECURITY_POLICY + (agenda ? "; frame-src https://calendar.google.com" : ""));
   secured.headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
@@ -99,13 +107,19 @@ function applySecurityHeaders(response, pathname = "", { noindex = false } = {})
   secured.headers.set("Cross-Origin-Opener-Policy", "same-origin");
   secured.headers.set("Cross-Origin-Resource-Policy", "same-origin");
   secured.headers.delete("Server");
+  secured.headers.delete("X-Waika-Seo-Canonical");
   if (!pathname.startsWith("/api/") && !secured.headers.get("Cache-Control")?.includes("no-store")) {
     const contentType = secured.headers.get("Content-Type") || "";
     const extension = pathname.match(/\.[a-z0-9]+$/i)?.[0].toLowerCase() || "";
-    if (contentType.includes("text/html") || extension === ".xml" || extension === ".txt" || !extension) {
-      secured.headers.set("Cache-Control", "no-cache, max-age=0, must-revalidate");
-    } else if ([".css", ".js"].includes(extension)) {
-      secured.headers.set("Cache-Control", "public, max-age=86400, stale-while-revalidate=604800");
+    if (contentType.includes("text/html") || extension === ".html" || extension === ".xml" || extension === ".txt" || !extension) {
+      const cacheControl = noindex || response.status === 404 || pathname === "/404.html"
+        ? "no-cache, max-age=0, must-revalidate"
+        : "public, max-age=0, s-maxage=300, stale-while-revalidate=86400";
+      secured.headers.set("Cache-Control", cacheControl);
+    } else if (extension === ".css" || extension === ".js") {
+      secured.headers.set("Cache-Control", isVersionedAsset(search)
+        ? "public, max-age=31536000, immutable"
+        : "public, max-age=86400, stale-while-revalidate=604800");
     } else if ([".png", ".jpg", ".jpeg", ".webp", ".avif", ".svg", ".ico", ".woff", ".woff2"].includes(extension)) {
       secured.headers.set("Cache-Control", "public, max-age=604800, stale-while-revalidate=2592000");
     }
@@ -216,10 +230,11 @@ function allowedPageRequest(request, env) {
 }
 
 async function rewriteSeoOrigin(response, pathname, origin) {
-  if (response.status >= 400 || !response.body) return response;
+  if (response.status === 304 || response.status >= 400 || !response.body) return response;
   const contentType = response.headers.get("Content-Type") || "";
   const rewriteable = contentType.includes("text/html") || pathname === "/sitemap.xml" || pathname === "/robots.txt" || pathname === "/.well-known/security.txt";
   if (!rewriteable) return response;
+  if (response.headers.get("X-Waika-Seo-Canonical") === origin) return response;
   const body = await response.text();
   const origins = [DEFAULT_ORIGIN, LEGACY_PREVIEW_ORIGIN].filter((candidate) => body.includes(candidate));
   if (!origins.some((candidate) => candidate !== origin)) return new Response(body, response);
@@ -798,10 +813,14 @@ export default {
       const script = url.pathname === "/keystatic/panel.js";
       const file = script ? url.pathname : "/keystatic/index.html";
       const asset = await env.ASSETS.fetch(new Request(new URL(file, url.origin), { method: request.method }));
-      const editor = applySecurityHeaders(asset, file, { noindex: true });
+      const editor = applySecurityHeaders(asset, file, { noindex: true, search: url.search });
       editor.headers.set("Referrer-Policy", "no-referrer");
       editor.headers.set("Content-Security-Policy", EDITOR_CSP);
-      if (!script) editor.headers.set("Cache-Control", "private, no-store");
+      if (!script) {
+        editor.headers.set("Cache-Control", "private, no-store");
+        editor.headers.delete("ETag");
+        editor.headers.delete("Last-Modified");
+      }
       return editor;
     }
     const normalizedPath = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, "") : url.pathname;
@@ -811,11 +830,18 @@ export default {
       : request;
     let response = await env.ASSETS.fetch(assetRequest);
     if (response.status === 404 && request.method === "GET" && request.headers.get("Accept")?.includes("text/html") && url.pathname !== "/404.html") {
-      const notFound = await env.ASSETS.fetch(new Request(new URL("/404.html", request.url), request));
-      if (notFound.ok) response = new Response(notFound.body, { status: 404, headers: notFound.headers });
+      const notFound = await env.ASSETS.fetch(new Request(new URL("/404.html", request.url), { method: request.method }));
+      if (notFound.ok) {
+        const notFoundHeaders = new Headers(notFound.headers);
+        notFoundHeaders.delete("ETag");
+        notFoundHeaders.delete("Last-Modified");
+        response = new Response(notFound.body, { status: 404, headers: notFoundHeaders });
+      }
     }
-    response = await rewriteSeoOrigin(response, url.pathname, canonicalOrigin);
+    if (response.status !== 304) {
+      response = await rewriteSeoOrigin(response, url.pathname, canonicalOrigin);
+    }
     const stagingHost = !configuredOrigin && url.origin === LEGACY_PREVIEW_ORIGIN;
-    return applySecurityHeaders(response, url.pathname, { noindex: url.origin !== canonicalOrigin || stagingHost });
+    return applySecurityHeaders(response, url.pathname, { noindex: url.origin !== canonicalOrigin || stagingHost, search: url.search });
   }
 };
