@@ -232,6 +232,9 @@ a.cta-button::after, a.header-cta::after {
 .briefing-intro .site-dock.is-footer-visible { display: flex; }
 body.cookie-banner-visible .briefing-intro .site-dock { display: none; }
 @media (max-width: 860px) {
+  .site-header { background: rgba(255, 255, 255, .82); border-color: var(--line); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+  .site-header.is-scrolled { background: rgba(255, 255, 255, .92); }
+  .site-header.onboarding-header { background: var(--paper); }
   .site-header .header-cta::after { display: none; }
   .home-faq::before { display: none; }
   .page-intro::before { mask-image: radial-gradient(ellipse 44% 85% at 96% 103%,black,transparent); }
