@@ -61,12 +61,15 @@
   <section class="escaparate" id="inicio">
     <div class="escaparate-interior">
       <div class="escaparate-texto">
-        <p class="eyebrow"><span class="live-dot"></span><span data-i18n="hero.eyebrow">Waika Studios · Estudio digital desde 2016</span></p>
         <h1 id="titular-portada"><span data-i18n="hero.titleOne">Webs y apps</span> <em data-i18n="hero.titleTwo">con carácter.</em></h1>
         <p class="escaparate-descripcion" data-i18n="hero.copy">Diseñamos y desarrollamos webs y aplicaciones para que tus clientes puedan reservar, comprar o pedirte un presupuesto.</p>
         <div class="escaparate-acciones">
-          <a class="cta-button cta-button-primary" href="/onboarding.html" data-i18n="cta.start">Empezar proyecto</a>
+          <a class="cta-button cta-button-primary" href="/onboarding.html?desde=inicio" data-i18n="cta.start">Empezar proyecto</a>
           <a class="hero-work-link" href="#portafolio" data-i18n="cta.seeWork">Ver proyectos</a>
+        </div>
+        <div class="studio-proof">
+          <span data-i18n="hero.eyebrow">Estudio digital desde 2016</span>
+          <a href="#testimonios" data-i18n="hero.reviews">Opiniones de clientes</a>
         </div>
       </div><div class="muestra" role="region" data-i18n-aria="hero.selection"></div>
     </div>
@@ -86,33 +89,34 @@
     </div>
   </div>
 
-  <section class="services scene" id="servicios" data-scene>
+  <section class="services scene" id="servicios" data-scene aria-labelledby="services-title">
     <div class="section-head">
-      <p class="eyebrow" data-i18n="services.eyebrow">02 / Capacidades</p>
-      <h2 data-i18n="services.title">Un sistema digital, no una lista de servicios.</h2>
+      <h2 id="services-title" data-i18n="services.title">¿Qué quieres conseguir?</h2>
+      <p data-i18n="services.eyebrow"></p>
     </div>
     <div class="service-list">
-      <article class="service" data-stagger>
-        <span>01</span>
-        <h3 data-i18n="service.webTitle">Webs con dirección</h3>
-        <p data-i18n="service.webCopy">Landings y sitios corporativos con narrativa, velocidad y contenido editable.</p>
-      </article>
-      <article class="service" data-stagger>
-        <span>02</span>
-        <h3 data-i18n="service.aiTitle">Estrategia de IA</h3>
-        <p data-i18n="service.aiCopy">Decisiones prácticas para incorporar IA donde reduce trabajo o mejora la venta.</p>
-      </article>
-      <article class="service" data-stagger>
-        <span>03</span>
-        <h3 data-i18n="service.toolsTitle">Herramientas a medida</h3>
-        <p data-i18n="service.toolsCopy">Aplicaciones, formularios y automatizaciones que convierten información en acción.</p>
-      </article>
-      <article class="service" data-stagger>
-        <span>04</span>
-        <h3 data-i18n="service.contentTitle">Contenido y redes</h3>
-        <p data-i18n="service.contentCopy">Piezas visuales, video, imagen y publicaciones con una voz reconocible.</p>
-      </article>
+      <a class="service" data-stagger href="/onboarding.html?desde=servicios&amp;servicio=web" aria-labelledby="service-web action-web">
+        <h3 id="service-web" data-i18n="service.webTitle">Diseño web</h3>
+        <p data-i18n="service.webCopy"></p>
+        <span class="service-action"><b id="action-web" data-i18n="service.webAction"></b><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
+      </a>
+      <a class="service" data-stagger href="/onboarding.html?desde=servicios&amp;servicio=ai" aria-labelledby="service-ai action-ai">
+        <h3 id="service-ai" data-i18n="service.aiTitle">IA y automatización</h3>
+        <p data-i18n="service.aiCopy"></p>
+        <span class="service-action"><b id="action-ai" data-i18n="service.aiAction"></b><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
+      </a>
+      <a class="service" data-stagger href="/onboarding.html?desde=servicios&amp;servicio=apps" aria-labelledby="service-tools action-tools">
+        <h3 id="service-tools" data-i18n="service.toolsTitle">Aplicaciones a medida</h3>
+        <p data-i18n="service.toolsCopy"></p>
+        <span class="service-action"><b id="action-tools" data-i18n="service.toolsAction"></b><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
+      </a>
+      <a class="service" data-stagger href="/onboarding.html?desde=servicios&amp;servicio=social" aria-labelledby="service-content action-content">
+        <h3 id="service-content" data-i18n="service.contentTitle">Redes sociales</h3>
+        <p data-i18n="service.contentCopy"></p>
+        <span class="service-action"><b id="action-content" data-i18n="service.contentAction"></b><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
+      </a>
     </div>
+    <a class="estimate-link" href="/planes"><span data-i18n="service.quote">Calcular el precio de mi web</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
   </section>
 
   <section class="portfolio" id="portafolio" aria-labelledby="portfolio-title">
@@ -217,7 +221,7 @@
           <h3 data-i18n="portfolio.next">¿Quieres que el siguiente sea el tuyo?</h3>
           <p data-i18n="portfolio.nextCopy">Cuéntanos qué necesitas y saldrás del onboarding con un briefing claro para empezar.</p>
         </div>
-      <a class="cta-button cta-button-dark" href="/onboarding.html" data-i18n="cta.start">Empezar proyecto</a>
+      <a class="cta-button cta-button-dark" data-use-project href="/onboarding.html?desde=cartera&amp;servicio=web" data-i18n="work.use">Usar como referencia</a>
     </div>
     <p class="portfolio-all-link"><a href="/trabajos" data-i18n="portfolio.all">Ver los 14 proyectos web ↗</a></p>
     </div>
@@ -229,14 +233,14 @@
       <p class="eyebrow" data-i18n="offer.eyebrow">05 / Oferta inicial</p>
       <h2 data-i18n="offer.title">Primera versión de landing premium en 24-48 horas laborables.</h2>
       <p data-i18n="offer.copy">El plazo empieza cuando pago, onboarding y materiales obligatorios están completos.</p>
-      <a class="cta-button cta-button-primary offer-cta" href="/onboarding.html" data-i18n="cta.start">Empezar proyecto</a>
+      <a class="cta-button cta-button-primary offer-cta" href="/onboarding.html?desde=oferta&amp;servicio=web" data-i18n="cta.start">Empezar proyecto</a>
     </div>
     <aside class="offer-guarantee" data-i18n-aria="offer.commitmentLabel" aria-label="Garantía de plazo">
       <span data-i18n="offer.commitment">Compromiso Waika</span>
       <strong>50%</strong>
       <p data-i18n="offer.refund">Si la primera versión no está lista dentro de 24-48 horas laborables, te devolvemos el 50%.</p>
       <small class="guarantee-fineprint" data-i18n="offer.guaranteeFine">Si incumplimos ese plazo, devolvemos el 50% del importe cubierto. Consulta las condiciones.</small>
-      <a class="guarantee-cta" href="/onboarding.html" data-i18n="cta.start">Empezar proyecto</a>
+      <a class="guarantee-cta" href="/planes" data-i18n="service.quote">Calcular el precio de mi web</a>
     </aside>
   </section>
 
@@ -281,7 +285,10 @@
     <div class="home-faq-heading">
       <h2 id="home-faq-title" data-i18n="faq.title">Preguntas claras. Decisiones mejores.</h2>
       <p data-i18n="faq.intro">Lo que conviene saber antes de iniciar una web, solicitar una propuesta o completar el briefing.</p>
-      <a href="/preguntas" data-i18n="faq.all">Ver todas las preguntas</a>
+      <div class="faq-actions">
+        <a href="/preguntas" data-i18n="faq.all">Ver todas las preguntas</a>
+        <a href="/onboarding.html?desde=preguntas"><span data-i18n="cta.ask">Hacer una consulta</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+      </div>
     </div>
     <div class="home-faq-list">
       <details class="home-faq-item"><summary data-i18n="faq.q1">¿Cómo funciona el plazo de 24-48 horas?</summary><p data-i18n="faq.a1">Se refiere a la primera versión de una landing cubierta por la propuesta. El reloj empieza cuando el pago, el briefing y los materiales necesarios están completos. Si Waika no cumple ese plazo, devuelve el 50% del importe cubierto. No es una promesa de publicación final en ese mismo plazo.</p></details>
