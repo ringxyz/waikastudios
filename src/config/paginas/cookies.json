@@ -19,20 +19,24 @@
       },
       "parrafos": [
         {
-          "es": "Actualmente no se carga una herramienta de analítica ni de publicidad. La web usa almacenamiento local del navegador para recordar el idioma, las preferencias de cookies y, durante el briefing, tus respuestas en ese dispositivo.",
-          "en": "No analytics or advertising tool is currently loaded. The site uses browser storage to remember your language, cookie preferences and, while completing the brief, your answers on that device."
+          "es": "La web no carga herramientas de analítica ni de publicidad. Usa el almacenamiento del navegador para recordar tu idioma, tu moneda, tus preferencias de cookies y el borrador de tu solicitud.",
+          "en": "The site loads no analytics or advertising tools. It uses browser storage to remember your language, currency, cookie preferences and draft request."
         }
       ]
     },
     {
       "titulo": {
-        "es": "Almacenamiento local del briefing",
-        "en": "Local brief storage"
+        "es": "Borradores y preguntas del chat",
+        "en": "Drafts and chat questions"
       },
       "parrafos": [
         {
-          "es": "El borrador se guarda solo en el navegador donde lo escribes y caduca a las 48 horas. Puedes borrarlo desde la propia página del briefing. Al enviarlo, la copia local se elimina.",
-          "en": "The draft is saved only in the browser where you write it and expires after 48 hours. You can delete it from the project-brief page. The local copy is removed when the brief is sent."
+          "es": "Tu borrador se guarda en este navegador durante un máximo de 48 horas desde el último cambio. Puedes borrarlo desde el formulario. La copia local se elimina cuando se confirma el envío. Si el correo queda pendiente, conservamos el borrador durante el mismo plazo para facilitar el seguimiento.",
+          "en": "Your draft remains in this browser for up to 48 hours after your last change. You can delete it from the form. It is cleared on confirmed delivery. If email confirmation is pending, the draft is kept for the same period for follow-up."
+        },
+        {
+          "es": "Si eliges pasar una pregunta del chat al formulario, la pestaña guarda tu última pregunta de forma temporal y la borra al abrir el formulario. Solo se importa si han pasado menos de dos minutos. Puedes editarla antes de enviar la consulta.",
+          "en": "If you choose to take a chat question to the form, your tab temporarily stores your last question and clears it when the form opens. The form only imports it within two minutes. You can edit it before submitting your enquiry."
         }
       ]
     },

@@ -29,15 +29,29 @@ function reemplazarTexto(el, copia, enlazarCorreo = false) {
   return el;
 }
 
+const acciones = new Map([
+  ['precio', ['/planes', 'service.quote']],
+  ['web', ['/onboarding.html?desde=preguntas&servicio=web', 'service.webAction']],
+  ['apps', ['/onboarding.html?desde=preguntas&servicio=apps', 'service.toolsAction']],
+  ['social', ['/onboarding.html?desde=preguntas&servicio=social', 'service.contentAction']],
+  ['ai', ['/onboarding.html?desde=preguntas&servicio=ai', 'service.aiAction']],
+  ['consulta', ['/onboarding.html?desde=preguntas', 'cta.ask']],
+]);
+
 function aplicarPreguntas(raiz, datos, portada) {
   const lista = conClase(raiz, portada ? 'home-faq-list' : 'faq-list');
   if (portada && !lista) return;
   for (const hijo of [...lista.childNodes]) dom.detachNode(hijo);
   const entradas = portada ? datos.preguntas.filter(item => item.enPortada) : datos.preguntas;
-  for (const {pregunta, respuesta} of entradas) {
+  for (const {pregunta, respuesta, siguiente} of entradas) {
     const ficha = elemento('details', {});
     dom.appendChild(ficha, reemplazarTexto(elemento('summary', {}), pregunta));
     dom.appendChild(ficha, reemplazarTexto(elemento('p', {}), respuesta));
+    if (acciones.has(siguiente)) {
+      const [href, clave] = acciones.get(siguiente);
+      dom.appendChild(ficha, elemento('a', { class: 'faq-siguiente', href },
+        elemento('span', { 'data-i18n': clave }), elemento('span', { 'aria-hidden': 'true' }, '↗')));
+    }
     dom.appendChild(lista, ficha);
   }
   const intro = conClase(raiz, portada ? 'home-faq-heading' : 'page-intro');

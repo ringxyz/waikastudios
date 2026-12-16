@@ -64,6 +64,6 @@ export function aplicarLogos(doc, datos, textos) {
     const seccion = elemento('section', { class: 'portfolio-tools-strip', 'data-i18n-aria': 'tools.eyebrow', 'aria-label': titulo },
       elemento('div', { class: 'tools-marquee', tabindex: '0', role: 'region', 'aria-label': titulo },
         elemento('div', { class: 'tools-marquee-track' }, ...grupos)));
-    dom.insertBefore(carrusel.parentNode, seccion, carrusel);
+    dom.appendChild(carrusel.parentNode, seccion);
   }
 }
