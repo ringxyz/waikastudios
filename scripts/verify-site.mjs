@@ -215,6 +215,9 @@ if (!browserSources.get("onboarding.js").includes("function createSubmissionId()
 if (!onboardingPage.includes('id="briefing-quote"') || !browserSources.get("onboarding.js").includes("renderQuoteSelection()")) {
   errors.push("onboarding: quote-builder estimate must be visible and recalculated when the briefing opens");
 }
+if (/\[data-currency\]/.test(uiSource) || !uiSource.includes("button[data-currency-toggle]")) {
+  errors.push("site-ui.js: currency toggle must query button[data-currency-toggle] instead of [data-currency]");
+}
 if (errors.length) {
   console.error(errors.map((error) => `- ${error}`).join("\n"));
   process.exitCode = 1;
