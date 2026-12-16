@@ -32,7 +32,7 @@ def start_static_server():
 
 def fill_web_briefing(page, include_contact=True):
     page.locator('input[name="service"][value="web"]').check()
-    page.locator("#next-button").click()
+    page.locator("#detail-button").click()
 
     # Step 1
     page.locator('input[name="name"]').fill("Ana García")
@@ -92,16 +92,24 @@ def test_draft_preserved_across_service_switch_and_reload(context, base_url):
     for _ in range(6):
         page.locator("#back-button").click()
 
-    # Switch to AI at Step 0
-    page.locator('input[name="service"][value="ai"]').check()
+    # Attempting to switch to AI prompts before discarding; keeping answers preserves web selection
+    page.locator('input[name="service"][value="ai"]').click()
+    page.locator(".draft-dialog[open]").wait_for(timeout=3000)
+    page.locator('.draft-dialog [value="keep"]').click()
+    assert page.locator('input[name="service"][value="web"]').is_checked()
 
-    # Verify draft in localStorage preserved all web fields and omitted website honeypot
+    # Switch into short mode (which disables steps 1..6) and save a question
+    page.locator("#next-button").click()
+    page.locator('textarea[name="question"]').fill("Queremos rediseñar nuestra web en otoño")
+
+    # Verify draft in localStorage preserved all disabled web fields and omitted website honeypot
     raw_draft = page.evaluate('localStorage.getItem("waika-briefing-draft-v1")')
-    assert raw_draft, "Expected draft in localStorage after switching to ai"
+    assert raw_draft, "Expected draft in localStorage after switching to short mode"
     draft = json.loads(raw_draft)
     data = draft["data"]
-    assert data["service"] == "ai"
+    assert data["service"] == "web"
     assert "website" not in data
+    assert data["question"] == "Queremos rediseñar nuestra web en otoño"
     assert data["audience"] == "Familias y promotores locales"
     assert data["goal"] == "vender"
     assert data["success"] == "Recibir 15 consultas cualificadas al mes"
@@ -112,13 +120,11 @@ def test_draft_preserved_across_service_switch_and_reload(context, base_url):
     assert data["referenceUrls"] == "https://ejemplo-arquitectura.test"
     assert data["referenceNotes"] == "Minimalismo cálido, evitar colores estridentes"
 
-    # Reload and switch back to web
+    # Reload and expand back to the full detailed web path
     page.reload(wait_until="networkidle")
-    assert page.locator('input[name="service"][value="ai"]').is_checked()
-    page.locator('input[name="service"][value="web"]').check()
+    page.locator("#expand-brief").click()
 
     # Step 1
-    page.locator("#next-button").click()
     assert page.locator('input[name="name"]').input_value() == "Ana García"
     assert page.locator('input[name="project"]').input_value() == "Estudio Norte"
 
@@ -153,7 +159,7 @@ def test_draft_preserved_across_service_switch_and_reload(context, base_url):
     assert page.locator('textarea[name="referenceNotes"]').input_value() == "Minimalismo cálido, evitar colores estridentes"
 
     page.close()
-    print("PASS: draft preserved across web -> ai -> reload -> web")
+    print("PASS: draft preserved across keep-dialog, short mode, reload, and expand")
 
 
 def test_502_retry_immediate_state_and_fast_delivery(context, base_url):
@@ -214,7 +220,7 @@ def test_502_retry_immediate_state_and_fast_delivery(context, base_url):
     page.locator("#next-button").click()
     page.locator("#briefing-status.error").wait_for(timeout=3000)
     assert "No hemos podido confirmar el registro" in page.locator("#briefing-status").text_content()
-    assert "Enviar briefing" in page.locator("#next-button").text_content()
+    assert "Enviar solicitud" in page.locator("#next-button").text_content()
     assert len(challenge_calls) == 1
 
     # Attempt 2: JSON 502 — check immediate sending UI synchronously on click
@@ -224,8 +230,8 @@ def test_502_retry_immediate_state_and_fast_delivery(context, base_url):
       btn.click();
       return { btnText: btn.textContent, statusText: status.textContent, statusClass: status.className, disabled: btn.disabled };
     }""")
-    assert immediate["btnText"] == "Enviando tu briefing…", f"Expected immediate sending button text, got {immediate!r}"
-    assert immediate["statusText"] == "Enviando tu briefing…", f"Expected immediate sending status, got {immediate!r}"
+    assert immediate["btnText"] == "Enviando tu solicitud…", f"Expected immediate sending button text, got {immediate!r}"
+    assert immediate["statusText"] == "Enviando tu solicitud…", f"Expected immediate sending status, got {immediate!r}"
     assert immediate["statusClass"] == "form-status", f"Expected cleared error class, got {immediate!r}"
     assert immediate["disabled"] is True
 
@@ -305,8 +311,8 @@ def test_403_refetches_challenge_with_immediate_sending_state(context, base_url)
 
     # Attempt 2: must immediately show sending state while fetching a new challenge & waiting minWaitMs
     page.locator("#next-button").click()
-    assert page.locator("#next-button").text_content() == "Enviando tu briefing…"
-    assert page.locator("#briefing-status").text_content() == "Enviando tu briefing…"
+    assert page.locator("#next-button").text_content() == "Enviando tu solicitud…"
+    assert page.locator("#briefing-status").text_content() == "Enviando tu solicitud…"
 
     page.locator("#briefing-status.briefing-success").wait_for(timeout=3000)
     assert len(challenge_calls) == 2
@@ -331,11 +337,11 @@ def test_challenge_error_restores_button_label(context, base_url):
     page.locator("#briefing-status.error").wait_for(timeout=3000)
     assert "No pudimos validar el formulario" in page.locator("#briefing-status").text_content()
     btn_text = page.locator("#next-button").text_content()
-    assert "Enviar briefing" in btn_text and "↗" in btn_text, f"Unexpected button label: {btn_text!r}"
+    assert "Enviar solicitud" in btn_text and "↗" in btn_text, f"Unexpected button label: {btn_text!r}"
     assert not page.locator("#next-button").is_disabled()
 
     page.close()
-    print("PASS: challenge error restored 'Enviar briefing ↗' button label")
+    print("PASS: challenge error restored 'Enviar solicitud ↗' button label")
 
 
 def main():
