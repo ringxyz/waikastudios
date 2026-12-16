@@ -4,12 +4,17 @@ import { join } from 'node:path';
 import { defaultTreeAdapter as dom } from 'parse5';
 import { asignar, atributo, elemento, elementos, tieneClase } from './html.mjs';
 
+export const MAX_INLINE_SVG_BYTES = 8192;
+
 export async function leerLogos(raiz) {
   const logos = JSON.parse(await readFile(join(raiz, 'src/config/logos-web.json'), 'utf8'));
   const archivos = new Set([logos.fondoClaro, logos.fondoOscuro, ...logos.pagos.map(x => x.imagen), ...logos.tecnologias.map(x => x.imagen)].filter(Boolean));
   const urls = new Map(await Promise.all([...archivos].map(async ruta => {
     if (!ruta.startsWith('/media/logos/') || ruta.includes('..') || ruta.includes('\\')) throw new Error('Ruta de logo inválida: ' + ruta);
     const bytes = await readFile(join(raiz, 'dist', ruta));
+    if (ruta.toLowerCase().endsWith('.svg') && bytes.length <= MAX_INLINE_SVG_BYTES) {
+      return [ruta, 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(bytes.toString('utf8').trim())];
+    }
     const version = createHash('sha256').update(bytes).digest('hex').slice(0, 12);
     return [ruta, ruta + '?v=' + version];
   })));
@@ -17,10 +22,14 @@ export async function leerLogos(raiz) {
 }
 
 function marca(dato, pagos, urls) {
-  const imagen = elemento('img', {
-    src: urls.get(dato.imagen), alt: '', loading: 'lazy', decoding: 'async',
+  const src = urls.get(dato.imagen);
+  const attrs = {
+    src, alt: '',
+    ...(src?.startsWith('data:') ? {} : { loading: 'lazy' }),
+    decoding: 'async',
     width: pagos ? '112' : '32', height: '32', class: pagos ? 'payment-mark-logo' : 'tool-logo',
-  });
+  };
+  const imagen = elemento('img', attrs);
   const nombre = elemento('span', { class: dato.soloImagen ? 'sr-only' : pagos ? 'payment-mark-name' : 'tool-logo-name' }, dato.nombre);
   const clase = pagos ? 'payment-mark payment-mark--' + dato.nombre.toLowerCase().replace(/[^a-z0-9-]/g, '') : 'tool-logo-item';
   return elemento('li', { class: clase }, imagen, nombre);
