@@ -1,12 +1,16 @@
 {
   "arribaDeLaPagina": {
     "apps_title": {
-      "es": "Software para resolver trabajo real.",
-      "en": "Software built to solve real work."
+      "es": "Aplicaciones a medida para tu equipo.",
+      "en": "Custom apps for your team."
     },
     "apps_intro": {
-      "es": "Aplicaciones, sistemas y herramientas que muestran cómo convertimos necesidades de negocio en productos digitales.",
-      "en": "Apps, systems and tools that show how business needs can become useful digital products."
+      "es": "¿Qué tarea te quita más tiempo? Diseñamos herramientas para preparar presupuestos, seguir oportunidades de venta y planificar proyectos.",
+      "en": "What takes up most of your time? We build tools to prepare quotes, follow up on leads and plan projects."
+    },
+    "apps_contact": {
+      "es": "Cuéntanos qué necesitas",
+      "en": "Tell us what you need"
     }
   },
   "juntoAFichas": {
@@ -25,8 +29,8 @@
   },
   "debajoDeLasFichas": {
     "apps_disclaimer": {
-      "es": "Estas fichas presentan muestras visuales sin datos personales ni de clientes. Cuando hay un enlace disponible, aparece junto a la aplicación.",
-      "en": "These visual showcases contain no personal or client data. Where available, a link appears alongside the application."
+      "es": "Algunas herramientas son de uso privado. En las que tienen una versión pública encontrarás un enlace para probarlas.",
+      "en": "Some tools are private. When a public version is available, you’ll find a link to try it."
     },
     "apps_cta": {
       "es": "¿Qué herramienta le ahorraría tiempo a tu equipo?",
