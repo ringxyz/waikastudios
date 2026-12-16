@@ -5,20 +5,20 @@
       "en": "Back to the website"
     },
     "brief_antetitulo": {
-      "es": "Empezar un proyecto",
-      "en": "Start a project"
+      "es": "Contacto",
+      "en": "Contact"
     },
     "brief_titulo": {
-      "es": "Vamos a darle",
-      "en": "Let's give it"
+      "es": "Hablemos de",
+      "en": "Let’s talk about"
     },
     "brief_tituloEnfasis": {
-      "es": "dirección.",
-      "en": "direction."
+      "es": "tu idea.",
+      "en": "your idea."
     },
     "brief_descripcion": {
-      "es": "Elige el servicio que te interesa. Te preguntaremos solo lo necesario para entender tu proyecto.",
-      "en": "Choose the service you need. We’ll ask only the questions relevant to your project."
+      "es": "Puedes hacernos una pregunta o contarnos los detalles de tu proyecto. Te responderemos por correo.",
+      "en": "Ask a question or tell us about your project in detail. We’ll reply by email."
     },
     "brief_nota": {
       "es": "Sin compromiso · Puedes volver atrás",
@@ -45,18 +45,18 @@
       "en": "Continue"
     },
     "onboarding_send": {
-      "es": "Enviar briefing",
-      "en": "Send briefing"
+      "es": "Enviar solicitud",
+      "en": "Send request"
     }
   },
   "identidad": {
     "brief_paso1Titulo": {
-      "es": "Primero, pongamos nombre al proyecto.",
-      "en": "First, let's name the project."
+      "es": "¿Cómo te llamas?",
+      "en": "What’s your name?"
     },
     "brief_paso1Ayuda": {
-      "es": "Así podremos leer tus respuestas con el contexto adecuado.",
-      "en": "This gives us the context to understand your answers."
+      "es": "Si todavía no tienes nombre para el proyecto, basta con una descripción corta.",
+      "en": "If you haven’t named the project yet, a short description will do."
     },
     "brief_persona": {
       "es": "Tu nombre",
@@ -197,12 +197,12 @@
   },
   "referencias": {
     "brief_paso6Titulo": {
-      "es": "Enséñanos el universo visual.",
-      "en": "Show us the visual direction."
+      "es": "¿Qué estilo te gusta?",
+      "en": "What style do you like?"
     },
     "brief_paso6Ayuda": {
-      "es": "Las referencias pueden ser webs, perfiles, marcas o cualquier cosa que explique el tono.",
-      "en": "References can be websites, profiles, brands or anything that conveys the tone."
+      "es": "Este paso es opcional. Si no tienes ejemplos a mano, pulsa Continuar.",
+      "en": "This step is optional. If you have no examples handy, select Continue."
     },
     "brief_referencias": {
       "es": "Webs o referencias que te gustan",
@@ -239,8 +239,8 @@
       "en": "you@example.com"
     },
     "brief_fecha": {
-      "es": "¿Hay una fecha o contexto importante?",
-      "en": "Is there an important date or context?"
+      "es": "Fecha o contexto importante (opcional)",
+      "en": "Important dates or context (optional)"
     },
     "onboarding_timingPlaceholder": {
       "es": "Lanzamiento, campaña, evento, urgencia o ninguna fecha concreta...",
@@ -269,12 +269,12 @@
       "en": "Clear saved answers"
     },
     "onboarding_received": {
-      "es": "Hemos recibido tu solicitud.",
-      "en": "We’ve received your request."
+      "es": "Hemos recibido tu solicitud. Revisaremos tu proyecto y te responderemos por correo.",
+      "en": "We’ve received your request. We’ll review your project and reply by email."
     },
     "onboarding_sending": {
-      "es": "Enviando tu briefing…",
-      "en": "Sending your briefing…"
+      "es": "Enviando tu solicitud…",
+      "en": "Sending your request…"
     },
     "onboarding_invalid": {
       "es": "No pudimos validar el formulario. Recarga la página e inténtalo de nuevo.",
@@ -321,12 +321,12 @@
   },
   "selector": {
     "intake_choose": {
-      "es": "¿Qué tienes en mente?",
-      "en": "What are you planning?"
+      "es": "¿Qué necesitas?",
+      "en": "What do you need?"
     },
     "intake_chooseHelp": {
-      "es": "Elige por dónde empezar. Puedes volver y cambiar tu elección.",
-      "en": "Pick a starting point. You can go back and change your choice."
+      "es": "Elige una opción. Podrás cambiarla después.",
+      "en": "Choose a service. You can change it later."
     },
     "intake_quick": {
       "es": "Aún no sé qué necesito. Prefiero el formulario breve de 5 pasos.",
@@ -337,32 +337,24 @@
       "en": "Web design"
     },
     "intake_webDetail": {
-      "es": "Una web nueva, un rediseño o una tienda online.",
-      "en": "A new website, a redesign or an online store."
+      "es": "Web nueva, rediseño o tienda online.",
+      "en": "New site, redesign or online store."
     },
     "intake_social": {
       "es": "Redes sociales",
       "en": "Social media"
     },
     "intake_socialDetail": {
-      "es": "Estrategia, creación de contenido y gestión de perfiles.",
-      "en": "Strategy, content creation and account management."
+      "es": "Estrategia, contenido y gestión de perfiles.",
+      "en": "Strategy, content and account management."
     },
     "intake_ai": {
       "es": "Inteligencia artificial",
       "en": "Artificial intelligence"
     },
     "intake_aiDetail": {
-      "es": "Asistentes y automatizaciones. Al final podrás reservar una videollamada.",
-      "en": "Assistants and automation. You can book a video call at the end."
-    },
-    "intake_apps": {
-      "es": "Aplicaciones a medida",
-      "en": "Custom apps"
-    },
-    "intake_appsDetail": {
-      "es": "Herramientas internas, portales y software adaptado a tu proceso.",
-      "en": "Internal tools, portals and software built around your workflow."
+      "es": "Asistentes y automatización. Al final podrás agendar una videollamada.",
+      "en": "Assistants and automation. Book a video call after sending your request."
     },
     "intake_store": {
       "es": "Tienda online",
@@ -371,6 +363,14 @@
     "intake_otherWeb": {
       "es": "Otra web o rediseño",
       "en": "Other website or redesign"
+    },
+    "intake_apps": {
+      "es": "Aplicaciones a medida",
+      "en": "Custom apps"
+    },
+    "intake_appsDetail": {
+      "es": "Herramientas para tu equipo o tus clientes.",
+      "en": "Tools for your team or customers."
     }
   },
   "redes": {
@@ -513,80 +513,6 @@
       "en": "Our team, our customers or both."
     }
   },
-  "aplicaciones": {
-    "intake_appsTitle": {
-      "es": "¿Qué tipo de aplicación necesitas?",
-      "en": "What kind of app do you need?"
-    },
-    "intake_appsHelp": {
-      "es": "Marca una o varias opciones para ubicar el alcance desde el principio.",
-      "en": "Select one or more options to help us scope the project early."
-    },
-    "intake_appInternal": {
-      "es": "Herramienta interna",
-      "en": "Internal tool"
-    },
-    "intake_appPortal": {
-      "es": "Portal de clientes",
-      "en": "Client portal"
-    },
-    "intake_appCrm": {
-      "es": "CRM o gestión operativa",
-      "en": "CRM or operations"
-    },
-    "intake_appQuotes": {
-      "es": "Presupuestador o reservas",
-      "en": "Quoting or booking tool"
-    },
-    "intake_appProduct": {
-      "es": "Producto digital o SaaS",
-      "en": "Digital product or SaaS"
-    },
-    "intake_appDefine": {
-      "es": "Necesito orientación",
-      "en": "I need advice"
-    },
-    "intake_appUsers": {
-      "es": "¿Quién usará la aplicación?",
-      "en": "Who will use the app?"
-    },
-    "intake_appUsersHint": {
-      "es": "Equipo interno, clientes, proveedores o varios perfiles.",
-      "en": "Internal team, customers, suppliers or multiple roles."
-    },
-    "intake_appWorkflow": {
-      "es": "¿Qué proceso o problema quieres resolver?",
-      "en": "What workflow or problem do you want to solve?"
-    },
-    "intake_appWorkflowHint": {
-      "es": "Por ejemplo: preparar presupuestos, seguir pedidos o centralizar clientes.",
-      "en": "For example: building quotes, tracking orders or centralising client work."
-    },
-    "intake_appsStackTitle": {
-      "es": "Integraciones y resultado esperado",
-      "en": "Integrations and expected outcome"
-    },
-    "intake_appsStackHelp": {
-      "es": "Cuéntanos con qué convive la herramienta y cómo sabremos que funciona.",
-      "en": "Tell us what the tool connects with and how we’ll know it worked."
-    },
-    "intake_appTools": {
-      "es": "¿Qué herramientas usas hoy o qué debe integrarse?",
-      "en": "What tools do you use today or need to integrate?"
-    },
-    "intake_appToolsHint": {
-      "es": "Excel, correo, WhatsApp, CRM, pasarela de pago o ninguna todavía.",
-      "en": "Excel, email, WhatsApp, CRM, payment gateway or none yet."
-    },
-    "intake_appOutcome": {
-      "es": "¿Qué resultado esperas conseguir?",
-      "en": "What outcome do you want to achieve?"
-    },
-    "intake_appOutcomeHint": {
-      "es": "Menos trabajo manual, menos errores, control de entregas o lanzar un producto.",
-      "en": "Less manual work, fewer errors, delivery visibility or launching a new product."
-    }
-  },
   "cita": {
     "intake_invite": {
       "es": "Después de enviar tu solicitud podrás elegir una hora para hablar por Google Meet.",
@@ -609,8 +535,128 @@
       "en": "Open in Google Calendar"
     },
     "intake_follow": {
-      "es": "Revisaremos tus respuestas y te escribiremos para comentar los próximos pasos.",
-      "en": "We’ll review your answers and email you about the next steps."
+      "es": "Guarda esta referencia si quieres añadir información más adelante.",
+      "en": "Keep this reference if you’d like to add anything later."
+    }
+  },
+  "consulta": {
+    "intake_fromChat": {
+      "es": "Hemos copiado tu última pregunta. Elige un servicio y podrás editarla antes de enviarla al equipo.",
+      "en": "We’ve copied your last question. Choose a service to review it before sending it to the team."
+    },
+    "intake_short": {
+      "es": "Consulta breve",
+      "en": "Quick enquiry"
+    },
+    "intake_long": {
+      "es": "Detallar mi proyecto",
+      "en": "Describe my project"
+    },
+    "intake_switch": {
+      "es": "Cambiar servicio",
+      "en": "Change service"
+    },
+    "intake_sendShort": {
+      "es": "Enviar consulta",
+      "en": "Send enquiry"
+    },
+    "intake_shortTitle": {
+      "es": "¿En qué podemos ayudarte?",
+      "en": "How can we help?"
+    },
+    "intake_shortHelp": {
+      "es": "Con unas líneas basta. Te responderemos por correo.",
+      "en": "A few lines are enough. We’ll reply by email."
+    },
+    "intake_question": {
+      "es": "Tu consulta",
+      "en": "Your question"
+    },
+    "intake_webHint": {
+      "es": "¿Puedo añadir reservas a la web de mi centro de estética?",
+      "en": "Can I add bookings to my beauty salon’s website?"
+    },
+    "intake_quoteHint": {
+      "es": "Me interesa esta propuesta para mi tienda. ¿Qué necesitaríais para empezar?",
+      "en": "I’d like this website for my shop. What would you need to get started?"
+    },
+    "intake_socialHint": {
+      "es": "Quiero dar a conocer mi restaurante en Instagram. ¿Por dónde empiezo?",
+      "en": "How can I reach more local customers on Instagram?"
+    },
+    "intake_aiHint": {
+      "es": "¿Cómo puedo clasificar las consultas que llegan al correo?",
+      "en": "How could I sort incoming customer emails?"
+    },
+    "intake_appsHint": {
+      "es": "Necesito seguir los pedidos de mi taller desde el móvil. ¿Qué opciones tengo?",
+      "en": "I need to track orders from my phone. What are my options?"
+    },
+    "intake_receivedShort": {
+      "es": "Hemos recibido tu consulta. Te responderemos por correo.",
+      "en": "We’ve received your question. We’ll reply by email."
+    },
+    "intake_example": {
+      "es": "Referencia de diseño",
+      "en": "Design reference"
+    },
+    "intake_removeExample": {
+      "es": "Quitar",
+      "en": "Remove"
+    },
+    "intake_exampleHint": {
+      "es": "Me gusta cómo muestran los servicios. En mi caso, también quiero recibir reservas.",
+      "en": "I like how they present their services. I’d also like visitors to book online."
+    }
+  },
+  "aplicaciones": {
+    "intake_appUsers": {
+      "es": "¿Quién va a usar la aplicación?",
+      "en": "Who will use the app?"
+    },
+    "intake_appUsersHint": {
+      "es": "El equipo de ventas, los clientes o ambos…",
+      "en": "Our sales team, customers or both…"
+    },
+    "intake_appTitle": {
+      "es": "¿Cómo debería funcionar?",
+      "en": "How should the app work?"
+    },
+    "intake_appHelp": {
+      "es": "Describe una tarea habitual sin incluir datos privados de tus clientes.",
+      "en": "Describe a typical task without sharing private customer data."
+    },
+    "intake_workflow": {
+      "es": "¿Cómo lo haces ahora?",
+      "en": "How do you handle it now?"
+    },
+    "intake_workflowHint": {
+      "es": "Anotamos los pedidos en una hoja y avisamos por teléfono.",
+      "en": "We log orders in a spreadsheet and call the workshop."
+    },
+    "intake_features": {
+      "es": "¿Qué debería permitir la aplicación?",
+      "en": "What should the app let you do?"
+    },
+    "intake_featuresHint": {
+      "es": "Asignar un pedido y avisar al cliente cuando esté listo.",
+      "en": "Assign orders and notify customers when they are ready."
+    },
+    "intake_appTools": {
+      "es": "¿Hay que conectarla con algo? (opcional)",
+      "en": "Does it need to connect to anything? (optional)"
+    },
+    "intake_appToolsHint": {
+      "es": "Tienda online, calendario, CRM…",
+      "en": "Online store, calendar, CRM…"
+    },
+    "intake_appResult": {
+      "es": "¿Qué quieres mejorar?",
+      "en": "What would you like to improve?"
+    },
+    "intake_appResultHint": {
+      "es": "Que cada pedido tenga un responsable y una fecha de entrega.",
+      "en": "Every order should have an owner and a delivery date."
     }
   }
 }

@@ -21,8 +21,8 @@
       "en": "AI tools."
     },
     "headline_intro": {
-      "es": "Un solo equipo para diseñar y desarrollar tu web o aplicación, desde la primera idea hasta el lanzamiento.",
-      "en": "One team to design and build your website or app, from the first idea to launch."
+      "es": "Haz que tus clientes puedan reservar una cita, hacer un pedido o pedirte presupuesto desde el móvil.",
+      "en": "Let your customers book an appointment, place an order or request a quote straight from their phone."
     },
     "headline_pause": {
       "es": "Pausar titular",
@@ -35,8 +35,8 @@
   },
   "presentacion": {
     "hero_eyebrow": {
-      "es": "Waika Studios · Estudio digital desde 2016",
-      "en": "Waika Studios · Digital studio since 2016"
+      "es": "Estudio digital desde 2016",
+      "en": "Digital studio since 2016"
     },
     "hero_titleOne": {
       "es": "Webs y apps",
@@ -65,6 +65,10 @@
     "hero_selection": {
       "es": "Proyectos seleccionados",
       "en": "Selected projects"
+    },
+    "hero_reviews": {
+      "es": "Opiniones de clientes",
+      "en": "Client reviews"
     }
   },
   "cintas": {
@@ -107,60 +111,64 @@
   },
   "servicios": {
     "services_eyebrow": {
-      "es": "02 / Capacidades",
-      "en": "02 / Capabilities"
+      "es": "Elige un servicio y cuéntanos tu idea.",
+      "en": "Choose a service and tell us about your idea."
     },
     "services_title": {
-      "es": "Un sistema digital, no una lista de servicios.",
-      "en": "A digital system, not a list of services."
+      "es": "¿Qué quieres conseguir?",
+      "en": "What’s your goal?"
     },
     "service_webTitle": {
-      "es": "Webs con dirección",
-      "en": "Websites with direction"
+      "es": "Diseño web",
+      "en": "Web design"
     },
     "service_webCopy": {
-      "es": "Landings y sitios corporativos con narrativa, velocidad y contenido editable.",
-      "en": "Landing pages and corporate sites with a clear story, speed and editable content."
-    },
-    "service_webCta": {
-      "es": "Empezar proyecto web ↗",
-      "en": "Start a web project ↗"
+      "es": "Una web para recibir consultas, gestionar reservas o vender tus productos. Puedes añadir un panel para editarla.",
+      "en": "Take enquiries, manage bookings or sell your products. Add an editing panel to update the site yourself."
     },
     "service_aiTitle": {
-      "es": "Estrategia de IA",
-      "en": "AI strategy"
+      "es": "IA y automatización",
+      "en": "AI & automation"
     },
     "service_aiCopy": {
-      "es": "Decisiones prácticas para incorporar IA donde reduce trabajo o mejora la venta.",
-      "en": "Practical ways to use AI where it reduces busywork or supports sales."
-    },
-    "service_aiCta": {
-      "es": "Explorar proyecto de IA ↗",
-      "en": "Explore an AI project ↗"
+      "es": "Un asistente que clasifica consultas, prepara respuestas o extrae datos de documentos para tu equipo.",
+      "en": "An assistant to sort enquiries, draft responses or extract information from documents for your team."
     },
     "service_toolsTitle": {
-      "es": "Herramientas a medida",
-      "en": "Custom tools"
+      "es": "Aplicaciones a medida",
+      "en": "Custom apps"
     },
     "service_toolsCopy": {
-      "es": "Aplicaciones, formularios y automatizaciones que convierten información en acción.",
-      "en": "Apps, forms and automations that turn information into action."
-    },
-    "service_toolsCta": {
-      "es": "Solicitar app a medida ↗",
-      "en": "Request a custom app ↗"
+      "es": "Una herramienta para preparar presupuestos, seguir pedidos o coordinar al equipo en un solo lugar.",
+      "en": "Build quotes, track orders or coordinate your team in one place."
     },
     "service_contentTitle": {
-      "es": "Contenido y redes",
-      "en": "Content and social"
+      "es": "Redes sociales",
+      "en": "Social media"
     },
     "service_contentCopy": {
-      "es": "Piezas visuales, video, imagen y publicaciones con una voz reconocible.",
-      "en": "Visual assets, video, imagery and posts with a distinctive voice."
+      "es": "Planificamos tus publicaciones y creamos fotos, vídeos y textos para hablar con tus clientes.",
+      "en": "We plan your posts and create photos, videos and copy that speak to your customers."
     },
-    "service_contentCta": {
-      "es": "Planificar redes sociales ↗",
-      "en": "Plan social media ↗"
+    "service_webAction": {
+      "es": "Consultar mi web",
+      "en": "Discuss my website"
+    },
+    "service_aiAction": {
+      "es": "Explorar mi caso",
+      "en": "Explore my use case"
+    },
+    "service_toolsAction": {
+      "es": "Definir mi app",
+      "en": "Discuss my app"
+    },
+    "service_contentAction": {
+      "es": "Planear mis redes",
+      "en": "Plan my content"
+    },
+    "service_quote": {
+      "es": "Calcular el precio de mi web",
+      "en": "Estimate my website cost"
     }
   },
   "portafolio": {
@@ -169,36 +177,36 @@
       "en": "Web portfolio"
     },
     "portfolio_titleFirst": {
-      "es": "Trabajo real.",
-      "en": "Real work."
+      "es": "Webs que ya",
+      "en": "Websites you"
     },
     "portfolio_titleSecond": {
-      "es": "Enlaces reales.",
-      "en": "Live websites."
+      "es": "puedes visitar.",
+      "en": "can visit."
     },
     "portfolio_description": {
-      "es": "Proyectos desarrollados para clientes directos de Waikastudios y como colaborador web de Lymbicorp. Abre cualquier caso para verlo en funcionamiento.",
-      "en": "Projects built for Waika Studios clients and in collaboration with Lymbicorp. Open any project to see the live website."
+      "es": "Diseñamos para clientes propios y colaboramos con Lymbicorp. En cada proyecto verás para quién lo hicimos.",
+      "en": "We design for our own clients and collaborate with Lymbicorp. Each project shows who we built it for."
     },
     "portfolio_count": {
       "es": "{proyectos} proyectos · {colaboraciones} colaboraciones",
       "en": "{proyectos} projects · {colaboraciones} collaborations"
     },
     "portfolio_explore": {
-      "es": "Explora los proyectos.",
-      "en": "Explore the projects."
+      "es": "Proyectos seleccionados",
+      "en": "Selected projects"
     },
     "portfolio_drag": {
-      "es": "Desliza o arrastra para recorrerlos. Abre cualquier tarjeta para visitar la web real.",
-      "en": "Scroll or drag to browse. Open any card to visit its live website."
+      "es": "Desliza para cambiar de proyecto o abre la web para verla en detalle.",
+      "en": "Swipe through the projects or open a website to explore it."
     },
     "portfolio_next": {
-      "es": "¿Quieres que el siguiente sea el tuyo?",
-      "en": "Shall we build yours next?"
+      "es": "¿Algo así para tu negocio?",
+      "en": "Something like this for your business?"
     },
     "portfolio_nextCopy": {
-      "es": "Cuéntanos qué necesitas y saldrás del onboarding con un briefing claro para empezar.",
-      "en": "Tell us what you need and leave the briefing with a clear starting point."
+      "es": "Puedes usar este proyecto como referencia y contarnos qué cambiarías.",
+      "en": "Use this project as a reference and tell us what you’d change."
     },
     "portfolio_all": {
       "es": "Ver los {proyectos} proyectos web ↗",
@@ -227,16 +235,16 @@
   },
   "oferta": {
     "offer_eyebrow": {
-      "es": "05 / Oferta inicial",
-      "en": "05 / Launch offer"
+      "es": "Landing de una página",
+      "en": "One-page landing site"
     },
     "offer_title": {
-      "es": "Primera versión de landing premium en 24-48 horas laborables.",
-      "en": "First premium landing-page version in 24-48 business hours."
+      "es": "Tu primera versión en 24 a 48 horas laborables.",
+      "en": "Your first draft in 24 to 48 business hours."
     },
     "offer_copy": {
-      "es": "El plazo empieza cuando pago, onboarding y materiales obligatorios están completos.",
-      "en": "The clock starts once payment, the briefing and required materials are complete."
+      "es": "El plazo empieza cuando recibimos el pago, las respuestas sobre tu proyecto y los materiales necesarios.",
+      "en": "The clock starts once we have your payment, project details and required materials."
     },
     "offer_commitment": {
       "es": "Compromiso Waika",
@@ -247,22 +255,22 @@
       "en": "Delivery-time guarantee"
     },
     "offer_refund": {
-      "es": "Si la primera versión no está lista dentro de 24-48 horas laborables, te devolvemos el 50%.",
-      "en": "If the first version is not ready within 24-48 business hours, we refund 50%."
+      "es": "Si incumplimos el plazo, te devolvemos el 50 % del importe cubierto.",
+      "en": "If we miss the deadline, we refund 50% of the covered fee."
     },
     "offer_guaranteeFine": {
-      "es": "Aplica a la primera versión una vez completados pago, briefing y materiales; no a cambios posteriores ni a la fecha de publicación.",
-      "en": "Applies to the first version after payment, briefing and materials are complete; not to later revisions or publication date."
+      "es": "La garantía cubre la primera versión de la landing base. Las revisiones, los extras y la publicación tienen plazos propios.",
+      "en": "The guarantee covers the first draft of the base landing page. Revisions, extras and publication have separate timelines."
     },
     "home_proceso": {
-      "es": "Un proceso claro: briefing, diseño, construcción y revisión.",
-      "en": "A clear process: briefing, design, build and review."
+      "es": "Acordamos el contenido, diseñamos la web y la revisamos contigo.",
+      "en": "We agree on content, design the site and review it with you."
     }
   },
   "opiniones": {
     "testimonials_title": {
-      "es": "El trabajo se nota en la experiencia.",
-      "en": "Good work is felt in the experience."
+      "es": "Qué dicen nuestros clientes",
+      "en": "What our clients say"
     },
     "testimonials_rating": {
       "es": "8 reseñas en Google",

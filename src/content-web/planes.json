@@ -133,8 +133,8 @@
       "en": "The 24-48 hour, 50% refund guarantee is for a landing page only; it does not apply to multi-page websites."
     },
     "quote_continue": {
-      "es": "Continuar con el briefing",
-      "en": "Continue to the project brief"
+      "es": "Consultar este presupuesto",
+      "en": "Ask about this estimate"
     },
     "quote_disclaimer": {
       "es": "Importes estimativos, no vinculantes. Dominio y hosting incluidos el primer año en la landing base. Renovaciones, IVA y costes de servicios externos se confirman aparte.",
@@ -158,10 +158,6 @@
       "es": "Plan de gestión desde el alcance acordado. La frecuencia y las piezas se detallan en la propuesta.",
       "en": "A management plan based on an agreed scope. Posting frequency and assets are defined in the proposal."
     },
-    "pricing_socialCta": {
-      "es": "Empezar briefing de redes ↗",
-      "en": "Start social media brief ↗"
-    },
     "pricing_moreTitle": {
       "es": "Aplicaciones y trabajo a medida",
       "en": "Custom apps and software"
@@ -173,10 +169,6 @@
     "pricing_morePrice": {
       "es": "Bajo estudio",
       "en": "Scoping first"
-    },
-    "pricing_moreCta": {
-      "es": "Empezar briefing de app ↗",
-      "en": "Start custom app brief ↗"
     },
     "pricing_guaranteeTitle": {
       "es": "Primera versión de la landing en 24-48 horas laborables.",
