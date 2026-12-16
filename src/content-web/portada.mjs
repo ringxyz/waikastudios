@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { defaultTreeAdapter as dom, parse, serialize } from 'parse5';
 import { asignar, atributo, elemento, elementos, tieneClase } from '../contenido/html.mjs';
+import { imagenesPortafolio, SIZES_COVERFLOW } from '../contenido/imagenes-portafolio.mjs';
 import { seccionesPortada } from './secciones-portada.mjs';
 
 const ordenOriginal = Object.keys(seccionesPortada);
@@ -48,12 +49,16 @@ export function ajustarEnlacesDePortada(documento, distribucion) {
   }
 }
 
-function ficha(proyecto, index, textos) {
+function ficha(proyecto, index, total, textos) {
   const agencia = proyecto.credito === 'agencia';
   const clave = proyecto.credito === 'demo' ? 'work.demo' : agencia ? 'work.agency' : 'work.client';
   const credito = textos[clave]?.es || (proyecto.credito === 'demo' ? 'Proyecto de demostración' : agencia ? 'Colaboración para Lymbicorp' : 'Cliente Waika');
+  const diferida = Math.min(index, total - index) > 3;
+  const { src, srcset } = imagenesPortafolio(proyecto.slug, proyecto.imagen);
   const imagen = elemento('img', {
-    src: proyecto.imagen, width: '1280', height: '800', loading: 'lazy', decoding: 'async', draggable: 'false',
+    ...(diferida ? { 'data-src': src } : { src }),
+    ...(srcset ? { [diferida ? 'data-srcset' : 'srcset']: srcset, sizes: SIZES_COVERFLOW } : {}),
+    width: '1280', height: '800', loading: 'lazy', decoding: 'async', draggable: 'false',
     alt: proyecto.alt, 'data-alt-es': proyecto.alt, 'data-alt-en': proyecto.altEn || proyecto.alt,
   });
   const descripcion = elemento('small', {
@@ -93,7 +98,7 @@ function actualizarPortafolio(seccion, proyectos, destacados, textos) {
   const escenario = nodos.find(nodo => tieneClase(nodo, 'coverflow-stage'));
   if (!escenario) return;
   escenario.childNodes = [];
-  tarjetas.forEach((proyecto, i) => dom.appendChild(escenario, ficha(proyecto, i, textos)));
+  tarjetas.forEach((proyecto, i) => dom.appendChild(escenario, ficha(proyecto, i, tarjetas.length, textos)));
   const usar = nodos.find(nodo => atributo(nodo, 'data-use-project') !== undefined);
   if (usar && tarjetas.length) {
     asignar(usar, 'href', '/onboarding.html?desde=cartera&servicio=web&ejemplo=' + encodeURIComponent(tarjetas[0].slug));

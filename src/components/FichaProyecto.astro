@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { imagenesPortafolio, SIZES_TRABAJOS } from '../contenido/imagenes-portafolio.mjs';
 
 interface Props {
   id: string;
@@ -10,11 +11,13 @@ interface Props {
 const { id, proyecto, prioridad } = Astro.props;
 const demo = proyecto.credito === 'demo';
 const agencia = proyecto.credito === 'agencia';
+const { src, srcset } = imagenesPortafolio(id, proyecto.imagen);
 ---
 <article id={`proyecto-${id}`} class="work-card">
   <a class="work-site" href={proyecto.enlace} target="_blank" rel="noopener noreferrer">
   <figure>
-    <img src={proyecto.imagen} width="1280" height="800" alt={proyecto.alt}
+    <img src={src} srcset={srcset} sizes={srcset ? SIZES_TRABAJOS : undefined}
+      width="1280" height="800" alt={proyecto.alt}
       data-alt-es={proyecto.alt} data-alt-en={proyecto.altEn || proyecto.alt}
       fetchpriority={prioridad ? "high" : undefined}
       loading={prioridad ? undefined : "lazy"} decoding={prioridad ? undefined : "async"} />

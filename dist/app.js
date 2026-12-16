@@ -59,6 +59,7 @@ function initCoverflow() {
 
   const state = { pos: 0, target: 0, width: 0, frame: null, drag: null, suppressClick: false, selected: 0 };
   const count = cards.length;
+  const cardImages = cards.map((card) => card.querySelector("img"));
   const indexAt = (value) => ((Math.round(value) % count) + count) % count;
 
   const paint = () => {
@@ -68,6 +69,19 @@ function initCoverflow() {
       let offset = ((index - state.pos) % count + count) % count;
       if (offset > count / 2) offset -= count;
       const distance = Math.abs(offset);
+      if (distance <= 3.25) {
+        const img = cardImages[index];
+        if (img && (img.dataset.srcset || img.dataset.src)) {
+          if (img.dataset.srcset) {
+            img.srcset = img.dataset.srcset;
+            delete img.dataset.srcset;
+          }
+          if (img.dataset.src) {
+            img.src = img.dataset.src;
+            delete img.dataset.src;
+          }
+        }
+      }
       const ramp = Math.pow(distance, .66);
       const tilt = Math.min(42 * ramp, 76) * Math.sign(offset);
       card.style.transform = `translateX(calc(-50% + ${offset * pitch}px)) translateZ(${-state.width * .34 * ramp}px) rotateY(${-tilt}deg)`;
