@@ -120,6 +120,20 @@ try {
   }
   assert.equal(alias.status, 308);
   assert.equal(alias.headers.get("Location"), `${productionOrigin}/planes?from=old`);
+  const aliasDoubleSlash = await worker.fetch(new Request("https://www.waika.example//example.invalid/path?a=1"), productionEnv);
+  assert.equal(aliasDoubleSlash.status, 308);
+  assert.equal(aliasDoubleSlash.headers.get("Location"), `${productionOrigin}/example.invalid/path?a=1`);
+  assert.equal(new URL(aliasDoubleSlash.headers.get("Location")).origin, productionOrigin);
+  const aliasBackslash = await worker.fetch(new Request("https://www.waika.example/\\example.invalid/path"), productionEnv);
+  assert.equal(aliasBackslash.status, 308);
+  assert.equal(aliasBackslash.headers.get("Location"), `${productionOrigin}/example.invalid/path`);
+  assert.equal(new URL(aliasBackslash.headers.get("Location")).origin, productionOrigin);
+  const aliasMultiSlash = await worker.fetch(new Request("https://www.waika.example///planes?x=1"), productionEnv);
+  assert.equal(aliasMultiSlash.status, 308);
+  assert.equal(aliasMultiSlash.headers.get("Location"), `${productionOrigin}/planes?x=1`);
+  const aliasRootSlashes = await worker.fetch(new Request("https://www.waika.example///"), productionEnv);
+  assert.equal(aliasRootSlashes.status, 308);
+  assert.equal(aliasRootSlashes.headers.get("Location"), `${productionOrigin}/`);
   const implicitProductionOrigin = "https://waikastudios.com";
   const implicitProductionEnv = { ...env, ASSETS: { fetch: async (request) => {
     const path = new URL(request.url).pathname;
@@ -136,6 +150,17 @@ try {
   assert.equal(httpProductionPost.status, 308);
   assert.equal(httpProductionPost.headers.get("Location"), `${implicitProductionOrigin}/api/briefing?source=test`);
   assert.doesNotMatch(httpProductionPost.headers.get("Location") || "", /waikastudios\.waikastudios\.chatgpt\.site/i);
+  const productionDoubleSlash = await worker.fetch(new Request("http://www.waikastudios.com//example.invalid/path?a=1"), implicitProductionEnv);
+  assert.equal(productionDoubleSlash.status, 308);
+  assert.equal(productionDoubleSlash.headers.get("Location"), `${implicitProductionOrigin}/example.invalid/path?a=1`);
+  assert.equal(new URL(productionDoubleSlash.headers.get("Location")).origin, implicitProductionOrigin);
+  const productionBackslash = await worker.fetch(new Request("http://www.waikastudios.com/\\example.invalid/path"), implicitProductionEnv);
+  assert.equal(productionBackslash.status, 308);
+  assert.equal(productionBackslash.headers.get("Location"), `${implicitProductionOrigin}/example.invalid/path`);
+  assert.equal(new URL(productionBackslash.headers.get("Location")).origin, implicitProductionOrigin);
+  const productionRootSlashes = await worker.fetch(new Request("http://www.waikastudios.com///"), implicitProductionEnv);
+  assert.equal(productionRootSlashes.status, 308);
+  assert.equal(productionRootSlashes.headers.get("Location"), `${implicitProductionOrigin}/`);
   const implicitChallenge = await worker.fetch(new Request(`${implicitProductionOrigin}/api/form-challenge`, {
     headers: { Origin: implicitProductionOrigin, "X-Waika-Client-IP": "198.51.100.10" }
   }), implicitProductionEnv);

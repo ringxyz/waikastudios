@@ -758,6 +758,17 @@ async function handleChat(request, env) {
   }
 }
 
+function canonicalRedirect(url, targetOrigin) {
+  const destination = new URL(targetOrigin);
+  destination.pathname = "/" + url.pathname.replace(/^[\\/]+/, "");
+  destination.search = url.search;
+  const safeDestination = destination.origin === targetOrigin ? destination : new URL("/", targetOrigin);
+  return applySecurityHeaders(new Response(null, {
+    status: 308,
+    headers: { Location: safeDestination.href, "Cache-Control": "no-store" }
+  }), safeDestination.pathname);
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
