@@ -637,6 +637,7 @@ function initDock() {
   const footer = document.querySelector("footer");
   // Keep the floating quick actions clear of questions, totals and primary controls.
   const protectedAreas = [...document.querySelectorAll(".faq-list, .home-faq-list, .faq-actions, .quote-summary, .page-cta, .coverflow, .service-list, .estimate-link, .portfolio-cta, .other-services-grid, .app-list, .offer-cta, .work-reference, .work-card-meta")];
+  const coverflowControls = document.querySelector(".coverflow-controls");
   const toggle = dock?.querySelector("[data-dock-toggle]");
   const close = () => {
     dock?.classList.remove("is-open");
@@ -661,6 +662,13 @@ function initDock() {
       dock.classList.toggle("is-intro-visible", Boolean(intro));
       dock.classList.toggle("is-obstructing", obstructed);
       dock.classList.toggle("is-footer-visible", Boolean(footerRect && footerRect.top < bottom && footerRect.bottom > 0));
+      if (coverflowControls) {
+        const narrow = window.matchMedia("(max-width: 760px)").matches;
+        const controlsRect = coverflowControls.getBoundingClientRect();
+        const lowerBandTop = bottom - 140;
+        const intersectsLowerBand = narrow && controlsRect.bottom > lowerBandTop && controlsRect.top < bottom;
+        dock.classList.toggle("is-controls-visible", intersectsLowerBand);
+      }
     };
     const schedule = () => { frame ??= requestAnimationFrame(update); };
     window.addEventListener("scroll", schedule, { passive: true });
