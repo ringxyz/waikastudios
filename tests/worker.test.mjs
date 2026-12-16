@@ -310,6 +310,51 @@ try {
   assert.equal(crmCalls[3].body.service, "social");
   assert.equal(makeCalls[3].redirect, "error");
 
+  const quickChallenge = await getChallenge("198.51.100.20");
+  await new Promise((resolve) => setTimeout(resolve, quickChallenge.minWaitMs + 100));
+  const quickInvalidWhitespace = await worker.fetch(new Request(`${origin}/api/briefing`, {
+    method: "POST", headers: requestHeaders("198.51.100.20", { "Content-Type": "application/json" }),
+    body: JSON.stringify({
+      mode: "quick", website: "", formChallenge: quickChallenge.token,
+      submissionId: "11111111-2222-4333-8444-555555555555",
+      name: "   ", email: "elena@example.com", Negocio: "Web corporativa", Consentimiento: "Sí"
+    })
+  }), env);
+  assert.equal(quickInvalidWhitespace.status, 400);
+
+  const quickInvalidEmail = await worker.fetch(new Request(`${origin}/api/briefing`, {
+    method: "POST", headers: requestHeaders("198.51.100.20", { "Content-Type": "application/json" }),
+    body: JSON.stringify({
+      mode: "quick", website: "", formChallenge: quickChallenge.token,
+      submissionId: "11111111-2222-4333-8444-555555555556",
+      name: "Elena Navarro", email: "not-an-email", Negocio: "Web corporativa", Consentimiento: "Sí"
+    })
+  }), env);
+  assert.equal(quickInvalidEmail.status, 400);
+
+  const makeCallsBeforeQuick = makeCalls.length;
+  const quickValid = await worker.fetch(new Request(`${origin}/api/briefing`, {
+    method: "POST", headers: requestHeaders("198.51.100.20", { "Content-Type": "application/json" }),
+    body: JSON.stringify({
+      mode: "quick", website: "", formChallenge: quickChallenge.token,
+      submissionId: "11111111-2222-4333-8444-555555555557",
+      name: "Elena Navarro", email: "elena@example.com",
+      Negocio: "Necesito una web para mi estudio de arquitectura antes de junio.",
+      Consentimiento: "Sí", Origen: `${origin}/onboarding.html`
+    })
+  }), env);
+  assert.equal(quickValid.status, 200);
+  assert.equal((await quickValid.json()).webhookAccepted, true);
+  assert.equal(makeCalls.length, makeCallsBeforeQuick + 1);
+  const quickDelivered = makeCalls.at(-1).body;
+  assert.equal(quickDelivered.name, "Elena Navarro");
+  assert.equal(quickDelivered.email, "elena@example.com");
+  assert.equal(quickDelivered.Proyecto, "Necesito una web para mi estudio de arquitectura antes de junio.");
+  assert.equal(quickDelivered.Audiencia, "No indicado (consulta rápida)");
+  assert.equal(quickDelivered.Objetivo, "No indicado (consulta rápida)");
+  assert.equal(quickDelivered.Materiales, "No indicado (consulta rápida)");
+  assert.equal(quickDelivered.Consentimiento, "Sí");
+
   const noChatKey = await worker.fetch(new Request(`${origin}/api/chat`, {
     method: "POST", headers: requestHeaders("198.51.100.3", { "Content-Type": "application/json" }),
     body: JSON.stringify({ messages: [{ role: "user", content: "¿Qué cuesta una landing?" }] })

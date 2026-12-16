@@ -43,6 +43,14 @@ const REQUIRED_FIELDS = [
   "name", "email", "Proyecto", "Negocio", "Audiencia", "Objetivo",
   "Resultado_esperado", "Imprescindible", "Secciones", "Materiales"
 ];
+const QUICK_REQUIRED_FIELDS = ["name", "email"];
+const QUICK_FALLBACK = "No indicado (consulta rápida)";
+const OPTIONAL_FULL_FALLBACKS = {
+  Necesidades: "No indicadas",
+  Referencias: "No indicadas",
+  Notas_visuales: "No indicadas",
+  Timing: "No indicado"
+};
 const FIELD_LIMITS = {
   name: 120,
   email: 254,
@@ -528,6 +536,7 @@ async function handleBriefing(request, env) {
       (typeof body[field] !== "string" || body[field].length > limit))) return invalid();
   if (/[\r\n]/.test(body.email || "")) return invalid();
 
+  const mode = clean(body.mode, 16) === "quick" ? "quick" : "full";
   const fields = {};
   for (const [key, maxLength] of Object.entries(FIELD_LIMITS)) fields[key] = clean(body[key], maxLength);
   fields.Origen = publicOrigin(env, request) + "/onboarding.html";
@@ -543,66 +552,86 @@ async function handleBriefing(request, env) {
     fields.Entrada = INTAKE_SOURCES.get("presupuesto");
   }
   fields.name = fields.name.replace(/[\r\n\t]+/g, " ");
-  // Keep the original payload contract for forms already open during rollout.
-  if (body.Servicio !== undefined) {
-    const key = body.Servicio;
-    if (typeof key !== "string" || !Object.hasOwn(ROUTES, key)) {
-      return json({ success: false, message: apiMessage(request, "Elige un servicio.", "Choose a service.") }, 400);
+  if (mode === "quick") {
+    const summary = fields.Negocio || fields.Proyecto;
+    const missingQuick = QUICK_REQUIRED_FIELDS.find((key) => !fields[key]) || !summary;
+    if (missingQuick || !validEmail(fields.email) || fields.Consentimiento !== "Sí") {
+      return json({ success: false, message: apiMessage(request, "Faltan datos obligatorios o el correo no es válido.", "Required information is missing or the email address is invalid.") }, 400);
     }
-    const route = ROUTES[key];
-    fields.Servicio = key;
-    fields.Nombre_servicio = route.label;
     fields.Idioma = body.Idioma === "en" ? "en" : "es";
-    if (key === "ai") fields.Agenda = "https://calendar.app.google/iwfnSFfiKWNZkeRf9";
-    if (body.Modalidad === "consulta") {
-      if (typeof body.Consulta !== "string" || body.Consulta.length > 1500) return invalid();
-      const question = clean(body.Consulta, 1500);
-      if (!question) return invalid();
-      // Only the four visible inputs and consent belong in a short request.
-      for (const name of Object.keys(FIELD_LIMITS)) {
-        if (!["name", "email", "Proyecto", "Consentimiento", "Origen"].includes(name)) delete fields[name];
-      }
-      fields.Modalidad = "consulta";
-      fields.Consulta = question;
-      fields.Necesidades = "Consulta breve";
-    } else {
-      if (body.Consulta !== undefined) {
-        if (typeof body.Consulta !== "string" || body.Consulta.length > 1500) return invalid();
-        fields.Consulta = clean(body.Consulta, 1500);
-      }
-      for (const field of route.fields) {
-        if (body[field] != null && (typeof body[field] !== "string" || body[field].length > 1500)) return invalid();
-        fields[field] = clean(body[field], 1500);
-      }
-      if (key === "apps") {
-        if (!fields.Proceso) return invalid();
-        fields.Objetivo = "Aplicación a medida";
-        fields.Necesidades = "herramienta";
-        fields.Secciones = fields.Proceso;
-        fields.Materiales = fields.Herramientas || "Sin indicar";
-      } else if (key === "social") {
-        fields.Necesidades = "contenido";
-        fields.Secciones = fields.Redes;
-        fields.Imprescindible = fields.Formatos;
-        fields.Notas_visuales = fields.Frecuencia;
-        fields.Referencias = fields.Perfiles;
-      }
-      if (key === "ai") {
-        fields.Necesidades = "ia";
-        fields.Imprescindible = fields.Tarea;
-        fields.Materiales = fields.Herramientas;
-        fields.Secciones = fields.Objetivo;
-        fields.Notas_visuales = fields.Volumen;
-      }
-      if (!fields.Necesidades || !fields.Resultado_esperado || (key === "social" && !fields.Frecuencia)) {
-        return invalid();
+    if (!fields.Proyecto) fields.Proyecto = summary.replace(/[\r\n]+/g, " ").slice(0, FIELD_LIMITS.Proyecto);
+    if (!fields.Negocio) fields.Negocio = summary.slice(0, FIELD_LIMITS.Negocio);
+    for (const [key, maxLength] of Object.entries(FIELD_LIMITS)) {
+      if (!fields[key] && key !== "Origen" && key !== "Consentimiento") {
+        fields[key] = QUICK_FALLBACK.slice(0, maxLength);
       }
     }
-  }
-  const required = fields.Modalidad === "consulta" ? ["name", "email", "Proyecto", "Consulta"] : REQUIRED_FIELDS;
-  const missing = required.find((key) => !fields[key]);
-  if (missing || !validEmail(fields.email) || fields.Consentimiento !== "Sí") {
-    return json({ success: false, message: apiMessage(request, "Faltan datos obligatorios o el correo no es válido.", "Required information is missing or the email address is invalid.") }, 400);
+  } else {
+    // Keep the original payload contract for forms already open during rollout.
+    if (body.Servicio !== undefined) {
+      const key = body.Servicio;
+      if (typeof key !== "string" || !Object.hasOwn(ROUTES, key)) {
+        return json({ success: false, message: apiMessage(request, "Elige un servicio.", "Choose a service.") }, 400);
+      }
+      const route = ROUTES[key];
+      fields.Servicio = key;
+      fields.Nombre_servicio = route.label;
+      fields.Idioma = body.Idioma === "en" ? "en" : "es";
+      if (key === "ai") fields.Agenda = "https://calendar.app.google/iwfnSFfiKWNZkeRf9";
+      if (body.Modalidad === "consulta") {
+        if (typeof body.Consulta !== "string" || body.Consulta.length > 1500) return invalid();
+        const question = clean(body.Consulta, 1500);
+        if (!question) return invalid();
+        // Only the four visible inputs and consent belong in a short request.
+        for (const name of Object.keys(FIELD_LIMITS)) {
+          if (!["name", "email", "Proyecto", "Consentimiento", "Origen"].includes(name)) delete fields[name];
+        }
+        fields.Modalidad = "consulta";
+        fields.Consulta = question;
+        fields.Necesidades = "Consulta breve";
+      } else {
+        if (body.Consulta !== undefined) {
+          if (typeof body.Consulta !== "string" || body.Consulta.length > 1500) return invalid();
+          fields.Consulta = clean(body.Consulta, 1500);
+        }
+        for (const field of route.fields) {
+          if (body[field] != null && (typeof body[field] !== "string" || body[field].length > 1500)) return invalid();
+          fields[field] = clean(body[field], 1500);
+        }
+        if (key === "apps") {
+          if (!fields.Proceso) return invalid();
+          fields.Objetivo = "Aplicación a medida";
+          fields.Necesidades = "herramienta";
+          fields.Secciones = fields.Proceso;
+          fields.Materiales = fields.Herramientas || "Sin indicar";
+        } else if (key === "social") {
+          fields.Necesidades = "contenido";
+          fields.Secciones = fields.Redes;
+          fields.Imprescindible = fields.Formatos;
+          fields.Notas_visuales = fields.Frecuencia;
+          fields.Referencias = fields.Perfiles;
+        } else if (key === "ai") {
+          fields.Necesidades = "ia";
+          fields.Imprescindible = fields.Tarea;
+          fields.Materiales = fields.Herramientas;
+          fields.Secciones = fields.Objetivo;
+          fields.Notas_visuales = fields.Volumen;
+        }
+        if (!fields.Necesidades || !fields.Resultado_esperado || (key === "social" && !fields.Frecuencia)) {
+          return invalid();
+        }
+      }
+    }
+    const required = fields.Modalidad === "consulta" ? ["name", "email", "Proyecto", "Consulta"] : REQUIRED_FIELDS;
+    const missing = required.find((key) => !fields[key]);
+    if (missing || !validEmail(fields.email) || fields.Consentimiento !== "Sí") {
+      return json({ success: false, message: apiMessage(request, "Faltan datos obligatorios o el correo no es válido.", "Required information is missing or the email address is invalid.") }, 400);
+    }
+    if (fields.Modalidad !== "consulta") {
+      for (const [key, fallback] of Object.entries(OPTIONAL_FULL_FALLBACKS)) {
+        if (!fields[key]) fields[key] = fallback;
+      }
+    }
   }
 
   fields.Proyecto = fields.Proyecto.replace(/[\r\n]+/g, " ");

@@ -287,6 +287,78 @@
     "onboarding_required": {
       "es": "Completa este paso para continuar.",
       "en": "Complete this step to continue."
+    },
+    "onboarding_modeLabel": {
+      "es": "Modo de contacto",
+      "en": "Contact mode"
+    },
+    "onboarding_modeQuick": {
+      "es": "Consulta rápida · 1 min",
+      "en": "Quick inquiry · 1 min"
+    },
+    "onboarding_modeFull": {
+      "es": "Briefing completo · 4 pasos",
+      "en": "Full briefing · 4 steps"
+    },
+    "onboarding_quickSend": {
+      "es": "Enviar consulta",
+      "en": "Send inquiry"
+    },
+    "onboarding_quickSending": {
+      "es": "Enviando tu consulta…",
+      "en": "Sending your inquiry…"
+    },
+    "onboarding_quickReceived": {
+      "es": "Gracias. Tu consulta se ha enviado correctamente. Te responderemos en menos de 24 horas laborables.",
+      "en": "Thank you. Your inquiry was sent successfully. We'll reply within 24 business hours."
+    },
+    "onboarding_quickSummaryPlaceholder": {
+      "es": "Qué necesitas construir y en qué plazo...",
+      "en": "What you need to build and your target timeline…"
+    },
+    "onboarding_optional": {
+      "es": "(Opcional)",
+      "en": "(Optional)"
+    },
+    "onboarding_clearConfirm": {
+      "es": "¿Seguro? Haz clic de nuevo para borrar",
+      "en": "Are you sure? Click again to clear"
+    },
+    "onboarding_cleared": {
+      "es": "Se borraron las respuestas guardadas.",
+      "en": "Saved answers cleared."
+    },
+    "onboarding_errRequired": {
+      "es": "Este campo es obligatorio.",
+      "en": "This field is required."
+    },
+    "onboarding_errName": {
+      "es": "Escribe tu nombre.",
+      "en": "Enter your name."
+    },
+    "onboarding_errProject": {
+      "es": "Escribe el nombre de tu negocio o proyecto.",
+      "en": "Enter your business or project name."
+    },
+    "onboarding_errQuickSummary": {
+      "es": "Cuéntanos brevemente qué necesitas construir.",
+      "en": "Briefly tell us what you need to build."
+    },
+    "onboarding_errEmailRequired": {
+      "es": "Introduce tu correo electrónico.",
+      "en": "Enter your email address."
+    },
+    "onboarding_errEmailInvalid": {
+      "es": "Introduce un correo electrónico válido (ejemplo: tu@email.com).",
+      "en": "Enter a valid email address (example: you@email.com)."
+    },
+    "onboarding_errGoal": {
+      "es": "Elige un objetivo principal para continuar.",
+      "en": "Choose a primary goal to continue."
+    },
+    "onboarding_errConsent": {
+      "es": "Debes aceptar el aviso de privacidad para continuar.",
+      "en": "You must accept the privacy notice to continue."
     }
   },
   "presupuesto": {

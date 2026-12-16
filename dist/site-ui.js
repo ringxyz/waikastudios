@@ -27,7 +27,7 @@ const waikaCopy = {
   "dock.languageShort": { es: "EN", en: "ES" },
   "dock.currencyShort": { es: "USD", en: "USD" },
   "onboarding.backHome": { es: "Volver a Waika Studios", en: "Back to Waika Studios" },
-  "onboarding.honeypot": { es: "Deja este campo vacío", en: "Leave this field empty" },
+  "onboarding.honeypot": { es: "Deja este campo vacío", en: "Leave this field empty" }
 };
 const pageCopy = document.getElementById("waika-textos");
 if (pageCopy) Object.assign(waikaCopy, JSON.parse(pageCopy.textContent));
