@@ -57,9 +57,15 @@ function initCoverflow() {
   const useProject = document.querySelector("[data-use-project]");
   if (!carousel || !viewport || cards.length === 0) return;
 
-  const state = { pos: 0, target: 0, width: 0, frame: null, drag: null, suppressClick: false, selected: 0 };
+  const state = { pos: 0, target: 0, width: 0, frame: null, drag: null, suppressClick: false, selected: 0, wheelSnapTimer: null };
   const count = cards.length;
   const indexAt = (value) => ((Math.round(value) % count) + count) % count;
+  const clearWheelSnap = () => {
+    if (state.wheelSnapTimer !== null) {
+      window.clearTimeout(state.wheelSnapTimer);
+      state.wheelSnapTimer = null;
+    }
+  };
 
   const paint = () => {
     if (!state.width) return;
@@ -124,10 +130,14 @@ function initCoverflow() {
     const target = index + Math.round((state.target - index) / count) * count;
     settle(target);
   };
-  const nudge = (amount) => settle(Math.round(state.target) + amount);
+  const nudge = (amount) => {
+    clearWheelSnap();
+    settle(Math.round(state.target) + amount);
+  };
 
   viewport.addEventListener("pointerdown", (event) => {
     if (event.button !== 0) return;
+    clearWheelSnap();
     if (state.frame !== null) cancelAnimationFrame(state.frame);
     state.frame = null;
     // Capture only when dragging so taps still reach the link.
@@ -159,18 +169,15 @@ function initCoverflow() {
     if (event.key === "ArrowLeft") { event.preventDefault(); nudge(-1); }
     if (event.key === "ArrowRight") { event.preventDefault(); nudge(1); }
   });
-  let wheelDelta = 0;
-  let lastWheel = 0;
-  viewport.addEventListener("wheel", event => {
-    if (event.ctrlKey || Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
-    if (event.timeStamp - lastWheel > 180) wheelDelta = 0;
-    lastWheel = event.timeStamp;
-    if (!Number.isFinite(wheelDelta)) return;
-    wheelDelta += event.deltaX * (event.deltaMode === 1 ? 16 : 1);
-    if (Math.abs(wheelDelta) >= 38) {
-      nudge(Math.sign(wheelDelta));
-      wheelDelta = Infinity;
-    }
+  viewport.addEventListener("wheel", (event) => {
+    if (event.ctrlKey || Math.abs(event.deltaX) <= Math.abs(event.deltaY) || Math.abs(event.deltaX) < 4) return;
+    const distance = event.deltaX / Math.max(state.width * .7, 1);
+    settle(state.target + distance * .9);
+    clearWheelSnap();
+    state.wheelSnapTimer = window.setTimeout(() => {
+      state.wheelSnapTimer = null;
+      settle(Math.round(state.target));
+    }, 120);
   }, { passive: true });
   cards.forEach((card, index) => card.addEventListener("click", (event) => {
     if (state.suppressClick) { event.preventDefault(); return; }
