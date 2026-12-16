@@ -445,14 +445,23 @@ p { line-height: 1.55; }
 .briefing-intro h1 { max-width: 14ch; margin: 0 0 1.5rem; font-size: calc(clamp(2.7rem, 4.65vw, 4.25rem) * var(--escala-h1)); color: var(--ink); }
 .briefing-intro > p:not(.eyebrow) { max-width: 28rem; font-size: 1.1rem; line-height: 1.5; }
 .briefing-aside { display: flex; flex-direction: column; gap: .5rem; margin-top: 5rem; padding-top: 1rem; border-top: 1px solid var(--line); font: 500 11px var(--sans); text-transform: uppercase; letter-spacing: .06em; }
-.briefing-quote { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: .55rem 1rem; margin: 0 0 2rem; padding: 1rem 1.1rem; border: 1px solid rgba(255,255,255,.24); background: #20251a; }
+.briefing-app,
+.briefing-quote { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: .55rem 1rem; margin: 0 0 1.5rem; padding: 1rem 1.1rem; border: 1px solid rgba(255,255,255,.24); border-radius: var(--radius-control); background: #20251a; }
+.briefing-app[hidden],
 .briefing-quote[hidden] { display: none; }
+.briefing-app-kicker, .briefing-app-caption,
 .briefing-quote-kicker, .briefing-quote-caption { grid-column: 1 / -1; margin: 0; }
-.briefing-quote-kicker { color: var(--principal-en-oscuro); font: 500 11px var(--sans); letter-spacing: .06em; text-transform: uppercase; }
+.briefing-app-kicker,
+.briefing-quote-kicker { color: var(--principal-en-oscuro); font: 600 11px var(--sans); letter-spacing: .06em; text-transform: uppercase; }
+.briefing-app-details,
 .briefing-quote-details { display: grid; gap: .4rem; min-width: 0; color: var(--paper); line-height: 1.45; }
+.briefing-app-details { grid-column: 1 / -1; }
+.briefing-app-details strong,
 .briefing-quote-details strong { font-size: .95rem; }
+.briefing-app-details span,
 .briefing-quote-details span { color: rgba(255,255,255,.78); font-size: .86rem; overflow-wrap: anywhere; }
 .briefing-quote-total { color: var(--principal-en-oscuro); font-size: clamp(1.6rem, 4vw, 2.35rem); font-weight: 800; line-height: 1; white-space: nowrap; }
+.briefing-app-caption,
 .briefing-quote-caption { color: rgba(255,255,255,.68); font-size: .8rem; line-height: 1.5; }
 .briefing-form { align-self: start; min-width: 0; padding: clamp(1.2rem, 3vw, 3rem); background: var(--ink); color: var(--paper); }
 .form-trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
@@ -596,7 +605,11 @@ p { line-height: 1.55; }
 .app-texto > div > p:first-child { margin: 0; }
 .app-item p { max-width: 48ch; line-height: 1.6; }
 .app-item .app-type { display: block; margin-bottom: 1rem; color: var(--secundario-en-claro); font: 500 11px var(--sans); letter-spacing: .08em; text-transform: uppercase; }
-.app-visual { min-height: 260px; overflow: hidden; background: #171a15; color: var(--paper); }
+.app-actions { margin-top: 1.25rem; }
+.app-action { min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: .55rem; padding: .75rem 1.4rem; border: 1px solid var(--acid-deep); border-radius: var(--radius-pill); background: var(--acid-deep); color: var(--texto-sobre-secundario); font: 700 13px var(--sans); letter-spacing: .02em; transition: transform .22s ease, background .22s ease, border-color .22s ease, color .22s ease; }
+.app-action:hover, .app-action:focus-visible { transform: translateY(-2px); background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.app-action:active { transform: translateY(0); }
+.app-visual { min-height: 260px; overflow: hidden; border: 1px solid #2b2e26; border-radius: var(--radius-surface); background: #141512; color: var(--paper); box-shadow: 0 22px 48px rgba(16, 17, 15, .14); }
 .app-visual img { width: 100%; height: 100%; object-fit: cover; object-position: top left; }
 .app-visual:has(> img) { display: grid; aspect-ratio: 16 / 10; }
 .app-visual > img { display: block; min-height: 0; object-fit: contain; object-position: center; }
@@ -932,6 +945,7 @@ footer a:focus-visible, footer button:focus-visible, .site-dock button:focus-vis
   .work-card figure { aspect-ratio: 1.3; }
   .app-item { grid-template-columns: 1fr; }
   .app-item:nth-child(even) .app-visual { order: 0; }
+  .app-action { width: 100%; }
   .app-texto { gap: 1rem; }
   .app-visual { min-height: 190px; }
   .rail { grid-template-columns: 1fr; }

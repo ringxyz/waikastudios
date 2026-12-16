@@ -13,7 +13,7 @@ const pages = [
   "index.html", "onboarding.html", "planes.html", "trabajos.html", "aplicaciones.html",
   "preguntas.html", "privacidad.html", "cookies.html", "terminos.html", "404.html"
 ];
-const indexablePages = new Set(["index.html", "planes.html", "trabajos.html", "preguntas.html"]);
+const indexablePages = new Set(["index.html", "planes.html", "trabajos.html", "aplicaciones.html", "preguntas.html"]);
 const canonicalOrigin = "https://waikastudios.com";
 const legacyOrigin = "https://waikastudios.waikastudios.chatgpt.site";
 const cleanRoutes = new Map([
@@ -149,10 +149,12 @@ if (process.argv[2]) {
     const hijos = [...elementos(tarjeta)];
     const titulo = hijos.find(el => el.tagName === "h2");
     const imagen = hijos.find(el => el.tagName === "img");
-    const enlace = hijos.find(el => el.tagName === "a");
+    const enlace = hijos.find(el => el.tagName === "a" && !tieneClase(el, "app-action"));
+    const accion = hijos.find(el => el.tagName === "a" && tieneClase(el, "app-action"));
     if (atributo(tarjeta, "id") !== "aplicacion-" + ficha.slug || !titulo || textoDe(titulo) !== ficha.nombre ||
         (imagen && atributo(imagen, "src")) !== (ficha.captura || undefined) ||
-        (enlace && atributo(enlace, "href")) !== (ficha.enlace || undefined)) {
+        (enlace && atributo(enlace, "href")) !== (ficha.enlace || undefined) ||
+        !accion || atributo(accion, "href") !== "/onboarding.html?app=" + ficha.slug) {
       errors.push(`aplicaciones.html: wrong project, image, or link at position ${i + 1} (${ficha.slug})`);
     }
   });

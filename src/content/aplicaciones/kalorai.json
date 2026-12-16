@@ -1,11 +1,14 @@
 {
   "nombre": "Kalorai",
+  "captura": "/media/aplicaciones/kalorai.svg",
   "tipo": "Producto digital · Bienestar",
   "descripcion": "Analiza una comida desde una foto, registra calorías y macronutrientes y propone la siguiente comida según los objetivos de cada persona.",
+  "alt": "Vista de muestra de Kalorai con resumen diario de calorías, macronutrientes y sugerencia de próxima comida",
   "orden": 20,
   "ingles": {
     "nombre": "",
     "tipo": "Digital product · Wellbeing",
-    "descripcion": "Analyze a meal from a photo, track calories and macros, and suggest a next meal based on personal goals."
+    "descripcion": "Analyze a meal from a photo, track calories and macros, and suggest a next meal based on personal goals.",
+    "alt": "Sanitized Kalorai preview showing daily calories, macronutrient progress bars, and next meal suggestion"
   }
 }

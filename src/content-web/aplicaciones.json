@@ -25,6 +25,10 @@
     "apps_open": {
       "es": "Abrir aplicación",
       "en": "Open app"
+    },
+    "apps_requestSimilar": {
+      "es": "Solicitar algo similar ↗",
+      "en": "Request something similar ↗"
     }
   },
   "debajoDeLasFichas": {

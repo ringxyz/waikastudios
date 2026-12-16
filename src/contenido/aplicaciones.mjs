@@ -31,7 +31,7 @@ function texto(tag, atributos, es, en = es) {
   return elemento(tag, { ...atributos, 'data-es': es, 'data-en': en || es }, es);
 }
 
-function tarjeta(aplicacion, textos) {
+function tarjeta(aplicacion, textos, indice = 0) {
   const { nombre, tipo, descripcion, ingles = {}, captura, alt, enlace, slug } = aplicacion;
   const tituloId = 'titulo-aplicacion-' + slug;
   const copia = elemento('div', {},
@@ -47,13 +47,26 @@ function tarjeta(aplicacion, textos) {
     const abrir = elemento('a', { href: enlace, 'data-i18n': 'apps.open' }, textos['apps.open'].es);
     dom.appendChild(detalle, elemento('p', { class: 'app-enlace' }, abrir));
   }
+  const ctaText = textos['apps.requestSimilar']?.es || 'Solicitar algo similar ↗';
+  const accion = elemento('a', { class: 'app-action', href: '/onboarding.html?app=' + slug, 'data-i18n': 'apps.requestSimilar' }, ctaText);
+  dom.appendChild(detalle, elemento('div', { class: 'app-actions' }, accion));
   if (!captura) return elemento('article', { class: 'app-item app-texto', id: 'aplicacion-' + slug }, copia, detalle);
   const nombreEn = ingles.nombre || nombre;
   const altEs = alt || 'Captura de ' + nombre;
-  const visual = elemento('div', { class: 'app-visual' }, elemento('img', {
-      src: captura, loading: 'lazy', decoding: 'async', alt: altEs,
-      'data-alt-es': altEs, 'data-alt-en': ingles.alt || alt || 'Screenshot of ' + nombreEn,
-    }));
+  const imgAttrs = {
+    src: captura,
+    decoding: 'async',
+    alt: altEs,
+    'data-alt-es': altEs,
+    'data-alt-en': ingles.alt || alt || 'Screenshot of ' + nombreEn,
+  };
+  if (indice === 0) imgAttrs.fetchpriority = 'high';
+  else imgAttrs.loading = 'lazy';
+  if (/\.svg(?:$|\?)/i.test(captura)) {
+    imgAttrs.width = '960';
+    imgAttrs.height = '600';
+  }
+  const visual = elemento('div', { class: 'app-visual' }, elemento('img', imgAttrs));
   return elemento('article', { class: 'app-item', id: 'aplicacion-' + slug }, copia, visual);
 }
 
@@ -65,5 +78,5 @@ export function aplicarFichasAplicaciones(documento, fichas, textos) {
     if (nota) dom.detachNode(nota);
   }
   lista.childNodes = [];
-  for (const ficha of fichas) dom.appendChild(lista, tarjeta(ficha, textos));
+  fichas.forEach((ficha, indice) => dom.appendChild(lista, tarjeta(ficha, textos, indice)));
 }

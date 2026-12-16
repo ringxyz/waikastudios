@@ -100,7 +100,7 @@ export const paginasDeTexto = {
       }],
       juntoAFichas: ['Textos que se repiten en las fichas', {
         'apps.private': 'Etiqueta de muestra', 'apps.screenshotPending': 'Aviso cuando falta la captura',
-        'apps.open': 'Texto del enlace a la aplicación',
+        'apps.open': 'Texto del enlace a la aplicación', 'apps.requestSimilar': 'Botón para solicitar una herramienta similar',
       }],
       debajoDeLasFichas: ['Debajo de las fichas', {
         'apps.disclaimer': 'Nota sobre las muestras', 'apps.cta': 'Pregunta junto al botón de contacto',

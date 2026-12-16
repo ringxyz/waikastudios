@@ -94,6 +94,11 @@ const quotePagesLabel = document.querySelector("#briefing-quote-pages");
 const quoteFeaturesLabel = document.querySelector("#briefing-quote-features");
 const quoteTotalLabel = document.querySelector("#briefing-quote-total");
 const quoteCaption = document.querySelector("#briefing-quote-caption");
+const appCard = document.querySelector("#briefing-app");
+const appKickerLabel = document.querySelector("#briefing-app-kicker");
+const appNameLabel = document.querySelector("#briefing-app-name");
+const appSummaryLabel = document.querySelector("#briefing-app-summary");
+const appCaptionLabel = document.querySelector("#briefing-app-caption");
 const storageKey = "waika-briefing-draft-v1";
 const deliveryEndpoint = "/api/briefing";
 const challengeEndpoint = "/api/form-challenge";
@@ -104,10 +109,52 @@ const quoteAddonNames = Object.freeze({
   admin: "quote.addon.admin", form: "quote.addon.form", chatbot: "quote.addon.chatbot",
   onboarding: "quote.addon.onboarding", signup: "quote.addon.signup", weekly: "quote.addon.weekly"
 });
+const appContexts = Object.freeze({
+  kitchenplan: {
+    name: "KitchenPlan",
+    summaryKey: "apps.kitchen",
+    summaryEs: "Planos técnicos de cocina",
+    summaryEn: "Kitchen planning",
+    needs: ["herramienta"]
+  },
+  kalorai: {
+    name: "Kalorai",
+    summaryKey: "apps.kalorai",
+    summaryEs: "Análisis de comidas con IA",
+    summaryEn: "AI-assisted meal tracking",
+    needs: ["herramienta", "ia"]
+  },
+  "light-plan": {
+    name: "Light Plan",
+    summaryKey: "apps.lightplan",
+    summaryEs: "Planificación de instalaciones",
+    summaryEn: "Installation planning",
+    needs: ["herramienta"]
+  },
+  "crm-interno": {
+    nameKey: "apps.crmName",
+    nameEs: "CRM interno",
+    nameEn: "Internal CRM",
+    summaryKey: "apps.crm",
+    summaryEs: "CRM interno para equipos",
+    summaryEn: "Internal team CRM",
+    needs: ["herramienta"]
+  },
+  presupuestador: {
+    nameKey: "apps.budgetName",
+    nameEs: "Presupuestador",
+    nameEn: "Renovation Estimator",
+    summaryKey: "apps.budget",
+    summaryEs: "Presupuestos de obra",
+    summaryEn: "Renovation estimates",
+    needs: ["herramienta"]
+  }
+});
 let currentStep = 0;
 let formChallenge = null;
 let submissionId = createSubmissionId();
 let quoteSelection = null;
+let appSelection = null;
 let draftExpiryTimer;
 
 function createSubmissionId() {
@@ -122,6 +169,35 @@ function createSubmissionId() {
 function t(key, spanish, english) {
   const text = window.waikaTranslate?.(key);
   return text && text !== key ? text : (en() ? english : spanish) || "";
+}
+
+const appSlugAliases = Object.freeze({ lightplan: "light-plan", crm: "crm-interno" });
+
+function normalizeAppSelection(slug) {
+  const rawKey = String(slug || "").trim().toLowerCase();
+  const key = appSlugAliases[rawKey] || rawKey;
+  return Object.hasOwn(appContexts, key) ? key : null;
+}
+
+function getAppLabel(context) {
+  return context.nameKey ? t(context.nameKey, context.nameEs, context.nameEn) : context.name;
+}
+
+function renderAppSelection() {
+  if (!appCard) return;
+  appCard.hidden = !appSelection;
+  if (!appSelection) return;
+  const context = appContexts[appSelection];
+  if (!context) return;
+
+  appKickerLabel.textContent = t("apps.briefKicker", "Aplicación de referencia", "Reference application");
+  appNameLabel.textContent = getAppLabel(context);
+  appSummaryLabel.textContent = t(context.summaryKey, context.summaryEs, context.summaryEn);
+  appCaptionLabel.textContent = t(
+    "apps.briefCaption",
+    "Usaremos esta muestra como punto de partida para adaptar la herramienta a tu proceso.",
+    "We will use this showcase as a starting point to tailor the tool to your workflow."
+  );
 }
 
 function normalizeQuoteSelection(selection) {
@@ -201,7 +277,13 @@ function scheduleDraftExpiry(expiresAt) {
   draftExpiryTimer = window.setTimeout(() => {
     try {
       const current = JSON.parse(localStorage.getItem(storageKey) || "null");
-      if (current?.submissionId === submissionId && current.savedAt + draftLifetimeMs <= Date.now()) localStorage.removeItem(storageKey);
+      if (current?.submissionId === submissionId && current.savedAt + draftLifetimeMs <= Date.now()) {
+        localStorage.removeItem(storageKey);
+        quoteSelection = null;
+        appSelection = null;
+        renderQuoteSelection();
+        renderAppSelection();
+      }
     } catch {}
   }, Math.max(0, remaining));
 }
@@ -225,7 +307,7 @@ function saveDraft() {
     const data = short ? { ...details, ...visible } : visible;
     // A previous choice is not consent for a new session or for a different request.
     if (!pending) delete data.consent;
-    localStorage.setItem(storageKey, JSON.stringify({ version: 4, savedAt, step: currentStep, submissionId, data, short, entryPoint, example, quoteSelection, pending }));
+    localStorage.setItem(storageKey, JSON.stringify({ version: 4, savedAt, step: currentStep, submissionId, data, short, entryPoint, example, quoteSelection, appSelection, pending }));
     savedRevision = savedAt;
     scheduleDraftExpiry(savedAt + draftLifetimeMs);
     draftLoaded = true;
@@ -264,7 +346,9 @@ function restoreDraft() {
   quick.checked = saved.data.quick === "on";
   submissionId = saved.submissionId;
   quoteSelection = saved.data.service === "web" ? normalizeQuoteSelection(saved.quoteSelection) : null;
+  appSelection = normalizeAppSelection(saved.appSelection);
   renderQuoteSelection();
+  renderAppSelection();
   Object.entries(saved.data).forEach(([key, value]) => {
     if (key === "needs" || key === "channels") {
       if (Array.isArray(value)) form.querySelectorAll(`[name="${key}"]`).forEach(input => { input.checked = value.includes(input.value); });
@@ -310,6 +394,42 @@ function incomingSelection() {
   if (quote) return { route: "web", quote, source: "presupuesto" };
   if (!draftLoaded) entryPoint = source;
   return route ? { route, source, example: selectedExample } : null;
+}
+
+function importAppSelection() {
+  const url = new URL(window.location.href);
+  const raw = url.searchParams.get("app");
+  if (!raw) return;
+
+  const slug = normalizeAppSelection(raw);
+  if (slug) {
+    restoredStep = 0;
+    currentStep = 0;
+    appSelection = slug;
+    form.elements.namedItem("service").value = "web";
+    selectRoute();
+    renderAppSelection();
+    const context = appContexts[slug];
+    context.needs.forEach((need) => {
+      const checkbox = form.querySelector(`input[name="needs"][value="${need}"]`);
+      if (checkbox) checkbox.checked = true;
+    });
+    const field = form.elements.namedItem("mustHave");
+    if (field) {
+      const prefixes = ["Referencia de aplicación:", "Application reference:"];
+      const note = `${t("apps.briefNotePrefix", "Referencia de aplicación:", "Application reference:")} ${getAppLabel(context)} — ${t(context.summaryKey, context.summaryEs, context.summaryEn)}`;
+      const lines = field.value
+        .split("\n")
+        .filter((line) => !prefixes.some((prefix) => line.trim().startsWith(prefix)));
+      const existingText = lines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+      const separator = existingText ? "\n\n" : "";
+      const available = Math.max(0, field.maxLength - existingText.length - separator.length);
+      field.value = `${existingText}${separator}${note.slice(0, available)}`;
+    }
+    saveDraft();
+  }
+  url.searchParams.delete("app");
+  history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
 }
 
 function setNextButtonLabel(text) {
@@ -690,7 +810,9 @@ function clearDraft() {
   document.querySelector("#from-chat").hidden = true;
   short = false;
   quoteSelection = null;
+  appSelection = null;
   renderQuoteSelection();
+  renderAppSelection();
   lastReceipt = null;
   nextButton.hidden = false;
   const agenda = document.querySelector("#agenda");
@@ -780,6 +902,7 @@ document.addEventListener("waika:locale-change", () => {
   if (sending) return;
   if (draftConflict) { showDraftConflict(); return; }
   renderQuoteSelection();
+  renderAppSelection();
   if (lastReceipt?.success) showReceipt(lastReceipt);
   else if (lastReceipt?.notificationPending) showProblem(lastReceipt);
   else {
@@ -795,6 +918,7 @@ document.addEventListener("waika:currency-change", () => {
 restoreDraft();
 previousService = service();
 selectRoute();
+importAppSelection();
 showStep(service() && restoredStep < steps.length ? restoredStep : 0, false);
 if (lastReceipt?.notificationPending && currentStep === steps.length - 1) showProblem(lastReceipt);
 else lastReceipt = null;

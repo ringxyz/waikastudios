@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" fill="none" role="img" aria-label="Light Plan">
+  <defs>
+    <pattern id="lp-grid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#ffffff" stroke-opacity="0.04" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="960" height="600" fill="#141512"/>
+
+  <!-- Top Bar -->
+  <rect width="960" height="64" fill="#1C1E19"/>
+  <line x1="0" y1="64" x2="960" y2="64" stroke="#2B2E26" stroke-width="1.5"/>
+  <circle cx="32" cy="32" r="6" fill="#3A3D33"/>
+  <circle cx="52" cy="32" r="6" fill="#3A3D33"/>
+  <circle cx="72" cy="32" r="6" fill="#3A3D33"/>
+  <text x="102" y="37" fill="#E5E8DC" font-family="Manrope, Inter, Arial, sans-serif" font-size="16" font-weight="600">Planta_Baja_v3.lplan</text>
+  <rect x="298" y="18" width="154" height="28" rx="6" fill="#252820"/>
+  <text x="375" y="37" fill="#C5D86D" font-family="Manrope, Inter, Arial, sans-serif" font-size="13" font-weight="600" text-anchor="middle">Capas: 4 activas</text>
+  <rect x="794" y="14" width="142" height="36" rx="18" fill="#527500"/>
+  <text x="865" y="37" fill="#FFFFFF" font-family="Manrope, Inter, Arial, sans-serif" font-size="14" font-weight="700" text-anchor="middle">Exportar PDF</text>
+
+  <!-- Left Layers Sidebar -->
+  <rect x="0" y="64" width="236" height="536" fill="#1C1E19"/>
+  <line x1="236" y1="64" x2="236" y2="600" stroke="#2B2E26" stroke-width="1.5"/>
+  <text x="24" y="102" fill="#8A917D" font-family="Manrope, Inter, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="1.4">CAPAS TÉCNICAS</text>
+
+  <!-- Layer 1: Iluminación -->
+  <rect x="20" y="120" width="196" height="46" rx="10" fill="#262B1E" stroke="#4D5C32" stroke-width="1.2"/>
+  <circle cx="42" cy="143" r="6" fill="#9BD22D"/>
+  <text x="60" y="148" fill="#F4F5EF" font-family="Manrope, Inter, Arial, sans-serif" font-size="14" font-weight="700">Iluminación</text>
+  <text x="200" y="148" fill="#C5D86D" font-family="Manrope, Inter, Arial, sans-serif" font-size="12" font-weight="700" text-anchor="end">12</text>
+
+  <!-- Layer 2: Eléctrico -->
+  <rect x="20" y="178" width="196" height="46" rx="10" fill="#21241C" stroke="#2F3329" stroke-width="1.2"/>
+  <circle cx="42" cy="201" r="6" fill="#E3B34C"/>
+  <text x="60" y="206" fill="#E5E8DC" font-family="Manrope, Inter, Arial, sans-serif" font-size="14" font-weight="600">Eléctrico</text>
+  <text x="200" y="206" fill="#9BA388" font-family="Manrope, Inter, Arial, sans-serif" font-size="12" font-weight="700" text-anchor="end">8</text>
+
+  <!-- Layer 3: Domótica -->
+  <rect x="20" y="236" width="196" height="46" rx="10" fill="#21241C" stroke="#2F3329" stroke-width="1.2"/>
+  <circle cx="42" cy="259" r="6" fill="#6BB8D6"/>
+  <text x="60" y="264" fill="#E5E8DC" font-family="Manrope, Inter, Arial, sans-serif" font-size="14" font-weight="600">Domótica</text>
+  <text x="200" y="264" fill="#9BA388" font-family="Manrope, Inter, Arial, sans-serif" font-size="12" font-weight="700" text-anchor="end">4</text>
+
+  <!-- Layer 4: Climatización -->
+  <rect x="20" y="294" width="196" height="46" rx="10" fill="#21241C" stroke="#2F3329" stroke-width="1.2"/>
+  <circle cx="42" cy="317" r="6" fill="#C5D86D"/>
+  <text x="60" y="322" fill="#E5E8DC" font-family="Manrope, Inter, Arial, sans-serif" font-size="14" font-weight="600">Climatización</text>
+  <text x="200" y="322" fill="#9BA388" font-family="Manrope, Inter, Arial, sans-serif" font-size="12" font-weight="700" text-anchor="end">2</text>
+
+  <!-- Layer 5: Seguridad (off) -->
+  <rect x="20" y="352" width="196" height="46" rx="10" fill="#181A15" stroke="#262922" stroke-width="1.2"/>
+  <circle cx="42" cy="375" r="6" stroke="#5E6356" stroke-width="1.6"/>
+  <text x="60" y="380" fill="#767C6E" font-family="Manrope, Inter, Arial, sans-serif" font-size="14" font-weight="500">Seguridad</text>
+  <text x="200" y="380" fill="#5E6356" font-family="Manrope, Inter, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="end">OFF</text>
+
+  <!-- Summary Box -->
+  <rect x="20" y="470" width="196" height="98" rx="12" fill="#161813" stroke="#2B2E26" stroke-width="1.2"/>
+  <text x="36" y="498" fill="#8A917D" font-family="Manrope, Inter, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="1.1">RESUMEN DE OBRA</text>
+  <text x="36" y="524" fill="#F4F5EF" font-family="Manrope, Inter, Arial, sans-serif" font-size="15" font-weight="700">26 elementos</text>
+  <text x="36" y="548" fill="#9BA388" font-family="Manrope, Inter, Arial, sans-serif" font-size="13" font-weight="500">4 circuitos · 1 plano</text>
+
+  <!-- Canvas -->
+  <rect x="236" y="64" width="724" height="536" fill="url(#lp-grid)"/>
+
+  <!-- Floorplan Walls -->
+  <rect x="300" y="114" width="596" height="390" fill="#191C15" stroke="#5D6352" stroke-width="4"/>
+  <line x1="628" y1="114" x2="628" y2="352" stroke="#5D6352" stroke-width="3"/>
+  <line x1="300" y1="352" x2="896" y2="352" stroke="#5D6352" stroke-width="3"/>
+  <line x1="510" y1="352" x2="510" y2="504" stroke="#5D6352" stroke-width="3"/>
+
+  <!-- Room Labels -->
+  <text x="324" y="148" fill="#7D8470" font-family="Manrope, Inter, Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="1">SALÓN · COMEDOR</text>
+  <text x="652" y="148" fill="#7D8470" font-family="Manrope, Inter, Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="1">COCINA</text>
+  <text x="324" y="384" fill="#7D8470" font-family="Manrope, Inter, Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="1">ACCESO</text>
+  <text x="534" y="384" fill="#7D8470" font-family="Manrope, Inter, Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="1">ESTUDIO · CLIMA</text>
+
+  <!-- Circuit Dashed Lines -->
+  <path d="M380 210 H548 V288 H380 Z" stroke="#9BD22D" stroke-width="1.6" stroke-dasharray="6 5" stroke-opacity="0.75"/>
+  <path d="M710 206 H824 V288 H710" stroke="#E3B34C" stroke-width="1.6" stroke-dasharray="6 5" stroke-opacity="0.8"/>
+  <path d="M402 436 H598 H786" stroke="#6BB8D6" stroke-width="1.6" stroke-dasharray="5 5" stroke-opacity="0.8"/>
+
+  <!-- Lighting Nodes (Lime) -->
+  <g fill="#9BD22D" stroke="#141512" stroke-width="2">
+    <circle cx="380" cy="210" r="10"/>
+    <circle cx="464" cy="210" r="10"/>
+    <circle cx="548" cy="210" r="10"/>
+    <circle cx="380" cy="288" r="10"/>
+    <circle cx="464" cy="288" r="10"/>
+    <circle cx="548" cy="288" r="10"/>
+  </g>
+  <g stroke="#9BD22D" stroke-opacity="0.32" stroke-width="1.5">
+    <circle cx="380" cy="210" r="20"/>
+    <circle cx="464" cy="210" r="20"/>
+    <circle cx="548" cy="210" r="20"/>
+    <circle cx="464" cy="288" r="20"/>
+  </g>
+
+  <!-- Electrical Outlets (Amber) -->
+  <rect x="700" y="196" width="20" height="20" rx="5" fill="#E3B34C"/>
+  <rect x="814" y="196" width="20" height="20" rx="5" fill="#E3B34C"/>
+  <rect x="700" y="278" width="20" height="20" rx="5" fill="#E3B34C"/>
+  <rect x="814" y="278" width="20" height="20" rx="5" fill="#E3B34C"/>
+
+  <!-- Domótica Sensors (Blue) -->
+  <polygon points="402,422 415,446 389,446" fill="#6BB8D6"/>
+  <polygon points="598,422 611,446 585,446" fill="#6BB8D6"/>
+
+  <!-- Climate Unit (Soft Lime) -->
+  <rect x="734" y="418" width="110" height="36" rx="8" fill="#262D1C" stroke="#C5D86D" stroke-width="1.6"/>
+  <text x="789" y="441" fill="#C5D86D" font-family="Manrope, Inter, Arial, sans-serif" font-size="13" font-weight="700" text-anchor="middle">AC · Zona 2</text>
+
+  <!-- Bottom Legend Pill -->
+  <rect x="300" y="528" width="596" height="44" rx="12" fill="#1C1E19" stroke="#2B2E26" stroke-width="1.2"/>
+  <circle cx="330" cy="550" r="5" fill="#9BD22D"/>
+  <text x="344" y="555" fill="#D6D8CE" font-family="Manrope, Inter, Arial, sans-serif" font-size="13" font-weight="600">Circuito C1 · LED</text>
+  <rect x="492" y="544" width="11" height="11" rx="3" fill="#E3B34C"/>
+  <text x="512" y="555" fill="#D6D8CE" font-family="Manrope, Inter, Arial, sans-serif" font-size="13" font-weight="600">Tomas 16A</text>
+  <polygon points="628,544 635,556 621,556" fill="#6BB8D6"/>
+  <text x="646" y="555" fill="#D6D8CE" font-family="Manrope, Inter, Arial, sans-serif" font-size="13" font-weight="600">Sensores</text>
+  <text x="876" y="555" fill="#9BA388" font-family="Manrope, Inter, Arial, sans-serif" font-size="13" font-weight="600" text-anchor="end">Escala 1:50</text>
+</svg>

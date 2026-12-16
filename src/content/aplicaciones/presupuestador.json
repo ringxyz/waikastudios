@@ -1,11 +1,14 @@
 {
   "nombre": "Presupuestador",
+  "captura": "/media/aplicaciones/presupuestador.svg",
   "tipo": "Herramienta interna · Construcción",
   "descripcion": "Herramienta para preparar y revisar presupuestos con partidas, costes y control de cambios adaptados al trabajo de reformas.",
+  "alt": "Vista de muestra del Presupuestador con tabla de partidas, control de cambios y total orientativo de ejemplo",
   "orden": 50,
   "ingles": {
-    "nombre": "",
+    "nombre": "Renovation Estimator",
     "tipo": "Internal tool · Construction",
-    "descripcion": "A tool for preparing and reviewing renovation estimates, line items, costs and changes."
+    "descripcion": "A tool for preparing and reviewing renovation estimates, line items, costs and changes.",
+    "alt": "Sanitized Renovation Estimator preview showing itemized construction entries, change-control status, and sample estimate total"
   }
 }

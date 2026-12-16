@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" fill="none" role="img" aria-label="KitchenPlan">
+  <defs>
+    <pattern id="kp-grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#ffffff" stroke-opacity="0.045" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="960" height="600" fill="#141512"/>
+  <!-- Top Bar -->
+  <rect width="960" height="64" fill="#1C1E19"/>
+  <line x1="0" y1="64" x2="960" y2="64" stroke="#2B2E26" stroke-width="1.5"/>
+  <circle cx="32" cy="32" r="6" fill="#3A3D33"/>
+  <circle cx="52" cy="32" r="6" fill="#3A3D33"/>
+  <circle cx="72" cy="32" r="6" fill="#3A3D33"/>
+  <text x="102" y="37" fill="#E5E8DC" font-family="Manrope, Inter, Arial, sans-serif" font-size="16" font-weight="600">Proyecto_Cocina_L_v2.kplan</text>
+  <rect x="336" y="18" width="142" height="28" rx="6" fill="#252820"/>
+  <text x="407" y="37" fill="#9BA388" font-family="Manrope, Inter, Arial, sans-serif" font-size="13" font-weight="600" text-anchor="middle">Escala 1:20 · mm</text>
+  <rect x="782" y="14" width="154" height="36" rx="18" fill="#527500"/>
+  <path d="M806 25v12m0 0-4-4m4 4 4-4m-9 7h10" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="872" y="37" fill="#FFFFFF" font-family="Manrope, Inter, Arial, sans-serif" font-size="14" font-weight="700" text-anchor="middle">Exportar plano</text>
+
+  <!-- Left Toolbar -->
+  <rect x="0" y="64" width="76" height="536" fill="#1C1E19"/>
+  <line x1="76" y1="64" x2="76" y2="600" stroke="#2B2E26" stroke-width="1.5"/>
+  <rect x="16" y="88" width="44" height="44" rx="10" fill="#2B2F24"/>
+  <path d="M30 100l17 9-8 2.5-3.2 8.2L30 100Z" stroke="#C5D86D" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M28 171l16-16 6 6-16 16-6-6Zm8-8 3 3m2-8 3 3" stroke="#8A8D82" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="28" y="214" width="9" height="9" rx="1.5" stroke="#8A8D82" stroke-width="1.8"/>
+  <rect x="40" y="214" width="9" height="9" rx="1.5" stroke="#8A8D82" stroke-width="1.8"/>
+  <rect x="28" y="226" width="21" height="9" rx="1.5" stroke="#8A8D82" stroke-width="1.8"/>
+  <path d="M28 292v-20h20" stroke="#8A8D82" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="22" y1="518" x2="54" y2="518" stroke="#2B2E26" stroke-width="1.5"/>
+  <path d="M38 542l11 6-11 6-11-6 11-6Zm-11 12 11 6 11-6" stroke="#8A8D82" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Grid Canvas -->
+  <rect x="76" y="64" width="884" height="536" fill="url(#kp-grid)"/>
+
+  <!-- Top Dimension Line: 2400 mm -->
+  <line x1="220" y1="126" x2="840" y2="126" stroke="#9BD22D" stroke-width="1.5"/>
+  <line x1="220" y1="116" x2="220" y2="136" stroke="#9BD22D" stroke-width="1.5"/>
+  <line x1="840" y1="116" x2="840" y2="136" stroke="#9BD22D" stroke-width="1.5"/>
+  <rect x="474" y="111" width="112" height="30" rx="6" fill="#141512"/>
+  <text x="530" y="131" fill="#C5D86D" font-family="Manrope, Inter, Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle">2400 mm</text>
+
+  <!-- Left Dimension Line: 1800 mm -->
+  <line x1="162" y1="164" x2="162" y2="516" stroke="#9BD22D" stroke-width="1.5"/>
+  <line x1="152" y1="164" x2="172" y2="164" stroke="#9BD22D" stroke-width="1.5"/>
+  <line x1="152" y1="516" x2="172" y2="516" stroke="#9BD22D" stroke-width="1.5"/>
+  <rect x="112" y="324" width="100" height="30" rx="6" fill="#141512"/>
+  <text x="162" y="344" fill="#C5D86D" font-family="Manrope, Inter, Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle">1800 mm</text>
+
+  <!-- Structural L-Shape Wall -->
+  <path d="M220 164 H840 V184 H240 V516 H220 Z" fill="#32362B" stroke="#5D6352" stroke-width="1.5"/>
+
+  <!-- Top Row Modules -->
+  <!-- M1 -->
+  <rect x="240" y="184" width="136" height="114" fill="#1E2119" stroke="#5A634A" stroke-width="1.8"/>
+  <text x="308" y="236" fill="#E5E8DC" font-family="Manrope, Inter, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle">M1</text>
+  <text x="308" y="260" fill="#8A917D" font-family="Manrope, Inter, Arial, sans-serif" font-size="14" font-weight="500" text-anchor="middle">600 mm</text>
+
+  <!-- Fregadero -->
+  <rect x="376" y="184" width="212" height="114" fill="#1E2119" stroke="#5A634A" stroke-width="1.8"/>
+  <rect x="404" y="200" width="74" height="58" rx="5" fill="#141512" stroke="#6E785B" stroke-width="1.5"/>
+  <rect x="488" y="200" width="72" height="58" rx="5" fill="#141512" stroke="#6E785B" stroke-width="1.5"/>
+  <circle cx="482" cy="194" r="4" fill="#9BD22D"/>
+  <text x="482" y="284" fill="#E5E8DC" font-family="Manrope, Inter, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle">Fregadero · 900 mm</text>
+
+  <!-- M2 -->
+  <rect x="588" y="184" width="136" height="114" fill="#1E2119" stroke="#5A634A" stroke-width="1.8"/>
+  <text x="656" y="236" fill="#E5E8DC" font-family="Manrope, Inter, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle">M2</text>
+  <text x="656" y="260" fill="#8A917D" font-family="Manrope, Inter, Arial, sans-serif" font-size="14" font-weight="500" text-anchor="middle">600 mm</text>
+
+  <!-- Frigo -->
+  <rect x="724" y="184" width="116" height="114" fill="#23271D" stroke="#5A634A" stroke-width="1.8"/>
+  <text x="782" y="236" fill="#E5E8DC" font-family="Manrope, Inter, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="middle">Frigo</text>
+  <text x="782" y="260" fill="#8A917D" font-family="Manrope, Inter, Arial, sans-serif" font-size="14" font-weight="500" text-anchor="middle">600 mm</text>
+
+  <!-- Left Wing: Cocción -->
+  <rect x="240" y="298" width="114" height="116" fill="#1E2119" stroke="#9BD22D" stroke-width="2"/>
+  <circle cx="277" cy="336" r="14" stroke="#9BD22D" stroke-width="1.6"/>
+  <circle cx="317" cy="336" r="10" stroke="#9BD22D" stroke-width="1.6"/>
+  <circle cx="277" cy="376" r="10" stroke="#9BD22D" stroke-width="1.6"/>
+  <circle cx="317" cy="376" r="14" stroke="#9BD22D" stroke-width="1.6"/>
+  <text x="297" y="405" fill="#C5D86D" font-family="Manrope, Inter, Arial, sans-serif" font-size="13" font-weight="700" text-anchor="middle">Cocción</text>
+
+  <!-- Left Wing: M3 -->
+  <rect x="240" y="414" width="114" height="102" fill="#1E2119" stroke="#5A634A" stroke-width="1.8"/>
+  <text x="297" y="460" fill="#E5E8DC" font-family="Manrope, Inter, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle">M3</text>
+  <text x="297" y="484" fill="#8A917D" font-family="Manrope, Inter, Arial, sans-serif" font-size="14" font-weight="500" text-anchor="middle">600 mm</text>
+
+  <!-- Workzone Callout -->
+  <rect x="448" y="376" width="300" height="122" rx="8" fill="#1A1C16" stroke="#4A523E" stroke-width="1.5" stroke-dasharray="7 5"/>
+  <text x="598" y="432" fill="#B5BDA8" font-family="Manrope, Inter, Arial, sans-serif" font-size="16" font-weight="600" text-anchor="middle">Zona de paso libre</text>
+  <text x="598" y="458" fill="#7D8470" font-family="Manrope, Inter, Arial, sans-serif" font-size="14" font-weight="500" text-anchor="middle">1100 mm mínimo</text>
+</svg>
