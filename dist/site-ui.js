@@ -3,14 +3,49 @@ window.addEventListener("beforeinstallprompt", (event) => event.preventDefault()
 
 if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  document.querySelectorAll(".rail-card, .manifesto-card, .service, .app-item, .work-card, .quote-summary, .briefing-form, .review-card").forEach(card => {
-    card.addEventListener("pointermove", event => {
-      if (reduced.matches) return;
-      const rect = card.getBoundingClientRect();
-      card.style.setProperty("--mx", `${event.clientX - rect.left}px`);
-      card.style.setProperty("--my", `${event.clientY - rect.top}px`);
+  const cards = document.querySelectorAll(".rail-card, .manifesto-card, .service, .app-item, .work-card, .quote-summary, .briefing-form, .review-card");
+  if (cards.length) {
+    let boundsVersion = 0;
+    const invalidateBounds = () => { boundsVersion++; };
+    window.addEventListener("scroll", invalidateBounds, { passive: true, capture: true });
+    window.addEventListener("resize", invalidateBounds, { passive: true });
+    cards.forEach(card => {
+      let rect = null;
+      let rectVersion = -1;
+      let frame = 0;
+      let clientX = 0;
+      let clientY = 0;
+      const shouldSkip = event => reduced.matches || (event.pointerType && event.pointerType !== "mouse");
+      const flush = () => {
+        frame = 0;
+        if (reduced.matches) return;
+        if (!rect || rectVersion !== boundsVersion) {
+          rect = card.getBoundingClientRect();
+          rectVersion = boundsVersion;
+        }
+        card.style.setProperty("--mx", `${clientX - rect.left}px`);
+        card.style.setProperty("--my", `${clientY - rect.top}px`);
+      };
+      card.addEventListener("pointerenter", event => {
+        if (shouldSkip(event)) return;
+        rect = card.getBoundingClientRect();
+        rectVersion = boundsVersion;
+      }, { passive: true });
+      card.addEventListener("pointermove", event => {
+        if (shouldSkip(event)) return;
+        clientX = event.clientX;
+        clientY = event.clientY;
+        if (!frame) frame = requestAnimationFrame(flush);
+      }, { passive: true });
+      card.addEventListener("pointerleave", () => {
+        if (frame) {
+          cancelAnimationFrame(frame);
+          frame = 0;
+        }
+        rect = null;
+      }, { passive: true });
     });
-  });
+  }
 }
 
 // Only price labels and controls outside the CMS have a built-in translation.

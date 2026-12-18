@@ -63,9 +63,20 @@ a.cta-button::after, a.header-cta::after {
   46% { transform: translate(-40%,40%); opacity: 0; }
   to { transform: translate(0); opacity: 1; }
 }
-.service, .app-item { position: relative; isolation: isolate; }
+@property --mx {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 50%;
+}
+@property --my {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 50%;
+}
+.service, .app-item { position: relative; isolation: isolate; --mx: 25%; }
 .service h3, .app-item h2 { transition: transform .28s cubic-bezier(.2,.8,.2,1); }
 .service::before, .app-item::before {
+  --mx: inherit;
   content: "";
   pointer-events: none;
   position: absolute;
@@ -77,6 +88,7 @@ a.cta-button::after, a.header-cta::after {
   transition: opacity .24s ease-out;
 }
 .work-card, .review-card { position: relative; }
+.work-card, .review-card, .quote-summary, .briefing-form { --my: 0%; }
 .work-card::after, .review-card::after, .quote-summary::after, .briefing-form::after {
   content: "";
   position: absolute;
@@ -88,6 +100,8 @@ a.cta-button::after, a.header-cta::after {
 }
 @supports (mask-composite:exclude) {
   :is(.work-card,.review-card,.quote-summary,.briefing-form)::after {
+    --mx: inherit;
+    --my: inherit;
     padding: 2px;
     background: radial-gradient(260px circle at var(--mx,50%) var(--my,0%), var(--acid), transparent);
     mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
