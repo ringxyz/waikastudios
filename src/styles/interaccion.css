@@ -139,6 +139,7 @@ a.cta-button::after, a.header-cta::after {
   transition: transform .23s cubic-bezier(.2,.8,.2,1), background-color .2s ease-out;
 }
 :is(.faq-list,.home-faq-list) details[open] summary::after {
+  content: "";
   background-color: var(--acid);
   color: var(--texto-sobre-principal);
   transform: rotate(45deg);
