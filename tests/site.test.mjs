@@ -87,6 +87,18 @@ for (const name of ['index', 'preguntas']) {
     assert(n.childNodes[0].childNodes[0].value.trim());
   }
 }
+const styles = await read('styles.css');
+const faqAfterRules = [...styles.matchAll(/([^{}]*(?:faq-list|home-faq-item)[^{}]*:?:after[^{}]*)\{([^}]*)\}/g)];
+assert(faqAfterRules.length > 0, 'expected FAQ summary pseudo-element rules in dist/styles.css');
+for (const [, selector, body] of faqAfterRules) {
+  const contents = [...body.matchAll(/\bcontent\s*:\s*([^;]+)/g)].map(m => m[1].trim());
+  for (const value of contents) {
+    assert(value === '""' || value === "''", `FAQ selector "${selector.trim()}" must not set a non-empty content glyph (got ${value})`);
+  }
+}
+const openFaqRule = faqAfterRules.find(([, selector]) => selector.includes('[open]'));
+assert(openFaqRule, 'expected an open-state FAQ summary pseudo-element rule in dist/styles.css');
+assert.match(openFaqRule[2], /\bcontent\s*:\s*(?:""|'')/, 'open-state FAQ summary::after must lock empty content');
 const prices = Object.fromEntries(pages.planes.filter(n => atributo(n, 'name') === 'addon')
   .map(n => [atributo(n, 'value'), Number(atributo(n, 'data-price'))]));
 assert.deepEqual(prices, tarifaWeb.extras);
