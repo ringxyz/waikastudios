@@ -42,6 +42,10 @@ assert(!ui.includes('"intake.quoteHint"'));
 assert(!Object.hasOwn(translations(pages.index), 'intake.question'));
 assert.equal(translations(pages.onboarding)['intake.quoteHint'].es, data.textos['intake.quoteHint'].es);
 assert(brotliCompressSync(ui, { params: { [constants.BROTLI_PARAM_QUALITY]: 5 } }).length < 16 * 1024);
+const css = await read('styles.css');
+assert.match(css, /@property --mx\{[^}]*inherits:false/);
+assert.match(css, /@property --my\{[^}]*inherits:false/);
+assert.match(ui, /pointermove[\s\S]*?requestAnimationFrame/);
 const links = name => pages[name].filter(n => n.tagName === 'a' && atributo(n, 'href')?.startsWith('/onboarding.html'))
   .map(n => new URL(atributo(n, 'href'), url).searchParams);
 const routes = ['ai', 'apps', 'social', 'web'];

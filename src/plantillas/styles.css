@@ -232,6 +232,8 @@ p { line-height: 1.55; }
   transform: rotate(2deg);
 }
 .manifesto-card::after, .rail-card::after {
+  --mx: inherit;
+  --my: inherit;
   content: "";
   position: absolute;
   inset: 0;
