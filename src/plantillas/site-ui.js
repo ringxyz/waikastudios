@@ -652,10 +652,12 @@ function initDock() {
       const bottom = window.innerHeight;
       const footerRect = footer?.getBoundingClientRect();
       const intro = hero && hero.getBoundingClientRect().bottom > bottom * .42;
-      const obstructed = !intro && protectedAreas.some(area => {
+      const quoteBarVisible = document.body.classList.contains("quote-bar-visible");
+      if (quoteBarVisible && dock.classList.contains("is-open")) close();
+      const obstructed = !intro && (quoteBarVisible || protectedAreas.some(area => {
         const rect = area.getBoundingClientRect();
         return rect.top < bottom && rect.bottom > bottom - 96 && rect.right > innerWidth - 320;
-      });
+      }));
       dock.classList.toggle("is-scrolled", window.scrollY > 300);
       dock.classList.toggle("is-intro-visible", Boolean(intro));
       dock.classList.toggle("is-obstructing", obstructed);

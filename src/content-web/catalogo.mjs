@@ -68,6 +68,7 @@ export const paginasDeTexto = {
         'pricing.title': 'Título de la página', 'pricing.intro': 'Introducción', 'quote.kicker': 'Línea sobre la calculadora',
         'quote.title': 'Título de la calculadora', 'quote.pagesTitle': 'Pregunta sobre el número de páginas',
         'quote.pagesHint': 'Texto bajo el selector de páginas', 'quote.pagesAria': 'Selector de páginas · para lectores de pantalla', 'quote.pagesDescription': 'Descripción del número de páginas',
+        'quote.inlineGuarantee': 'Aviso rápido con garantía bajo el selector', 'quote.inlineNoGuarantee': 'Aviso rápido sin garantía bajo el selector',
       }],
       funciones: ['Funciones que puede añadir el cliente', {
         'quote.addonsTitle': 'Título de las opciones', 'quote.adminTitle': 'Panel editable · título', 'quote.adminCopy': 'Panel editable · descripción',
@@ -83,6 +84,8 @@ export const paginasDeTexto = {
         'quote.summaryKicker': 'Línea sobre el resumen', 'quote.summaryTitle': 'Título del resumen', 'quote.summaryCaption': 'Texto junto al total',
         'quote.guarantee': 'Mensaje con garantía', 'quote.noGuarantee': 'Mensaje sin garantía de plazo', 'quote.continue': 'Botón para continuar al formulario',
         'quote.disclaimer': 'Aviso de estimación', 'quote.note': 'Nota del presupuesto',
+        'quote.viewBreakdown': 'Botón móvil para ver el desglose', 'quote.hideBreakdown': 'Botón móvil para ocultar el desglose',
+        'quote.stickyCta': 'Botón corto de consulta en la barra móvil', 'quote.stickyRegionAria': 'Barra móvil de presupuesto · para lectores de pantalla',
       }],
       adicionales: ['Otros servicios y garantía', {
         'quote.otherTitle': 'Título de otros servicios', 'pricing.socialTitle': 'Redes · título', 'pricing.socialDescription': 'Redes · descripción',
