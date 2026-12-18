@@ -138,7 +138,11 @@ function addSharedControls() {
         <label class="cookie-setting"><div><strong data-cookie-marketing-label></strong><p data-cookie-marketing-help></p></div><input type="checkbox" name="marketing" data-cookie-marketing></label>
         <div class="cookie-dialog-actions"><button type="button" data-cookie-only-necessary></button><button type="button" data-cookie-cancel></button><button type="button" data-cookie-save></button></div>
       </form>
-    </dialog>`;
+    </dialog>
+    <div class="cookie-toast" role="status" aria-live="polite" aria-atomic="true" data-cookie-toast hidden>
+      <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7"/><path d="M5 8.2 7 10.2 11.2 6"/></svg>
+      <span data-cookie-toast-text></span>
+    </div>`;
   document.body.append(shared);
   const menu = document.querySelector(".mobile-nav");
   const start = document.querySelector(".site-header .header-cta");
@@ -228,9 +232,6 @@ function applyLocale(locale) {
   });
   document.querySelectorAll("footer > p:not([data-i18n])").forEach((element) => {
     element.textContent = waikaText("footer.brandCopy", next);
-  });
-  document.querySelectorAll(".cookie-page-action[data-cookie-open]").forEach((element) => {
-    element.textContent = next === "en" ? "Manage preferences" : "Configurar preferencias";
   });
   document.querySelectorAll(".site-header nav, .mobile-nav, .footer-links").forEach((element) => {
     if (element.hasAttribute("aria-label")) element.setAttribute("aria-label", waikaText(element.classList.contains("mobile-nav") ? "nav.mobile" : element.classList.contains("footer-links") ? "nav.footer" : "nav.main", next));
@@ -487,9 +488,15 @@ function initCookies() {
   const dialog = document.querySelector(".cookie-dialog");
   const analytics = document.querySelector("[data-cookie-analytics]");
   const marketing = document.querySelector("[data-cookie-marketing]");
+  const summary = document.querySelector("[data-cookie-summary]");
+  const toast = document.querySelector("[data-cookie-toast]");
+  const toastText = toast?.querySelector("[data-cookie-toast-text]");
   if (!banner) return;
   const intro = document.querySelector(".escaparate");
   if (intro) intro.append(banner);
+  let toastTimer = null;
+  let activeToastKey = null;
+  let justSaved = false;
   const updateBannerLayout = () => {
     const visible = !banner.hidden;
     document.body.classList.toggle("cookie-banner-visible", visible);
@@ -502,12 +509,51 @@ function initCookies() {
   const read = () => {
     try { return JSON.parse(localStorage.getItem("waika-consent-v1") || "null"); } catch { return null; }
   };
-  const store = (values) => {
+  const renderSummary = (decision = read()) => {
+    if (!summary) return;
+    const saved = Boolean(decision && typeof decision === "object");
+    const stateEl = summary.querySelector("[data-cookie-summary-state]");
+    if (stateEl) {
+      const stateKey = !saved ? "cookie.stateDefault" : justSaved ? "cookie.stateJustSaved" : "cookie.stateSaved";
+      stateEl.dataset.i18n = stateKey;
+      stateEl.textContent = waikaText(stateKey);
+    }
+    for (const category of ["analytics", "marketing"]) {
+      const statusEl = summary.querySelector(`[data-cookie-status="${category}"]`);
+      if (!statusEl) continue;
+      const enabled = saved && decision[category] === true;
+      const key = enabled ? "cookie.enabled" : "cookie.disabled";
+      statusEl.dataset.i18n = key;
+      statusEl.textContent = waikaText(key);
+      statusEl.classList.toggle("is-active", enabled);
+      statusEl.classList.toggle("is-muted", !enabled);
+    }
+  };
+  const toastKeyFor = (decision) => {
+    if (decision.analytics && decision.marketing) return "cookie.toastAll";
+    if (decision.analytics) return "cookie.toastAnalytics";
+    if (decision.marketing) return "cookie.toastMarketing";
+    return "cookie.toastNecessaryOnly";
+  };
+  const showToast = (decision) => {
+    if (!toast || !toastText) return;
+    activeToastKey = toastKeyFor(decision);
+    toastText.textContent = waikaText(activeToastKey);
+    toast.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toast.hidden = true;
+      toastText.textContent = "";
+      activeToastKey = null;
+    }, 4500);
+  };
+  const store = (values, { notify = false } = {}) => {
     const decision = { necessary: true, analytics: Boolean(values.analytics), marketing: Boolean(values.marketing), savedAt: new Date().toISOString() };
     try { localStorage.setItem("waika-consent-v1", JSON.stringify(decision)); } catch {}
     banner.hidden = true;
     updateBannerLayout();
     document.dispatchEvent(new CustomEvent("waika:consent-change", { detail: decision }));
+    if (notify) showToast(decision);
   };
   const openSettings = () => {
     const saved = read();
@@ -519,15 +565,25 @@ function initCookies() {
   // by default and keep the preferences dialog available from every footer.
   banner.hidden = true;
   updateBannerLayout();
-  document.querySelector("[data-cookie-accept]")?.addEventListener("click", () => store({ analytics: true, marketing: true }));
-  document.querySelector("[data-cookie-reject]")?.addEventListener("click", () => store({}));
+  renderSummary();
+  document.addEventListener("waika:consent-change", (event) => {
+    justSaved = true;
+    renderSummary(event.detail);
+  });
+  document.addEventListener("waika:locale-change", () => {
+    renderSummary();
+    if (activeToastKey && toast && !toast.hidden && toastText) toastText.textContent = waikaText(activeToastKey);
+  });
+  document.querySelector("[data-cookie-accept]")?.addEventListener("click", () => store({ analytics: true, marketing: true }, { notify: true }));
+  document.querySelector("[data-cookie-reject]")?.addEventListener("click", () => store({}, { notify: true }));
   document.querySelectorAll("[data-cookie-open]").forEach(button => button.addEventListener("click", openSettings));
   document.querySelector("[data-cookie-settings]")?.addEventListener("click", openSettings);
-  document.querySelector("[data-cookie-only-necessary]")?.addEventListener("click", () => { store({}); dialog.close(); });
+  document.querySelector("[data-cookie-only-necessary]")?.addEventListener("click", () => { dialog.close(); store({}, { notify: true }); });
   document.querySelector("[data-cookie-cancel]")?.addEventListener("click", () => dialog.close());
   document.querySelector("[data-cookie-save]")?.addEventListener("click", () => {
-    store({ analytics: analytics.checked, marketing: marketing.checked });
+    const values = { analytics: analytics.checked, marketing: marketing.checked };
     dialog.close();
+    store(values, { notify: true });
   });
   dialog?.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
 }

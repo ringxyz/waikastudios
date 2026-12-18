@@ -211,6 +211,58 @@
     "cookie_onlyNecessary": {
       "es": "Solo necesarias",
       "en": "Essential only"
+    },
+    "cookie_manage": {
+      "es": "Configurar preferencias",
+      "en": "Manage preferences"
+    },
+    "cookie_summaryTitle": {
+      "es": "Tu elección actual",
+      "en": "Your current choice"
+    },
+    "cookie_summaryNecessary": {
+      "es": "Cookies necesarias",
+      "en": "Essential cookies"
+    },
+    "cookie_stateDefault": {
+      "es": "Configuración predeterminada",
+      "en": "Default settings"
+    },
+    "cookie_stateSaved": {
+      "es": "Preferencias guardadas",
+      "en": "Saved preferences"
+    },
+    "cookie_stateJustSaved": {
+      "es": "Guardado hace un momento",
+      "en": "Saved just now"
+    },
+    "cookie_alwaysActive": {
+      "es": "Siempre activas",
+      "en": "Always active"
+    },
+    "cookie_enabled": {
+      "es": "Activada",
+      "en": "Enabled"
+    },
+    "cookie_disabled": {
+      "es": "Desactivada",
+      "en": "Off"
+    },
+    "cookie_toastNecessaryOnly": {
+      "es": "Preferencias guardadas · Solo cookies necesarias",
+      "en": "Preferences saved · Essential cookies only"
+    },
+    "cookie_toastAnalytics": {
+      "es": "Preferencias guardadas · Analítica activada",
+      "en": "Preferences saved · Analytics enabled"
+    },
+    "cookie_toastMarketing": {
+      "es": "Preferencias guardadas · Marketing activado",
+      "en": "Preferences saved · Marketing enabled"
+    },
+    "cookie_toastAll": {
+      "es": "Preferencias guardadas · Analítica y marketing activados",
+      "en": "Preferences saved · Analytics and marketing enabled"
     }
   }
 }

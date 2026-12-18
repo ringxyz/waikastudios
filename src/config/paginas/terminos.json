@@ -8,8 +8,8 @@
     "en": "Information about this website and how Waika Studios services are presented."
   },
   "aviso": {
-    "es": "Antes del lanzamiento público hay que confirmar la identidad legal registrada de Waika Studios, domicilio de contacto, plazo de conservación y condiciones contractuales definitivas.",
-    "en": "Before public launch, confirm Waika Studios' registered legal identity, contact address, retention period and final contractual terms."
+    "es": "",
+    "en": ""
   },
   "secciones": [
     {
@@ -67,8 +67,8 @@
       },
       "parrafos": [
         {
-          "es": "Para consultas sobre este sitio o los servicios: waikastudios@gmail.com. Las condiciones legales completas se incorporarán junto con la identidad registral antes del lanzamiento en el dominio definitivo.",
-          "en": "For questions about this website or its services: waikastudios@gmail.com. Complete legal terms will be added alongside the registered identity before launch on the final domain."
+          "es": "Para consultas sobre este sitio, los servicios o las condiciones aplicables a una propuesta concreta, escribe a waikastudios@gmail.com.",
+          "en": "For questions about this website, our services or the terms applicable to a specific proposal, email waikastudios@gmail.com."
         }
       ]
     }

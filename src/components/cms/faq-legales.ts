@@ -1,9 +1,9 @@
 import { fields, singleton } from '@keystatic/core';
 import { objetoDesplegable } from './grupos-editor.mjs';
 
-function bilingue(label: string, multiline = false) {
+function bilingue(label: string, multiline = false, required = true) {
   const campo = (idioma: string) => fields.text({
-    label: idioma, multiline, validation: { isRequired: true },
+    label: idioma, multiline, ...(required ? { validation: { isRequired: true } } : {}),
   });
   return objetoDesplegable({ es: campo('Español'), en: campo('Inglés') }, { label });
 }
@@ -15,7 +15,7 @@ function paginaLegal(label: string, ruta: string) {
     schema: {
       titulo: bilingue('Encabezado de la página'),
       introduccion: bilingue('Texto bajo el encabezado', true),
-      aviso: bilingue('Aviso destacado', true),
+      aviso: bilingue('Aviso destacado', true, false),
       secciones: fields.array(fields.object({
         titulo: bilingue('Título del apartado'),
         parrafos: fields.array(bilingue('Párrafo', true), {

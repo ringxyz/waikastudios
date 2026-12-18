@@ -31,7 +31,7 @@ const waikaCopy = {
 };
 const pageCopy = document.getElementById("waika-textos");
 if (pageCopy) Object.assign(waikaCopy, JSON.parse(pageCopy.textContent));
-Object.assign(waikaCopy, {"cta.seeWork":{"es":"Ver proyectos","en":"See our work"},"work.carouselLabel":{"es":"Proyectos web de Waika Studios","en":"Waika Studios web projects"},"work.skip":{"es":"Proyecto anterior","en":"Previous project"},"work.next":{"es":"Proyecto siguiente","en":"Next project"},"work.previousText":{"es":"Anterior","en":"Previous"},"work.nextText":{"es":"Siguiente","en":"Next"},"work.title":{"es":"Proyectos web","en":"Web projects"},"work.intro":{"es":"Abre una web para probarla o elígela como referencia para tu proyecto. Cada ficha indica si es un encargo, una colaboración o una demo.","en":"Open a site to explore it or choose it as a reference for your own project. Each entry identifies client work, agency collaborations and demos."},"work.cta":{"es":"¿Tienes un proyecto parecido?","en":"Working on a similar project?"},"work.use":{"es":"Usar como referencia","en":"Use as a reference"},"work.demo":{"es":"Proyecto de demostración","en":"Demo project"},"work.client":{"es":"Cliente Waika","en":"Waika client"},"work.agency":{"es":"Colaboración para Lymbicorp","en":"Built for Lymbicorp"},"work.open":{"es":"Visitar web ↗","en":"Visit website ↗"},"nav.services":{"es":"Servicios","en":"Services"},"nav.work":{"es":"Proyectos","en":"Work"},"nav.apps":{"es":"Aplicaciones","en":"Applications"},"nav.pricing":{"es":"Presupuesta tu web","en":"Build a quote"},"nav.faq":{"es":"Preguntas frecuentes","en":"FAQ"},"nav.start":{"es":"Empezar","en":"Start"},"nav.startProject":{"es":"Empezar un proyecto","en":"Start a project"},"cta.start":{"es":"Contar mi idea","en":"Share my idea"},"cta.ask":{"es":"Hacer una consulta","en":"Ask a question"},"cta.byEmail":{"es":"Escribir por correo","en":"Email us"},"nav.main":{"es":"Navegación principal","en":"Main navigation"},"nav.mobile":{"es":"Navegación móvil","en":"Mobile navigation"},"footer.brandCopy":{"es":"Diseño digital e inteligencia artificial aplicada.","en":"Digital design and applied artificial intelligence."},"footer.copyright":{"es":"© Waika Studios","en":"© Waika Studios"},"footer.paymentMethods":{"es":"Métodos de pago","en":"Payment methods"},"footer.instagram":{"es":"Instagram de Waika Studios","en":"Waika Studios on Instagram"},"footer.privacy":{"es":"Privacidad","en":"Privacy"},"footer.terms":{"es":"Términos","en":"Terms"},"footer.cookies":{"es":"Cookies","en":"Cookies"},"footer.cookieSettings":{"es":"Configurar cookies","en":"Cookie settings"},"nav.footer":{"es":"Información y enlaces","en":"Information and links"},"dock.top":{"es":"Volver arriba","en":"Back to top"},"dock.language":{"es":"Cambiar idioma","en":"Change language"},"dock.chat":{"es":"Abrir el asistente","en":"Open assistant"},"dock.chatShort":{"es":"Chat","en":"Chat"},"dock.more":{"es":"Accesos rápidos","en":"Quick actions"},"dock.chatPrompt":{"es":"Hola, estoy aquí para ayudarte","en":"Hi, I’m here to help"},"dock.currency":{"es":"Cambiar divisa","en":"Change currency"},"chat.title":{"es":"Asistente Waika","en":"Waika assistant"},"chat.close":{"es":"Cerrar asistente","en":"Close assistant"},"chat.intro":{"es":"¿Qué te gustaría hacer? Puedo orientarte sobre servicios y precios. Evita compartir datos sensibles.","en":"What do you have in mind? I can help with services and pricing. Please keep sensitive details private."},"chat.placeholder":{"es":"Escribe tu pregunta…","en":"Ask a question…"},"chat.send":{"es":"Enviar","en":"Send"},"chat.busy":{"es":"Pensando…","en":"Thinking…"},"chat.error":{"es":"Ahora no puedo responder. Puedes dejar tu pregunta al equipo.","en":"I can’t reply right now. You can send your question to the team."},"chat.briefingAction":{"es":"Pasar mi pregunta al formulario ↗","en":"Take my question to the form ↗"},"cookie.title":{"es":"Tu privacidad, primero.","en":"Your privacy comes first."},"cookie.message":{"es":"Este sitio solo usa almacenamiento necesario para recordar tus preferencias. No activamos analítica ni publicidad sin permiso.","en":"This site only uses essential storage to remember your preferences. Analytics and advertising stay off unless you opt in."},"cookie.accept":{"es":"Aceptar opcionales","en":"Accept optional"},"cookie.reject":{"es":"Rechazar opcionales","en":"Reject optional"},"cookie.settings":{"es":"Configurar","en":"Settings"},"cookie.preferences":{"es":"Preferencias de privacidad","en":"Privacy preferences"},"cookie.necessary":{"es":"Necesarias","en":"Essential"},"cookie.necessaryHelp":{"es":"Mantienen funciones básicas, como recordar este ajuste.","en":"Keep basic features working, such as remembering this choice."},"cookie.analytics":{"es":"Analítica","en":"Analytics"},"cookie.analyticsHelp":{"es":"Ayuda a entender el uso del sitio. Actualmente no se carga ninguna herramienta de analítica.","en":"Helps us understand site usage. No analytics tool is currently loaded."},"cookie.marketing":{"es":"Marketing","en":"Marketing"},"cookie.marketingHelp":{"es":"Permite funciones promocionales. Actualmente no se carga ninguna herramienta de marketing.","en":"Enables promotional features. No marketing tool is currently loaded."},"cookie.save":{"es":"Guardar preferencias","en":"Save preferences"},"cookie.cancel":{"es":"Cancelar","en":"Cancel"},"cookie.onlyNecessary":{"es":"Solo necesarias","en":"Essential only"}});
+Object.assign(waikaCopy, {"cta.seeWork":{"es":"Ver proyectos","en":"See our work"},"work.carouselLabel":{"es":"Proyectos web de Waika Studios","en":"Waika Studios web projects"},"work.skip":{"es":"Proyecto anterior","en":"Previous project"},"work.next":{"es":"Proyecto siguiente","en":"Next project"},"work.previousText":{"es":"Anterior","en":"Previous"},"work.nextText":{"es":"Siguiente","en":"Next"},"work.title":{"es":"Proyectos web","en":"Web projects"},"work.intro":{"es":"Abre una web para probarla o elígela como referencia para tu proyecto. Cada ficha indica si es un encargo, una colaboración o una demo.","en":"Open a site to explore it or choose it as a reference for your own project. Each entry identifies client work, agency collaborations and demos."},"work.cta":{"es":"¿Tienes un proyecto parecido?","en":"Working on a similar project?"},"work.use":{"es":"Usar como referencia","en":"Use as a reference"},"work.demo":{"es":"Proyecto de demostración","en":"Demo project"},"work.client":{"es":"Cliente Waika","en":"Waika client"},"work.agency":{"es":"Colaboración para Lymbicorp","en":"Built for Lymbicorp"},"work.open":{"es":"Visitar web ↗","en":"Visit website ↗"},"nav.services":{"es":"Servicios","en":"Services"},"nav.work":{"es":"Proyectos","en":"Work"},"nav.apps":{"es":"Aplicaciones","en":"Applications"},"nav.pricing":{"es":"Presupuesta tu web","en":"Build a quote"},"nav.faq":{"es":"Preguntas frecuentes","en":"FAQ"},"nav.start":{"es":"Empezar","en":"Start"},"nav.startProject":{"es":"Empezar un proyecto","en":"Start a project"},"cta.start":{"es":"Contar mi idea","en":"Share my idea"},"cta.ask":{"es":"Hacer una consulta","en":"Ask a question"},"cta.byEmail":{"es":"Escribir por correo","en":"Email us"},"nav.main":{"es":"Navegación principal","en":"Main navigation"},"nav.mobile":{"es":"Navegación móvil","en":"Mobile navigation"},"footer.brandCopy":{"es":"Diseño digital e inteligencia artificial aplicada.","en":"Digital design and applied artificial intelligence."},"footer.copyright":{"es":"© Waika Studios","en":"© Waika Studios"},"footer.paymentMethods":{"es":"Métodos de pago","en":"Payment methods"},"footer.instagram":{"es":"Instagram de Waika Studios","en":"Waika Studios on Instagram"},"footer.privacy":{"es":"Privacidad","en":"Privacy"},"footer.terms":{"es":"Términos","en":"Terms"},"footer.cookies":{"es":"Cookies","en":"Cookies"},"footer.cookieSettings":{"es":"Configurar cookies","en":"Cookie settings"},"nav.footer":{"es":"Información y enlaces","en":"Information and links"},"dock.top":{"es":"Volver arriba","en":"Back to top"},"dock.language":{"es":"Cambiar idioma","en":"Change language"},"dock.chat":{"es":"Abrir el asistente","en":"Open assistant"},"dock.chatShort":{"es":"Chat","en":"Chat"},"dock.more":{"es":"Accesos rápidos","en":"Quick actions"},"dock.chatPrompt":{"es":"Hola, estoy aquí para ayudarte","en":"Hi, I’m here to help"},"dock.currency":{"es":"Cambiar divisa","en":"Change currency"},"chat.title":{"es":"Asistente Waika","en":"Waika assistant"},"chat.close":{"es":"Cerrar asistente","en":"Close assistant"},"chat.intro":{"es":"¿Qué te gustaría hacer? Puedo orientarte sobre servicios y precios. Evita compartir datos sensibles.","en":"What do you have in mind? I can help with services and pricing. Please keep sensitive details private."},"chat.placeholder":{"es":"Escribe tu pregunta…","en":"Ask a question…"},"chat.send":{"es":"Enviar","en":"Send"},"chat.busy":{"es":"Pensando…","en":"Thinking…"},"chat.error":{"es":"Ahora no puedo responder. Puedes dejar tu pregunta al equipo.","en":"I can’t reply right now. You can send your question to the team."},"chat.briefingAction":{"es":"Pasar mi pregunta al formulario ↗","en":"Take my question to the form ↗"},"cookie.title":{"es":"Tu privacidad, primero.","en":"Your privacy comes first."},"cookie.message":{"es":"Este sitio solo usa almacenamiento necesario para recordar tus preferencias. No activamos analítica ni publicidad sin permiso.","en":"This site only uses essential storage to remember your preferences. Analytics and advertising stay off unless you opt in."},"cookie.accept":{"es":"Aceptar opcionales","en":"Accept optional"},"cookie.reject":{"es":"Rechazar opcionales","en":"Reject optional"},"cookie.settings":{"es":"Configurar","en":"Settings"},"cookie.preferences":{"es":"Preferencias de privacidad","en":"Privacy preferences"},"cookie.necessary":{"es":"Necesarias","en":"Essential"},"cookie.necessaryHelp":{"es":"Mantienen funciones básicas, como recordar este ajuste.","en":"Keep basic features working, such as remembering this choice."},"cookie.analytics":{"es":"Analítica","en":"Analytics"},"cookie.analyticsHelp":{"es":"Ayuda a entender el uso del sitio. Actualmente no se carga ninguna herramienta de analítica.","en":"Helps us understand site usage. No analytics tool is currently loaded."},"cookie.marketing":{"es":"Marketing","en":"Marketing"},"cookie.marketingHelp":{"es":"Permite funciones promocionales. Actualmente no se carga ninguna herramienta de marketing.","en":"Enables promotional features. No marketing tool is currently loaded."},"cookie.save":{"es":"Guardar preferencias","en":"Save preferences"},"cookie.cancel":{"es":"Cancelar","en":"Cancel"},"cookie.onlyNecessary":{"es":"Solo necesarias","en":"Essential only"},"cookie.manage":{"es":"Configurar preferencias","en":"Manage preferences"},"cookie.summaryTitle":{"es":"Tu elección actual","en":"Your current choice"},"cookie.summaryNecessary":{"es":"Cookies necesarias","en":"Essential cookies"},"cookie.stateDefault":{"es":"Configuración predeterminada","en":"Default settings"},"cookie.stateSaved":{"es":"Preferencias guardadas","en":"Saved preferences"},"cookie.stateJustSaved":{"es":"Guardado hace un momento","en":"Saved just now"},"cookie.alwaysActive":{"es":"Siempre activas","en":"Always active"},"cookie.enabled":{"es":"Activada","en":"Enabled"},"cookie.disabled":{"es":"Desactivada","en":"Off"},"cookie.toastNecessaryOnly":{"es":"Preferencias guardadas · Solo cookies necesarias","en":"Preferences saved · Essential cookies only"},"cookie.toastAnalytics":{"es":"Preferencias guardadas · Analítica activada","en":"Preferences saved · Analytics enabled"},"cookie.toastMarketing":{"es":"Preferencias guardadas · Marketing activado","en":"Preferences saved · Marketing enabled"},"cookie.toastAll":{"es":"Preferencias guardadas · Analítica y marketing activados","en":"Preferences saved · Analytics and marketing enabled"}});
 window.waikaPrices = {"base":250,"adicional":75,"eur":0.92,"extras":{"admin":100,"form":45,"chatbot":180,"onboarding":90,"signup":55,"weekly":140}};
 let waikaCurrency = "USD";
 // Prices are defined in USD. Keep the displayed EUR estimate consistent
@@ -139,7 +139,11 @@ function addSharedControls() {
         <label class="cookie-setting"><div><strong data-cookie-marketing-label></strong><p data-cookie-marketing-help></p></div><input type="checkbox" name="marketing" data-cookie-marketing></label>
         <div class="cookie-dialog-actions"><button type="button" data-cookie-only-necessary></button><button type="button" data-cookie-cancel></button><button type="button" data-cookie-save></button></div>
       </form>
-    </dialog>`;
+    </dialog>
+    <div class="cookie-toast" role="status" aria-live="polite" aria-atomic="true" data-cookie-toast hidden>
+      <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7"/><path d="M5 8.2 7 10.2 11.2 6"/></svg>
+      <span data-cookie-toast-text></span>
+    </div>`;
   document.body.append(shared);
   const menu = document.querySelector(".mobile-nav");
   const start = document.querySelector(".site-header .header-cta");
@@ -229,9 +233,6 @@ function applyLocale(locale) {
   });
   document.querySelectorAll("footer > p:not([data-i18n])").forEach((element) => {
     element.textContent = waikaText("footer.brandCopy", next);
-  });
-  document.querySelectorAll(".cookie-page-action[data-cookie-open]").forEach((element) => {
-    element.textContent = next === "en" ? "Manage preferences" : "Configurar preferencias";
   });
   document.querySelectorAll(".site-header nav, .mobile-nav, .footer-links").forEach((element) => {
     if (element.hasAttribute("aria-label")) element.setAttribute("aria-label", waikaText(element.classList.contains("mobile-nav") ? "nav.mobile" : element.classList.contains("footer-links") ? "nav.footer" : "nav.main", next));
@@ -488,9 +489,15 @@ function initCookies() {
   const dialog = document.querySelector(".cookie-dialog");
   const analytics = document.querySelector("[data-cookie-analytics]");
   const marketing = document.querySelector("[data-cookie-marketing]");
+  const summary = document.querySelector("[data-cookie-summary]");
+  const toast = document.querySelector("[data-cookie-toast]");
+  const toastText = toast?.querySelector("[data-cookie-toast-text]");
   if (!banner) return;
   const intro = document.querySelector(".escaparate");
   if (intro) intro.append(banner);
+  let toastTimer = null;
+  let activeToastKey = null;
+  let justSaved = false;
   const updateBannerLayout = () => {
     const visible = !banner.hidden;
     document.body.classList.toggle("cookie-banner-visible", visible);
@@ -503,12 +510,51 @@ function initCookies() {
   const read = () => {
     try { return JSON.parse(localStorage.getItem("waika-consent-v1") || "null"); } catch { return null; }
   };
-  const store = (values) => {
+  const renderSummary = (decision = read()) => {
+    if (!summary) return;
+    const saved = Boolean(decision && typeof decision === "object");
+    const stateEl = summary.querySelector("[data-cookie-summary-state]");
+    if (stateEl) {
+      const stateKey = !saved ? "cookie.stateDefault" : justSaved ? "cookie.stateJustSaved" : "cookie.stateSaved";
+      stateEl.dataset.i18n = stateKey;
+      stateEl.textContent = waikaText(stateKey);
+    }
+    for (const category of ["analytics", "marketing"]) {
+      const statusEl = summary.querySelector(`[data-cookie-status="${category}"]`);
+      if (!statusEl) continue;
+      const enabled = saved && decision[category] === true;
+      const key = enabled ? "cookie.enabled" : "cookie.disabled";
+      statusEl.dataset.i18n = key;
+      statusEl.textContent = waikaText(key);
+      statusEl.classList.toggle("is-active", enabled);
+      statusEl.classList.toggle("is-muted", !enabled);
+    }
+  };
+  const toastKeyFor = (decision) => {
+    if (decision.analytics && decision.marketing) return "cookie.toastAll";
+    if (decision.analytics) return "cookie.toastAnalytics";
+    if (decision.marketing) return "cookie.toastMarketing";
+    return "cookie.toastNecessaryOnly";
+  };
+  const showToast = (decision) => {
+    if (!toast || !toastText) return;
+    activeToastKey = toastKeyFor(decision);
+    toastText.textContent = waikaText(activeToastKey);
+    toast.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toast.hidden = true;
+      toastText.textContent = "";
+      activeToastKey = null;
+    }, 4500);
+  };
+  const store = (values, { notify = false } = {}) => {
     const decision = { necessary: true, analytics: Boolean(values.analytics), marketing: Boolean(values.marketing), savedAt: new Date().toISOString() };
     try { localStorage.setItem("waika-consent-v1", JSON.stringify(decision)); } catch {}
     banner.hidden = true;
     updateBannerLayout();
     document.dispatchEvent(new CustomEvent("waika:consent-change", { detail: decision }));
+    if (notify) showToast(decision);
   };
   const openSettings = () => {
     const saved = read();
@@ -520,15 +566,25 @@ function initCookies() {
   // by default and keep the preferences dialog available from every footer.
   banner.hidden = true;
   updateBannerLayout();
-  document.querySelector("[data-cookie-accept]")?.addEventListener("click", () => store({ analytics: true, marketing: true }));
-  document.querySelector("[data-cookie-reject]")?.addEventListener("click", () => store({}));
+  renderSummary();
+  document.addEventListener("waika:consent-change", (event) => {
+    justSaved = true;
+    renderSummary(event.detail);
+  });
+  document.addEventListener("waika:locale-change", () => {
+    renderSummary();
+    if (activeToastKey && toast && !toast.hidden && toastText) toastText.textContent = waikaText(activeToastKey);
+  });
+  document.querySelector("[data-cookie-accept]")?.addEventListener("click", () => store({ analytics: true, marketing: true }, { notify: true }));
+  document.querySelector("[data-cookie-reject]")?.addEventListener("click", () => store({}, { notify: true }));
   document.querySelectorAll("[data-cookie-open]").forEach(button => button.addEventListener("click", openSettings));
   document.querySelector("[data-cookie-settings]")?.addEventListener("click", openSettings);
-  document.querySelector("[data-cookie-only-necessary]")?.addEventListener("click", () => { store({}); dialog.close(); });
+  document.querySelector("[data-cookie-only-necessary]")?.addEventListener("click", () => { dialog.close(); store({}, { notify: true }); });
   document.querySelector("[data-cookie-cancel]")?.addEventListener("click", () => dialog.close());
   document.querySelector("[data-cookie-save]")?.addEventListener("click", () => {
-    store({ analytics: analytics.checked, marketing: marketing.checked });
+    const values = { analytics: analytics.checked, marketing: marketing.checked };
     dialog.close();
+    store(values, { notify: true });
   });
   dialog?.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
 }
