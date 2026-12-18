@@ -31,6 +31,14 @@
     "quote_pagesDescription": {
       "es": "La primera página cuesta $250. Cada página adicional suma $75 a esta estimación.",
       "en": "The first page is $250. Each additional page adds $75 to this estimate."
+    },
+    "quote_inlineGuarantee": {
+      "es": "Garantía del 50% en 24-48h laborables incluida para 1 página base.",
+      "en": "50% guarantee in 24-48 business hours included for 1 base page."
+    },
+    "quote_inlineNoGuarantee": {
+      "es": "La garantía de 24-48h y devolución del 50% solo aplica a 1 página base; no cubre webs multipágina.",
+      "en": "The 24-48 hour, 50% refund guarantee applies to 1 base page only; it does not cover multi-page websites."
     }
   },
   "funciones": {
@@ -143,6 +151,22 @@
     "quote_note": {
       "es": "El panel, el chatbot, el boletín y otras integraciones pueden implicar costes de licencias, consumo o mantenimiento que no están incluidos en este cálculo.",
       "en": "The admin panel, chatbot, newsletter and other integrations may have licensing, usage or maintenance costs not included in this estimate."
+    },
+    "quote_viewBreakdown": {
+      "es": "Ver desglose",
+      "en": "View breakdown"
+    },
+    "quote_hideBreakdown": {
+      "es": "Ocultar desglose",
+      "en": "Hide breakdown"
+    },
+    "quote_stickyCta": {
+      "es": "Consultar",
+      "en": "Enquire"
+    },
+    "quote_stickyRegionAria": {
+      "es": "Resumen rápido del presupuesto",
+      "en": "Quick estimate summary"
     }
   },
   "adicionales": {

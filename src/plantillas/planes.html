@@ -34,6 +34,10 @@
           <div class="quote-range-label"><span data-i18n="quote.pagesHint">1 página base · hasta 10 páginas</span><output for="quote-pages" id="quote-pages-value">1 página</output></div>
           <input id="quote-pages" name="pages" type="range" min="1" max="10" step="1" value="1" data-i18n-aria="quote.pagesAria">
           <p data-i18n="quote.pagesDescription">La primera página cuesta $250. Cada página adicional suma $75 a esta estimación.</p>
+          <div class="quote-inline-guarantee" data-quote-inline-guarantee aria-live="polite">
+            <p data-quote-guarantee data-i18n="quote.inlineGuarantee">Garantía del 50% en 24-48h laborables incluida para 1 página base.</p>
+            <p data-quote-not-eligible hidden data-i18n="quote.inlineNoGuarantee">La garantía de 24-48h y devolución del 50% solo aplica a 1 página base; no cubre webs multipágina.</p>
+          </div>
         </fieldset>
         <fieldset class="quote-addons">
           <legend data-i18n="quote.addonsTitle">¿Qué funciones quieres incluir?</legend>
@@ -61,6 +65,30 @@
         <a class="cta-button cta-button-primary quote-continue" href="/onboarding.html?desde=planes&amp;servicio=web" data-quote-cta data-i18n="quote.continue">Consultar este presupuesto</a>
         <p class="quote-disclaimer" data-i18n="quote.disclaimer">Importes estimativos, no vinculantes. Dominio y hosting incluidos el primer año en la landing base. Renovaciones, IVA y costes de servicios externos se confirman aparte.</p>
       </aside>
+    </div>
+    <div class="quote-sticky-bar" data-quote-sticky-bar role="region" data-i18n-aria="quote.stickyRegionAria" aria-label="Resumen rápido del presupuesto" hidden>
+      <div class="quote-sticky-panel" id="quote-sticky-panel" data-quote-sticky-panel role="region" aria-labelledby="quote-sticky-panel-title" hidden>
+        <div class="quote-sticky-panel-head">
+          <div>
+            <h3 id="quote-sticky-panel-title" data-i18n="quote.summaryTitle">Tu web</h3>
+            <p class="quote-summary-caption" data-i18n="quote.summaryCaption">Presupuesto orientativo · USD</p>
+          </div>
+          <button type="button" class="quote-currency" data-currency hidden>Ver en EUR</button>
+        </div>
+        <ul class="quote-breakdown" data-quote-breakdown aria-live="polite"><li><span>Landing · 1 página</span><strong>$250</strong></li></ul>
+        <p class="quote-guarantee" data-quote-guarantee data-i18n="quote.guarantee">La garantía del 50% corresponde a la landing base de $250 en 24-48 horas laborables, si se cumplen las condiciones. No cubre extras.</p>
+        <p class="quote-not-eligible" data-quote-not-eligible hidden data-i18n="quote.noGuarantee">La garantía de 24-48 horas y devolución del 50% se ofrece solo para una landing page; no aplica a webs multipágina.</p>
+      </div>
+      <div class="quote-sticky-row">
+        <div class="quote-sticky-meta">
+          <span class="quote-sticky-kicker" data-i18n="quote.summaryKicker">Estimación inicial</span>
+          <div class="quote-sticky-line">
+            <output class="quote-sticky-total" data-quote-sticky-total aria-live="polite">$250</output>
+            <button type="button" class="quote-sticky-toggle" data-quote-sticky-toggle aria-expanded="false" aria-controls="quote-sticky-panel"><span data-quote-sticky-toggle-label data-i18n="quote.viewBreakdown">Ver desglose</span><span class="quote-sticky-chevron" aria-hidden="true">▴</span></button>
+          </div>
+        </div>
+        <a class="quote-sticky-cta" href="/onboarding.html?desde=planes&amp;servicio=web" data-quote-cta><span data-i18n="quote.stickyCta">Consultar</span><span aria-hidden="true">↗</span></a>
+      </div>
     </div>
     <p class="quote-note" data-i18n="quote.note">El panel, el chatbot, el boletín y otras integraciones pueden implicar costes de licencias, consumo o mantenimiento que no están incluidos en este cálculo.</p>
   </section>

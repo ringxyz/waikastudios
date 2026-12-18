@@ -1,9 +1,12 @@
 /* La curva del isotipo sirve como motivo de fondo, sin nuevas imágenes ni scripts externos. */
-.page-intro, .portfolio-heading, .home-faq, .briefing-form, .quote-summary {
+.page-intro, .portfolio-heading, .home-faq, .briefing-form {
   position: relative;
   isolation: isolate;
 }
-.quote-summary { position: sticky; }
+.quote-summary { isolation: isolate; }
+@media (min-width: 861px) {
+  .quote-summary { position: sticky; }
+}
 .page-intro::before, .portfolio-heading::before, .home-faq::before {
   content: "";
   position: absolute;
