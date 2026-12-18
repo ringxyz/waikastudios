@@ -60,6 +60,11 @@ assert.equal(pages.onboarding.filter(n => atributo(n, 'role') === 'progressbar')
 assert.equal(pages.index.filter(n => tieneClase(n, 'review-card')).length, 3);
 assert.equal(pages.index.filter(n => tieneClase(n, 'tools-marquee-group') && atributo(n, 'aria-hidden') === 'true').length, 1);
 assert(!pages.aplicaciones.some(n => tieneClase(n, 'app-visual-pending')));
+for (const legal of ['privacidad', 'terminos', 'cookies']) {
+  assert(!pages[legal].some(n => tieneClase(n, 'legal-warning')), legal + ' should not render .legal-warning');
+}
+assert(pages.cookies.some(n => tieneClase(n, 'cookie-summary')), 'cookies page should render .cookie-summary');
+assert(ui.includes('data-cookie-toast') && ui.includes('role="status"'), 'site-ui.js should include accessible cookie toast');
 const gallery = pages.trabajos.filter(n => tieneClase(n, 'work-card'));
 const examples = JSON.parse(atributo(pages.onboarding.find(n => atributo(n, 'id') === 'briefing-example'), 'data-examples'));
 assert.deepEqual(Object.keys(examples).sort(), data.proyectos.map(p => p.slug).sort());

@@ -84,7 +84,19 @@ function aplicarLegal(raiz, datos) {
   const intro = conClase(articulo, 'page-intro');
   reemplazarTexto(buscar(intro, el => el.tagName === 'h1'), datos.titulo);
   reemplazarTexto(buscar(intro, el => el.tagName === 'p'), datos.introduccion);
-  reemplazarTexto(conClase(articulo, 'legal-warning'), datos.aviso);
+  const avisoExistente = conClase(articulo, 'legal-warning');
+  const tieneAviso = Boolean(datos.aviso?.es?.trim() || datos.aviso?.en?.trim());
+  if (tieneAviso) {
+    const aviso = avisoExistente || elemento('div', { class: 'legal-warning' });
+    reemplazarTexto(aviso, { es: datos.aviso.es || '', en: datos.aviso.en || '' });
+    if (!avisoExistente) {
+      const siguiente = articulo.childNodes[articulo.childNodes.indexOf(intro) + 1];
+      if (siguiente) dom.insertBefore(articulo, aviso, siguiente);
+      else dom.appendChild(articulo, aviso);
+    }
+  } else if (avisoExistente) {
+    dom.detachNode(avisoExistente);
+  }
   asignar(articulo, 'data-editorial-legal', '');
   for (const hijo of [...articulo.childNodes]) {
     if (hijo.tagName === 'h2' || hijo.tagName === 'p') dom.detachNode(hijo);
