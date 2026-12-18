@@ -19,6 +19,11 @@ let example;
 const publicExample = key => typeof key === "string" && Object.hasOwn(examples, key) ? key : undefined;
 const changeService = form.querySelector("#change-service");
 const draftDialog = document.querySelector(".draft-dialog");
+const draftCompare = draftDialog.querySelector("#draft-compare");
+const draftSavedLabel = draftDialog.querySelector("#draft-saved-label");
+const draftSavedValue = draftDialog.querySelector("#draft-saved-value");
+const draftIncomingLabel = draftDialog.querySelector("#draft-incoming-label");
+const draftIncomingValue = draftDialog.querySelector("#draft-incoming-value");
 const en = () => document.documentElement.lang === "en";
 let short = false;
 let draftLoaded = false;
@@ -33,7 +38,9 @@ const allowedServices = [...form.querySelectorAll('input[name="service"]')].map(
 const reference = document.querySelector("#briefing-reference");
 const contact = document.querySelector("#briefing-contact");
 let restoredStep = 0;
+let lastDetailedStep = 0;
 let lastReceipt = null;
+let lastProblem = null;
 const booking = form.querySelector(".ai-booking");
 const openAgenda = document.querySelector("#show-agenda");
 function selectRoute() {
@@ -124,10 +131,37 @@ function t(key, spanish, english) {
   return text && text !== key ? text : (en() ? english : spanish) || "";
 }
 
+function interpolate(template, values) {
+  return template.replace(/\{(\w+)\}/g, (_, key) => values[key] ?? "");
+}
+
 function normalizeQuoteSelection(selection) {
   const pages = Number(selection?.pages);
   if (!Number.isInteger(pages) || pages < 1 || pages > 10 || !Array.isArray(selection?.addons)) return null;
   return { pages, addons: [...new Set(selection.addons)].filter((key) => typeof key === "string" && Object.hasOwn(quotePrices, key)) };
+}
+
+function sameQuote(a, b) {
+  if (!a || !b) return a === b;
+  if (a.pages !== b.pages || a.addons.length !== b.addons.length) return false;
+  const set = new Set(a.addons);
+  return b.addons.every((key) => set.has(key));
+}
+
+function quoteSummary(selection) {
+  if (!selection) return "";
+  const locale = en();
+  const pages = selection.pages;
+  const addons = selection.addons;
+  const estimate = pricing.base + ((pages - 1) * pricing.adicional) + addons.reduce((sum, key) => sum + quotePrices[key], 0);
+  const currency = sentCurrency || window.waikaCurrency();
+  const total = new Intl.NumberFormat(locale ? "en-US" : "es-ES", {
+    style: "currency", currency, maximumFractionDigits: 0
+  }).format(estimate * (currency === "EUR" ? pricing.eur : 1));
+  const pagesText = pages === 1
+    ? t("quote.onePage", "1 página", "1 page")
+    : interpolate(t("quote.nPages", "{count} páginas", "{count} pages"), { count: String(pages) });
+  return `${pagesText} · ${total}`;
 }
 
 function renderQuoteSelection() {
@@ -225,7 +259,7 @@ function saveDraft() {
     const data = short ? { ...details, ...visible } : visible;
     // A previous choice is not consent for a new session or for a different request.
     if (!pending) delete data.consent;
-    localStorage.setItem(storageKey, JSON.stringify({ version: 4, savedAt, step: currentStep, submissionId, data, short, entryPoint, example, quoteSelection, pending }));
+    localStorage.setItem(storageKey, JSON.stringify({ version: 4, savedAt, step: currentStep, lastDetailedStep, submissionId, data, short, entryPoint, example, quoteSelection, pending }));
     savedRevision = savedAt;
     scheduleDraftExpiry(savedAt + draftLifetimeMs);
     draftLoaded = true;
@@ -256,6 +290,8 @@ function restoreDraft() {
   clearDraftButton.hidden = false;
   scheduleDraftExpiry(saved.savedAt + draftLifetimeMs);
   if (Number.isInteger(saved.step) && saved.step > 0) restoredStep = saved.step;
+  if (Number.isInteger(saved.lastDetailedStep) && saved.lastDetailedStep > 0) lastDetailedStep = saved.lastDetailedStep;
+  else if (!short && restoredStep > 0) lastDetailedStep = restoredStep;
   if (/^WK-[A-F0-9]{12}$/.test(saved.pending?.reference)) {
     if (["EUR", "USD"].includes(saved.pending.currency)) sentCurrency = saved.pending.currency;
     lastReceipt = { reference: saved.pending.reference, retryable: saved.pending.retryable === true,
@@ -321,10 +357,12 @@ function setNextButtonLabel(text) {
   nextButton.replaceChildren(label, ' ', arrow);
 }
 
-function showStep(index, focusHeading = true) {
+function showStep(index, focusHeading = true, { preserveProblem = false } = {}) {
   if (form.classList.contains("is-complete") || sending || draftConflict) return;
   clearValidation();
+  if (!preserveProblem) lastProblem = null;
   currentStep = index;
+  if (!short && index > 0) lastDetailedStep = index;
   if (focusHeading && service() && draftLoaded) saveDraft();
   if (draftConflict) return;
   contact.hidden = reference.hidden = true;
@@ -342,6 +380,14 @@ function showStep(index, focusHeading = true) {
   changeService.hidden = Boolean(lastReceipt?.notificationPending);
   const fullOnly = service() === "web" && quick.checked;
   detailButton.hidden = index !== 0 || fullOnly;
+  const canResumeDetailed = Boolean(service() && lastDetailedStep > 0);
+  const detailKey = canResumeDetailed ? "intake.resume" : "intake.long";
+  detailButton.dataset.i18n = detailKey;
+  detailButton.textContent = t(
+    detailKey,
+    canResumeDetailed ? "Continuar donde lo dejaste" : "Detallar mi proyecto",
+    canResumeDetailed ? "Continue where you left off" : "Describe my project"
+  );
   expandButton.hidden = !short || index === 0 || Boolean(lastReceipt?.notificationPending);
   progress.setAttribute("aria-label", t("onboarding.progress", "Progreso del briefing", "Briefing progress"));
   stepLabel.textContent = `${t("onboarding.step", "Paso", "Step")} ${index + 1} ${en ? "of" : "de"} ${steps.length}`;
@@ -427,36 +473,61 @@ function showReceipt(result) {
   contact.querySelector("a").href = "mailto:waikastudios@gmail.com" + (code ? "?subject=" + code : "");
 }
 
+function renderProblem(focus = true) {
+  if (!lastProblem) return;
+  const locale = en();
+  showReceipt({ reference: lastProblem.reference, success: false });
+  status.className = "form-status error";
+  const sameLocale = lastProblem.locale === (locale ? "en" : "es");
+  const message = lastProblem.pending
+    ? (locale ? "Request recorded. Email confirmation is pending." : "Solicitud registrada. La confirmación por correo está pendiente.")
+    : (lastProblem.fallback && sameLocale)
+      ? lastProblem.fallback
+      : t(
+          lastProblem.key || "onboarding.error",
+          "No hemos podido confirmar el registro. Revisa tu conexión.",
+          "We couldn't confirm receipt. Check your connection."
+        );
+  status.textContent = message +
+    (locale ? " If you need help, email us." : " Si necesitas ayuda, escríbenos por correo.");
+  steps[currentStep].inert = Boolean(lastProblem.pending);
+  if (lastProblem.pending) {
+    removeExample.hidden = true;
+    changeService.hidden = expandButton.hidden = true;
+    booking.hidden = service() !== "ai";
+    nextButton.hidden = !lastProblem.retryable;
+    if (lastProblem.retryable) setNextButtonLabel(locale ? "Retry notification" : "Reintentar aviso");
+    backButton.hidden = true;
+  }
+  if (focus) {
+    status.focus({preventScroll:true});
+    status.scrollIntoView({block:"center"});
+  }
+}
+
 function showProblem(result = {}) {
   setSending(false);
-  const en = document.documentElement.lang === "en";
-  const pending = result.crmAccepted && result.notificationPending;
+  const pending = Boolean(result.crmAccepted && result.notificationPending);
   if (!pending) {
     sentCurrency = undefined;
     renderQuoteSelection();
   }
   lastReceipt = result;
-  showReceipt(result);
-  status.className = "form-status error";
-  const message = pending
-    ? (en ? "Request recorded. Email confirmation is pending." : "Solicitud registrada. La confirmación por correo está pendiente.")
-    : result.message || (en ? "We couldn't confirm receipt. Check your connection." : "No hemos podido confirmar el registro. Revisa tu conexión.");
-  status.textContent = message +
-    (en ? " If you need help, email us." : " Si necesitas ayuda, escríbenos por correo.");
-  steps[currentStep].inert = Boolean(pending);
-  if (pending) {
-    removeExample.hidden = true;
-    changeService.hidden = expandButton.hidden = true;
-    booking.hidden = service() !== "ai";
-    nextButton.hidden = !result.retryable;
-    if (result.retryable) setNextButtonLabel(en ? "Retry notification" : "Reintentar aviso");
-    backButton.hidden = true;
-  }
-  status.focus({preventScroll:true});
-  status.scrollIntoView({block:"center"});
+  const code = /^WK-[A-F0-9]{12}$/.test(result?.reference) ? result.reference : "";
+  lastProblem = {
+    kind: pending ? "pending" : (result.kind || (result.message ? "server" : "network")),
+    key: pending ? null : (result.key || "onboarding.error"),
+    fallback: typeof result.message === "string" ? result.message : "",
+    reference: code,
+    locale: en() ? "en" : "es",
+    pending,
+    retryable: result.retryable === true
+  };
+  renderProblem(true);
 }
 
 function showCompletion(result) {
+  lastProblem = null;
   lastReceipt = result;
   showReceipt(result);
   allSteps.forEach((step) => { step.classList.remove("is-active"); step.hidden = true; });
@@ -535,6 +606,7 @@ function setSending(value) {
 
 async function submitBriefing() {
   if (nextButton.disabled || sending || draftConflict) return;
+  if (!lastReceipt?.notificationPending) lastProblem = null;
   setSending(true);
   const data = readData();
   if (quoteSelection) sentCurrency ??= window.waikaCurrency();
@@ -545,7 +617,11 @@ async function submitBriefing() {
     const remainingWait = challenge.issuedAt + challenge.minWaitMs - Date.now();
     if (remainingWait > 0) await new Promise((resolve) => window.setTimeout(resolve, remainingWait + 100));
   } catch {
-    showProblem(lastReceipt?.notificationPending ? lastReceipt : {message: t("onboarding.invalid", "No pudimos validar el formulario.", "We couldn't validate the form.")});
+    showProblem(lastReceipt?.notificationPending ? lastReceipt : {
+      kind: "challenge",
+      key: "onboarding.invalid",
+      message: t("onboarding.invalid", "No pudimos validar el formulario.", "We couldn't validate the form.")
+    });
     return;
   }
   const payload = {
@@ -587,14 +663,15 @@ async function submitBriefing() {
     showCompletion(result);
   } catch {
     formChallenge = null;
-    showProblem(lastReceipt || {});
+    showProblem(lastReceipt || { kind: "network", key: "onboarding.error" });
   }
 }
 
-function begin(shortRequest, focus = true) {
+function begin(shortRequest, focus = true, targetStep = 1) {
   short = shortRequest;
   selectRoute();
-  showStep(1, focus);
+  const stepIndex = shortRequest ? 1 : Math.max(1, Math.min(targetStep, steps.length - 1));
+  showStep(stepIndex, focus);
   getFormChallenge().catch(() => {});
 }
 
@@ -623,8 +700,8 @@ function advance() {
   else showStep(currentStep + 1);
 }
 nextButton.addEventListener("click", advance);
-detailButton.addEventListener("click", () => { if (validateStep()) begin(false); });
-expandButton.addEventListener("click", () => { if (short && !sending && !lastReceipt?.notificationPending) begin(false); });
+detailButton.addEventListener("click", () => { if (validateStep()) begin(false, true, lastDetailedStep > 0 ? lastDetailedStep : 1); });
+expandButton.addEventListener("click", () => { if (short && !sending && !lastReceipt?.notificationPending) begin(false, true, lastDetailedStep > 0 ? lastDetailedStep : 1); });
 changeService.addEventListener("click", () => showStep(0));
 removeExample.addEventListener("click", () => {
   if (sending || lastReceipt?.notificationPending || draftConflict) return;
@@ -648,6 +725,7 @@ form.addEventListener("keydown", event => {
 let previousService = "";
 form.addEventListener("input", event => {
   if (sending || draftConflict || lastReceipt?.notificationPending || event.target.name === "website") return;
+  lastProblem = null;
   clearValidation(event.target.name);
   if (["service","quick"].includes(event.target.name)) {
     if (previousService !== service()) {
@@ -691,7 +769,9 @@ function clearDraft() {
   short = false;
   quoteSelection = null;
   renderQuoteSelection();
+  lastDetailedStep = 0;
   lastReceipt = null;
+  lastProblem = null;
   nextButton.hidden = false;
   const agenda = document.querySelector("#agenda");
   agenda.replaceChildren();
@@ -704,25 +784,73 @@ function clearDraft() {
   selectRoute();
 }
 
-function confirmDiscard(incoming = null) {
+function applyIncomingContext(incoming) {
+  if (incoming.quote) quoteSelection = incoming.quote;
+  if (incoming.example) example = incoming.example;
+  if (incoming.source) entryPoint = incoming.source;
+  const oldStep = steps[currentStep];
+  if (incoming.quote) quick.checked = false;
+  selectRoute();
+  const targetStep = steps.indexOf(oldStep);
+  showStep(targetStep > 0 ? targetStep : Math.max(1, Math.min(lastDetailedStep || 1, steps.length - 1)), false);
+  saveDraft();
+}
+
+function confirmDiscard(incoming = null, { contextOnly = false } = {}) {
   if (draftDialog.open || sending || draftConflict) return;
   const pending = lastReceipt?.notificationPending;
   const locale = en();
-  const title = incoming
-    ? (locale ? "You have a saved request" : "Tienes una solicitud guardada")
-    : (locale ? "Clear your answers?" : "¿Borrar tus respuestas?");
-  draftDialog.querySelector("h2").textContent = title;
-  const info = pending
-    ? (locale ? "Your request is already registered. Keep your reference before clearing this copy." : "Tu solicitud ya está registrada. Guarda la referencia antes de borrar esta copia.")
-    : (locale ? "Clearing your draft removes the answers saved on this device." : "Al borrar el borrador se perderán las respuestas guardadas en este dispositivo.");
-  draftDialog.querySelector("p").textContent = t("intake." + service()) + ". " + info;
-  draftDialog.querySelector('[value="keep"]').textContent = locale ? "Keep my answers" : "Conservar mis respuestas";
-  draftDialog.querySelector('[value="discard"]').textContent = incoming
-    ? (locale ? "Clear and start a new one" : "Borrar y empezar otra")
-    : (locale ? "Clear answers" : "Borrar respuestas");
+  if (contextOnly && incoming) {
+    const isExample = Boolean(incoming.example && example && example !== incoming.example);
+    const savedText = isExample ? examples[example] : quoteSummary(quoteSelection);
+    const incomingText = isExample ? examples[incoming.example] : quoteSummary(incoming.quote);
+    const serviceLabel = t("intake." + service());
+    draftDialog.querySelector("h2").textContent = isExample
+      ? t("onboarding.contextExampleTitle", "¿Cambiar la referencia de diseño?", "Change the design reference?")
+      : t("onboarding.contextQuoteTitle", "¿Cambiar el presupuesto guardado?", "Change the saved quote?");
+    draftDialog.querySelector("p").textContent = interpolate(
+      t(
+        "onboarding.contextBody",
+        "Tienes un borrador guardado de {service} con {saved}. Si aplicas {incoming}, tus respuestas escritas se mantendrán intactas.",
+        "You have a saved {service} draft with {saved}. If you apply {incoming}, your written answers will stay intact."
+      ),
+      { service: serviceLabel, saved: savedText, incoming: incomingText }
+    );
+    draftSavedLabel.textContent = isExample
+      ? t("onboarding.contextSavedRef", "Guardada:", "Saved:")
+      : t("onboarding.contextSavedQuote", "Guardado:", "Saved:");
+    draftSavedValue.textContent = savedText;
+    draftIncomingLabel.textContent = isExample
+      ? t("onboarding.contextNewRef", "Nueva:", "New:")
+      : t("onboarding.contextNewQuote", "Nuevo:", "New:");
+    draftIncomingValue.textContent = incomingText;
+    draftCompare.hidden = false;
+    draftDialog.querySelector('[value="keep"]').textContent = t("onboarding.contextKeep", "Conservar actual", "Keep current");
+    draftDialog.querySelector('[value="discard"]').textContent = isExample
+      ? interpolate(t("onboarding.contextUseRef", "Usar {incoming}", "Use {incoming}"), { incoming: incomingText })
+      : t("onboarding.contextUseQuote", "Usar nuevo presupuesto", "Use new quote");
+  } else {
+    draftCompare.hidden = true;
+    const title = incoming
+      ? (locale ? "You have a saved request" : "Tienes una solicitud guardada")
+      : (locale ? "Clear your answers?" : "¿Borrar tus respuestas?");
+    draftDialog.querySelector("h2").textContent = title;
+    const info = pending
+      ? (locale ? "Your request is already registered. Keep your reference before clearing this copy." : "Tu solicitud ya está registrada. Guarda la referencia antes de borrar esta copia.")
+      : (locale ? "Clearing your draft removes the answers saved on this device." : "Al borrar el borrador se perderán las respuestas guardadas en este dispositivo.");
+    draftDialog.querySelector("p").textContent = t("intake." + service()) + ". " + info;
+    draftDialog.querySelector('[value="keep"]').textContent = locale ? "Keep my answers" : "Conservar mis respuestas";
+    draftDialog.querySelector('[value="discard"]').textContent = incoming
+      ? (locale ? "Clear and start a new one" : "Borrar y empezar otra")
+      : (locale ? "Clear answers" : "Borrar respuestas");
+  }
   draftDialog.returnValue = "";
   draftDialog.addEventListener("close", () => {
     if (draftDialog.returnValue !== "discard" || draftConflict) return;
+    if (contextOnly && incoming) {
+      applyIncomingContext(incoming);
+      return;
+    }
     clearDraft();
     if (incoming) startIncoming(incoming, true);
     else {
@@ -781,8 +909,14 @@ document.addEventListener("waika:locale-change", () => {
   if (draftConflict) { showDraftConflict(); return; }
   renderQuoteSelection();
   if (lastReceipt?.success) showReceipt(lastReceipt);
-  else if (lastReceipt?.notificationPending) showProblem(lastReceipt);
-  else {
+  else if (lastProblem) {
+    const activeProblem = lastProblem;
+    const hadErrors = Boolean(form.querySelector("[aria-invalid]"));
+    showStep(currentStep, false, { preserveProblem: true });
+    if (hadErrors) validateStep();
+    lastProblem = activeProblem;
+    renderProblem(false);
+  } else {
     const hadErrors = Boolean(form.querySelector("[aria-invalid]"));
     showStep(currentStep, false);
     if (hadErrors) validateStep();
@@ -799,19 +933,18 @@ showStep(service() && restoredStep < steps.length ? restoredStep : 0, false);
 if (lastReceipt?.notificationPending && currentStep === steps.length - 1) showProblem(lastReceipt);
 else lastReceipt = null;
 const incoming = incomingSelection();
+const hasContextConflict = Boolean(
+  incoming && draftLoaded && incoming.route === service() && !lastReceipt?.notificationPending && (
+    (incoming.example && example && example !== incoming.example) ||
+    (incoming.quote && quoteSelection && !sameQuote(quoteSelection, incoming.quote))
+  )
+);
 if (incoming && !draftLoaded) startIncoming(incoming, false);
 else if (incoming && (incoming.route !== service() || ((incoming.quote || incoming.example) && lastReceipt?.notificationPending))) confirmDiscard(incoming);
-else if ((incoming?.quote || incoming?.example) && !lastReceipt?.notificationPending) {
-  if (incoming.quote) quoteSelection = incoming.quote;
-  if (incoming.example) example = incoming.example;
-  entryPoint = incoming.source;
-  const oldStep = steps[currentStep];
-  if (incoming.quote) quick.checked = false;
-  selectRoute();
-  showStep(Math.max(1, steps.indexOf(oldStep)), false);
-  saveDraft();
-} else if (incoming && currentStep === 0 && !lastReceipt?.notificationPending) {
-  begin(short, false);
+else if (hasContextConflict) confirmDiscard(incoming, { contextOnly: true });
+else if ((incoming?.quote || incoming?.example) && !lastReceipt?.notificationPending) applyIncomingContext(incoming);
+else if (incoming && currentStep === 0 && !lastReceipt?.notificationPending) {
+  begin(short, false, short ? 1 : (lastDetailedStep || 1));
 }
 if (service() && !lastReceipt?.notificationPending) getFormChallenge().catch(() => {});
 })();

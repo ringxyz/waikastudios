@@ -211,8 +211,21 @@
     <form method="dialog">
       <h2 id="draft-title"></h2>
       <p id="draft-description"></p>
-      <button type="submit" value="keep" autofocus></button>
-      <button type="submit" value="discard"></button>
+      <div class="draft-compare" id="draft-compare" hidden>
+        <div class="draft-compare-item">
+          <span class="draft-compare-label" id="draft-saved-label"></span>
+          <strong class="draft-compare-value" id="draft-saved-value"></strong>
+        </div>
+        <div class="draft-compare-divider" aria-hidden="true"></div>
+        <div class="draft-compare-item">
+          <span class="draft-compare-label" id="draft-incoming-label"></span>
+          <strong class="draft-compare-value" id="draft-incoming-value"></strong>
+        </div>
+      </div>
+      <div class="draft-dialog-actions">
+        <button type="submit" value="keep" autofocus></button>
+        <button type="submit" value="discard"></button>
+      </div>
     </form>
   </dialog>
 </main>
