@@ -306,14 +306,40 @@ body:not(.chat-open) .site-dock.is-obstructing:not(:focus-within) { visibility: 
 .briefing-form .briefing-step label:has([aria-invalid="true"]) { border-color: #ffbaaa; }
 .briefing-form .briefing-step label.choice:has(input:focus-visible) { outline: 2px solid var(--paper); outline-offset: 3px; }
 .draft-dialog {
-  width: min(28rem, calc(100% - 2rem)); margin: auto; padding: clamp(1.25rem,4vw,2rem);
-  border-radius: var(--radius-surface); border: 0; color: var(--ink); background: var(--paper);
+  width: min(31.25rem, calc(100% - 2rem)); margin: auto; padding: clamp(1.5rem, 4vw, 2.25rem);
+  border-radius: var(--radius-surface); border: 1px solid rgb(255 255 255 / .12);
+  color: var(--paper); background: var(--ink);
+  box-shadow: 0 24px 60px rgb(0 0 0 / .45); color-scheme: dark;
 }
-.draft-dialog::backdrop { background: rgb(16 17 15 / .6); }
-.draft-dialog h2 { font-size: 1.75rem; margin: 0 0 1rem; }
-.draft-dialog p { line-height: 1.5; margin-bottom: 1.5rem; }
-.draft-dialog button { min-height: 46px; width: 100%; padding: .6rem 1rem; color: var(--paper); background: var(--ink); font-weight: 700; border: 0; border-radius: var(--radius-pill); cursor: pointer; }
-.draft-dialog button[value="discard"] { background: transparent; color: var(--ink); text-decoration: underline; margin-top: .45rem; }
+.draft-dialog::backdrop { background: rgb(16 17 15 / .58); }
+.draft-dialog h2 { font-size: clamp(1.35rem, 2.5vw, 1.55rem); line-height: 1.2; letter-spacing: -.02em; margin: 0 0 .75rem; color: var(--paper); }
+.draft-dialog p { font-size: .95rem; line-height: 1.6; margin: 0 0 1.4rem; color: rgb(255 255 255 / .74); }
+.draft-compare:not([hidden]) {
+  display: flex; align-items: center; gap: .85rem 1.25rem;
+  margin: 0 0 1.6rem; padding: .9rem 1rem; border-radius: var(--radius-control);
+  background: rgb(255 255 255 / .03); border: 1px solid rgb(255 255 255 / .1);
+}
+.draft-compare-item { flex: 1 1 0; min-width: 0; font-size: .85rem; line-height: 1.4; }
+.draft-compare-label { color: rgb(255 255 255 / .62); margin-inline-end: .35rem; }
+.draft-compare-value { color: var(--paper); font-weight: 600; overflow-wrap: anywhere; }
+.draft-compare-divider { width: 1px; align-self: stretch; min-height: 1.25rem; background: rgb(255 255 255 / .15); flex: none; }
+.draft-dialog-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.draft-dialog button {
+  flex: 1 1 10rem; min-height: 46px; padding: .7rem 1.25rem;
+  color: var(--texto-sobre-secundario); background: var(--acid-deep);
+  font: 700 .92rem var(--sans); border: 1px solid transparent; border-radius: var(--radius-pill);
+  cursor: pointer; transition: background-color .2s ease, border-color .2s ease, color .2s ease;
+}
+.draft-dialog button:hover { background: color-mix(in srgb, var(--acid-deep) 88%, var(--paper)); }
+.draft-dialog button[value="discard"] {
+  background: transparent; color: var(--paper); border-color: rgb(255 255 255 / .24);
+}
+.draft-dialog button[value="discard"]:hover { background: rgb(255 255 255 / .08); border-color: rgb(255 255 255 / .42); }
+.draft-dialog button:focus-visible { outline: 2px solid var(--principal-en-oscuro); outline-offset: 3px; }
+@media (max-width: 560px) {
+  .draft-compare:not([hidden]) { flex-direction: column; align-items: stretch; gap: .6rem; }
+  .draft-compare-divider { width: auto; height: 1px; min-height: 0; }
+}
 @media (max-width: 900px) {
   .onboarding-page .briefing-shell { display: block; padding-block: 1.4rem 2rem; }
   .onboarding-page .briefing-intro { margin-bottom: 1rem; }

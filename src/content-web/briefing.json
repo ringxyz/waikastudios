@@ -287,6 +287,46 @@
     "onboarding_required": {
       "es": "Completa este paso para continuar.",
       "en": "Complete this step to continue."
+    },
+    "onboarding_contextExampleTitle": {
+      "es": "¿Cambiar la referencia de diseño?",
+      "en": "Change the design reference?"
+    },
+    "onboarding_contextQuoteTitle": {
+      "es": "¿Cambiar el presupuesto guardado?",
+      "en": "Change the saved quote?"
+    },
+    "onboarding_contextBody": {
+      "es": "Tienes un borrador guardado de {service} con {saved}. Si aplicas {incoming}, tus respuestas escritas se mantendrán intactas.",
+      "en": "You have a saved {service} draft with {saved}. If you apply {incoming}, your written answers will stay intact."
+    },
+    "onboarding_contextSavedRef": {
+      "es": "Guardada:",
+      "en": "Saved:"
+    },
+    "onboarding_contextNewRef": {
+      "es": "Nueva:",
+      "en": "New:"
+    },
+    "onboarding_contextSavedQuote": {
+      "es": "Guardado:",
+      "en": "Saved:"
+    },
+    "onboarding_contextNewQuote": {
+      "es": "Nuevo:",
+      "en": "New:"
+    },
+    "onboarding_contextKeep": {
+      "es": "Conservar actual",
+      "en": "Keep current"
+    },
+    "onboarding_contextUseRef": {
+      "es": "Usar {incoming}",
+      "en": "Use {incoming}"
+    },
+    "onboarding_contextUseQuote": {
+      "es": "Usar nuevo presupuesto",
+      "en": "Use new quote"
     }
   },
   "presupuesto": {
@@ -551,6 +591,10 @@
     "intake_long": {
       "es": "Detallar mi proyecto",
       "en": "Describe my project"
+    },
+    "intake_resume": {
+      "es": "Continuar donde lo dejaste",
+      "en": "Continue where you left off"
     },
     "intake_switch": {
       "es": "Cambiar servicio",
