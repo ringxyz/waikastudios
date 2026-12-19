@@ -30,7 +30,7 @@ body:has(.escaparate) .site-header:not(.is-scrolled) {
 }
 .escaparate .live-dot { width: .68rem; height: .68rem; flex-shrink: 0; box-shadow: 0 0 0 4px color-mix(in srgb, var(--acid) 21%, transparent); }
 .escaparate :where(h1:not(.sr-only), .titular-visual) {
-  font-size: calc(clamp(2.85rem, 5.5vw, 5.7rem) * var(--escala-h1));
+  font-size: calc(min(var(--heading-display), max(2.65rem, 11.6svh)) * var(--escala-h1));
   max-width: none;
   line-height: 1.03;
   letter-spacing: -.046em;
@@ -39,7 +39,7 @@ body:has(.escaparate) .site-header:not(.is-scrolled) {
 }
 .escaparate :where(h1:not(.sr-only), .titular-visual) > * { display: block; }
 .escaparate :where(h1:not(.sr-only), .titular-visual) em { font-size: 1em; letter-spacing: -.043em; color: var(--secundario-en-claro); }
-html:lang(en) .escaparate :where(h1:not(.sr-only), .titular-visual) { font-size: calc(clamp(2.3rem, 4.6vw, 4.75rem) * var(--escala-h1)); }
+html:lang(en) .escaparate :where(h1:not(.sr-only), .titular-visual) { font-size: calc(min(var(--heading-display-en), max(2.25rem, 11.6svh)) * var(--escala-h1)); }
 .escaparate-descripcion {
   max-width: 39ch;
   font-size: clamp(1rem, 1.32vw, 1.35rem);
@@ -175,8 +175,7 @@ html:lang(en) .escaparate :where(h1:not(.sr-only), .titular-visual) { font-size:
     min-height: auto;
   }
   .escaparate .eyebrow { font-size: .62rem; }
-  .escaparate :where(h1:not(.sr-only), .titular-visual) { margin: 1.1rem 0 1rem; font-size: calc(clamp(2.75rem, 11.5vw, 4.15rem) * var(--escala-h1)); }
-  html:lang(en) .escaparate :where(h1:not(.sr-only), .titular-visual) { font-size: calc(clamp(2.1rem, 9.9vw, 3.85rem) * var(--escala-h1)); }
+  .escaparate :where(h1:not(.sr-only), .titular-visual) { margin: 1.1rem 0 1rem; }
   .escaparate-descripcion { line-height: 1.45; font-size: clamp(.95rem, 3.8vw, 1.15rem); }
   .escaparate-acciones { margin-top: 1.2rem; }
   .escaparate .hero-work-link { font-size: .68rem; }
@@ -226,7 +225,7 @@ html:lang(en) .escaparate :where(h1:not(.sr-only), .titular-visual) { font-size:
 .studio-proof a:hover { color: var(--secundario-en-claro); }
 .titular-animado .titular-visual, html:lang(en) .titular-animado .titular-visual {
   margin: clamp(1.5rem, 3.8svh, 3rem) auto clamp(1.35rem, 3.1svh, 2.5rem);
-  font-size: calc(clamp(3.75rem, min(7.8vw, 11.6svh), 6.5rem) * var(--escala-h1));
+  font-size: calc(min(var(--heading-display-hero), max(2.75rem, 11.6svh)) * var(--escala-h1));
   line-height: 1.01;
   letter-spacing: -.055em;
   font-weight: 800;
@@ -323,7 +322,7 @@ html:lang(en) .escaparate :where(h1:not(.sr-only), .titular-visual) { font-size:
 }
 @media (max-width:780px) {
   .titular-animado .escaparate-interior { padding: clamp(7.5rem,17svh,10rem) 4.5% 2rem; min-height: min(89svh,780px); }
-  .titular-animado .titular-visual, html:lang(en) .titular-animado .titular-visual { font-size: calc(clamp(2.65rem, 12.8vw, 4.65rem) * var(--escala-h1)); margin-block: 1.8rem 1.45rem; }
+  .titular-animado .titular-visual, html:lang(en) .titular-animado .titular-visual { margin-block: 1.8rem 1.45rem; }
   .titular-animado .palabras { font-size: .79em; line-height: 1.23; }
   .titular-animado .escaparate-descripcion { max-width: 38ch; font-size: clamp(1rem, 3.6vw, 1.12rem); }
   .titular-animado .escaparate-acciones { gap: .58rem; }
