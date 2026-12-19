@@ -509,7 +509,7 @@ p { line-height: 1.55; }
 .quote-section-head { max-width: 780px; margin-bottom: clamp(2rem, 4vw, 3.5rem); }
 .quote-section-head .eyebrow { margin-bottom: 1rem; color: var(--secundario-en-claro); }
 .quote-section-head h2 { max-width: 15ch; margin: 0; font-size: calc(clamp(2rem, 3.7vw, 3.2rem) * var(--escala-h2)); line-height: 1.08; letter-spacing: -.02em; }
-.quote-builder { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(300px, .72fr); align-items: start; gap: clamp(1.5rem, 4vw, 4rem); }
+.quote-builder { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(344px, .76fr); align-items: start; gap: clamp(1.5rem, 4vw, 4rem); }
 .quote-controls { display: grid; gap: 2.5rem; min-width: 0; }
 .quote-pages, .quote-addons { min-width: 0; margin: 0; padding: 0; border: 0; }
 .quote-pages legend, .quote-addons legend { margin-bottom: 1.15rem; font-size: clamp(1.25rem, 2vw, 1.7rem); font-weight: 800; line-height: 1.18; }
@@ -519,7 +519,7 @@ p { line-height: 1.55; }
 .quote-pages input[type="range"]:focus-visible { outline: 3px solid var(--acid-deep); outline-offset: 3px; }
 .quote-pages > p { max-width: 58ch; margin: .45rem 0 0; color: #4b5148; font-size: .92rem; line-height: 1.55; }
 .quote-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
-.quote-option { min-width: 0; min-height: 112px; display: grid; grid-template-columns: 20px minmax(0, 1fr); align-items: start; gap: .7rem; padding: 1rem; border: 1px solid rgba(16,17,15,.2); border-radius: var(--radius-control); background: rgba(255,255,255,.72); cursor: pointer; transition: border-color .18s ease, background .18s ease, transform .18s ease; }
+.quote-option { min-width: 0; min-height: 112px; display: grid; grid-template-columns: 20px minmax(0, 1fr); grid-template-rows: 1fr auto; align-items: start; gap: .7rem; padding: 1rem; border: 1px solid rgba(16,17,15,.2); border-radius: var(--radius-control); background: rgba(255,255,255,.72); cursor: pointer; transition: border-color .18s ease, background .18s ease, transform .18s ease; }
 .quote-option:hover { transform: translateY(-2px); border-color: var(--acid-deep); }
 .quote-option:has(input:checked) { border-color: var(--acid-deep); background: var(--acid-soft); }
 .quote-option:has(input:focus-visible) { outline: 3px solid var(--acid-deep); outline-offset: 3px; }
@@ -527,7 +527,7 @@ p { line-height: 1.55; }
 .quote-option > span { display: grid; gap: .38rem; }
 .quote-option strong { font-size: .98rem; line-height: 1.25; }
 .quote-option small { color: #4b5148; font-size: .82rem; line-height: 1.45; }
-.quote-option > b { grid-column: 2; color: var(--precio-opcion, #506f00); font: 500 11px var(--sans); }
+.quote-option > b { grid-column: 2; align-self: end; color: var(--precio-opcion, #506f00); font: 500 11px var(--sans); }
 .quote-summary { position: sticky; top: 88px; min-width: 0; padding: clamp(1.25rem, 2.6vw, 2rem); border-radius: var(--radius-surface); background: var(--ink); color: var(--paper); }
 .quote-summary-kicker { margin: 0 0 .65rem; color: var(--principal-en-oscuro); font: 500 11px var(--sans); letter-spacing: .08em; text-transform: uppercase; }
 .quote-summary h3 { margin: 0; color: var(--paper); font-size: clamp(1.6rem, 2.3vw, 2.2rem); line-height: 1.12; }
@@ -541,14 +541,15 @@ p { line-height: 1.55; }
 .quote-breakdown li strong { flex: none; color: var(--paper); font-variant-numeric: tabular-nums; }
 .quote-guarantee, .quote-not-eligible { margin: 1rem 0 0; color: var(--acid-soft); font-size: .86rem; line-height: 1.55; }
 .quote-guarantee[hidden], .quote-not-eligible[hidden] { display: none; }
-.quote-continue { width: 100%; margin-top: 1.25rem; text-align: center; }
+.quote-continue { width: 100%; margin-top: 1.25rem; padding-inline: 1rem; text-align: center; }
 .quote-disclaimer { margin: .9rem 0 0; color: rgba(255,255,255,.66); font-size: .76rem; line-height: 1.55; }
 .quote-note { max-width: 78ch; margin: 1.5rem 0 0; color: #4b5148; font-size: .87rem; line-height: 1.55; }
 .other-services-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 2rem); }
-.other-services-grid article { min-width: 0; padding: clamp(1.2rem, 2.5vw, 2rem); border: 1px solid var(--line); border-radius: var(--radius-surface); background: rgba(255,255,255,.6); }
+.other-services-grid article { min-width: 0; display: flex; flex-direction: column; padding: clamp(1.2rem, 2.5vw, 2rem); border: 1px solid var(--line); border-radius: var(--radius-surface); background: rgba(255,255,255,.6); }
 .other-services-grid h3 { margin: 0 0 .75rem; font-size: clamp(1.35rem, 2.5vw, 2rem); line-height: 1.15; }
 .other-services-grid p { max-width: 50ch; color: #4b5148; line-height: 1.55; }
-.other-services-grid strong { display: block; margin-top: 1.25rem; color: var(--secundario-en-claro); font-size: 1.05rem; }
+.other-services-grid strong { display: block; margin-top: auto; padding-top: 1.25rem; color: var(--secundario-en-claro); font-size: 1.05rem; }
+.other-services-grid .estimate-link { align-self: flex-start; }
 .pricing-rows { border-top: 1px solid var(--ink); }
 .pricing-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(150px, .28fr) minmax(240px, .55fr); align-items: start; gap: clamp(1rem, 3vw, 3rem); padding: clamp(1.5rem, 3.2vw, 3rem) 0; border-bottom: 1px solid var(--line); }
 .pricing-row h3 { margin: 0 0 .8rem; font-size: clamp(1.7rem, 3vw, 2.6rem); }
@@ -899,13 +900,16 @@ footer a:focus-visible, footer button:focus-visible, .site-dock button:focus-vis
   .rail-card { min-width: 0; width: auto; height: 300px; }
 }
 
+@media (max-width: 960px) {
+  .quote-builder { grid-template-columns: 1fr; }
+  .quote-summary { position: static; top: auto; }
+}
+
 @media (max-width: 860px) {
   .page-intro { grid-template-columns: 1fr; align-items: start; gap: 1.4rem; }
   .page-intro h1 { max-width: 14ch; font-size: calc(clamp(2.4rem, 7.3vw, 3.65rem) * var(--escala-h1)); }
   .pricing-row { grid-template-columns: 1fr auto; }
   .pricing-includes { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .quote-builder { grid-template-columns: 1fr; }
-  .quote-summary { position: static; }
   .work-card:nth-child(n) { margin-top: 0; }
   .work-card:nth-child(3n) { margin-top: 2rem; }
   .site-dock { right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); }

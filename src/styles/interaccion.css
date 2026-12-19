@@ -3,7 +3,9 @@
   position: relative;
   isolation: isolate;
 }
-.quote-summary { position: sticky; }
+@media (min-width: 961px) {
+  .quote-summary { position: sticky; }
+}
 .page-intro::before, .portfolio-heading::before, .home-faq::before {
   content: "";
   position: absolute;
